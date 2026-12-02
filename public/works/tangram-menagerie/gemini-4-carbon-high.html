@@ -1,0 +1,3623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>tangram menagerie · 七巧动物园</title>
+  <script>try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}</script>
+  <style>
+    :root {
+      --paper-bg: #F7F3E8;
+      --mat-surface: #FCF9F2;
+      --tray-surface: #EFE9DA;
+      --ink-deep: #2E282A;
+      --ink-mid: #5A5257;
+      --ink-soft: #8C8287;
+      --line-warm: rgba(46, 40, 42, 0.14);
+      --silhouette-fill: rgba(46, 40, 42, 0.18);
+      --silhouette-dot: rgba(46, 40, 42, 0.42);
+
+      --c-vermilion: #E4572E;
+      --c-turquoise: #17BEBB;
+      --c-sunyellow: #FFC914;
+      --c-leafgreen: #76B041;
+      --c-charcoal-mid: #5A5257;
+      --c-charcoal-light: #8C8287;
+      --c-charcoal-deep: #2E282A;
+
+      --font-geo: "Futura", "Century Gothic", "Trebuchet MS", "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-ui: "Avenir Next", "Trebuchet MS", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+      --font-hand: "Snell Roundhand", "Bradley Hand", "Segoe Print", "STKaiti", "Kaiti SC", "KaiTi", cursive;
+
+      --target-min: 28px;
+    }
+
+    @media (pointer: coarse), (max-width: 859px) {
+      :root {
+        --target-min: 44px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: rgba(23, 190, 187, 0.26);
+      color: var(--ink-deep);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    html {
+      scrollbar-color: var(--ink-soft) transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-block-size: 100dvh;
+      background-color: var(--paper-bg);
+      color: var(--ink-deep);
+      font-family: var(--font-ui);
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      /* Subtle laid-paper warm fibers configured at boot via data URI canvas tile */
+      background-repeat: repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(0.65rem, env(safe-area-inset-top, 0px))
+        max(0.9rem, env(safe-area-inset-right, 0px))
+        max(0.85rem, env(safe-area-inset-bottom, 0px))
+        max(0.9rem, env(safe-area-inset-left, 0px));
+    }
+
+    :where(button, [role="button"]):focus-visible {
+      outline: 2.5px solid var(--c-vermilion);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      inline-size: 100%;
+      max-inline-size: 1220px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      container: app / inline-size;
+    }
+
+    /* Header & Wordmark */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding: 0.25rem 0.2rem 0.45rem;
+      border-bottom: 1.5px solid var(--line-warm);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
+      min-inline-size: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-geo);
+      font-weight: 800;
+      font-size: clamp(1.42rem, 1.12rem + 1.3vw, 2.05rem);
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--ink-deep);
+      text-transform: lowercase;
+      text-wrap: balance;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.34em;
+    }
+
+    .word-group {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .glyph-slot {
+      position: relative;
+      display: inline-block;
+    }
+
+    .glyph-tri {
+      position: absolute;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Tiny geometric triangles tucked inside letter counters & arches */
+    .tri-a1 {
+      width: 0.18em;
+      height: 0.18em;
+      left: 47%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+    }
+    .tri-g1 {
+      width: 0.18em;
+      height: 0.18em;
+      left: 48%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+    }
+    .tri-m1 {
+      width: 0.18em;
+      height: 0.17em;
+      left: 31%;
+      top: 75%;
+      transform: translate(-50%, -50%);
+    }
+    .tri-n1 {
+      width: 0.19em;
+      height: 0.18em;
+      left: 50%;
+      top: 74%;
+      transform: translate(-50%, -50%);
+    }
+
+    .brand-cn {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-mid);
+      letter-spacing: 0.06em;
+    }
+
+    /* 8-Slot Stamp Progress Bar */
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+    }
+
+    .stamp-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.22rem 0.32rem;
+      background: var(--mat-surface);
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(46, 40, 42, 0.07);
+      list-style: none;
+      margin: 0;
+    }
+
+    .stamp-cell {
+      margin: 0;
+      padding: 0;
+    }
+
+    .stamp-btn {
+      appearance: none;
+      border: 1.5px dashed rgba(90, 82, 87, 0.28);
+      background: transparent;
+      border-radius: 6px;
+      inline-size: 30px;
+      block-size: 30px;
+      min-inline-size: var(--target-min);
+      min-block-size: var(--target-min);
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      color: var(--ink-soft);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    @media (pointer: fine) and (min-width: 860px) {
+      .stamp-btn {
+        min-inline-size: 30px;
+        min-block-size: 30px;
+      }
+    }
+
+    @media (max-width: 859px) {
+      .stamp-bar {
+        overflow-x: auto;
+        max-inline-size: 100%;
+      }
+      .stamp-btn {
+        min-inline-size: 38px;
+        min-block-size: 44px;
+      }
+    }
+
+    .stamp-btn:hover {
+      background-color: rgba(46, 40, 42, 0.05);
+      border-color: rgba(46, 40, 42, 0.48);
+    }
+
+    .stamp-btn.is-current {
+      border-style: solid;
+      border-color: var(--ink-deep);
+      background-color: rgba(255, 201, 20, 0.16);
+    }
+
+    .stamp-btn.is-stamped {
+      border-style: solid;
+      border-color: rgba(228, 87, 46, 0.55);
+      background-color: rgba(228, 87, 46, 0.08);
+    }
+
+    .stamp-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-mid);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stamp-btn.is-stamped .stamp-num {
+      display: none;
+    }
+
+    .stamp-mark {
+      display: none;
+      width: 22px;
+      height: 22px;
+    }
+
+    .stamp-btn.is-stamped .stamp-mark {
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .stamp-btn.just-stamped .stamp-mark {
+        animation: stamp-press 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) forwards;
+      }
+    }
+
+    @keyframes stamp-press {
+      0% {
+        transform: scale(2.1) rotate(-14deg);
+        opacity: 0;
+      }
+      65% {
+        transform: scale(0.9) rotate(-4deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotate(-5deg);
+        opacity: 1;
+      }
+    }
+
+    /* Stats & Toolbar Controls */
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .stats-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.32rem 0.62rem;
+      background: rgba(46, 40, 42, 0.055);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-deep);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .stat-label {
+      color: var(--ink-mid);
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      margin-right: 0.22rem;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: none;
+      border-radius: 8px;
+      background: var(--mat-surface);
+      color: var(--ink-deep);
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.38rem 0.72rem;
+      min-block-size: var(--target-min);
+      min-inline-size: var(--target-min);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(46, 40, 42, 0.10);
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: #EFE9DB;
+      box-shadow: 0 3px 7px rgba(46, 40, 42, 0.15);
+    }
+
+    .tool-btn:active {
+      background: #E5DEC9;
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--ink-deep);
+      color: var(--paper-bg);
+    }
+
+    .tool-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 164px minmax(0, 1fr);
+      gap: 0.95rem;
+      align-items: start;
+    }
+
+    @media (max-width: 859px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.65rem;
+      }
+    }
+
+    /* Left Vertical Level Selector */
+    .level-nav {
+      background: var(--mat-surface);
+      border-radius: 14px;
+      padding: 0.5rem;
+      box-shadow: 0 4px 14px rgba(46, 40, 42, 0.07);
+    }
+
+    .level-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    @media (max-width: 859px) {
+      .level-nav {
+        padding: 0.38rem;
+      }
+      .level-list {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 0.35rem;
+        padding-bottom: 0.15rem;
+      }
+    }
+
+    .level-item {
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .level-btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      inline-size: 100%;
+      min-block-size: var(--target-min);
+      padding: 0.36rem 0.52rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      color: var(--ink-deep);
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    @media (max-width: 859px) {
+      .level-btn {
+        inline-size: auto;
+        padding: 0.32rem 0.58rem;
+      }
+    }
+
+    .level-btn:hover:not(.is-active) {
+      background: rgba(46, 40, 42, 0.05);
+    }
+
+    .level-btn.is-active {
+      background: rgba(23, 190, 187, 0.14);
+      border-color: var(--c-turquoise);
+      color: var(--ink-deep);
+    }
+
+    .level-thumb {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      overflow: visible;
+      transform-origin: center center;
+    }
+
+    /* Gentle wobble on hover for unselected level thumbnails */
+    @media (prefers-reduced-motion: no-preference) {
+      .level-btn:hover:not(.is-active) .level-thumb {
+        animation: thumb-wobble 0.55s ease-in-out;
+      }
+    }
+
+    @keyframes thumb-wobble {
+      0%   { transform: rotate(0deg) scale(1); }
+      25%  { transform: rotate(-9deg) scale(1.06); }
+      55%  { transform: rotate(8deg) scale(1.06); }
+      80%  { transform: rotate(-4deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .level-name-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      gap: 0.3rem;
+      min-inline-size: 0;
+    }
+
+    .level-solved-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c-vermilion);
+      opacity: 0;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .level-btn.is-solved .level-solved-dot {
+      opacity: 1;
+    }
+
+    /* Center Puzzle Mat Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    .stage-frame {
+      position: relative;
+    }
+
+    #tangram-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      filter: drop-shadow(0 8px 18px rgba(46, 40, 42, 0.085)) drop-shadow(0 2px 4px rgba(46, 40, 42, 0.05));
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* SVG Piece Styling */
+    .tangram-piece {
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      outline: none;
+    }
+
+    .tangram-piece.is-dragging {
+      cursor: grabbing;
+    }
+
+    .piece-shadow-wrap {
+      filter: drop-shadow(0 1.5px 2px rgba(46, 40, 42, 0.14));
+      transition: filter 0.16s ease;
+    }
+
+    .tangram-piece.is-lifted .piece-shadow-wrap {
+      filter: drop-shadow(0 8px 12px rgba(46, 40, 42, 0.28)) drop-shadow(0 2px 4px rgba(46, 40, 42, 0.18));
+    }
+
+    .piece-focus-ring {
+      fill: none;
+      stroke: var(--ink-deep);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+
+    .tangram-piece:focus-visible .piece-focus-ring {
+      opacity: 0.9;
+      stroke: var(--c-vermilion);
+      stroke-width: 2.6;
+    }
+
+    .tangram-piece.is-selected:not(.is-dragging) .piece-focus-ring {
+      opacity: 0.45;
+    }
+
+    .piece-seam-glow {
+      fill: none;
+      stroke: #FFFDF7;
+      stroke-width: 3.2;
+      stroke-linejoin: round;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Floating SVG Handles */
+    .svg-handle-btn {
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .svg-handle-btn:hover .handle-bg {
+      fill: var(--ink-deep);
+    }
+
+    .svg-handle-btn:hover .handle-glyph {
+      stroke: var(--paper-bg);
+    }
+
+    /* Post-Solve Celebration Banner */
+    .celebration-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 0.85rem;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(252, 249, 242, 0.95);
+      padding: 0.52rem 0.75rem 0.52rem 1.05rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(46, 40, 42, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem 0.95rem;
+      max-inline-size: calc(100% - 1.5rem);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .celebration-bar.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .celebration-bar {
+        transform: translateX(-50%);
+        transition: opacity 0.18s ease;
+      }
+      .stage-frame.reduced-flash #tangram-svg {
+        outline: 3px solid var(--c-turquoise);
+        border-radius: 16px;
+      }
+    }
+
+    .victory-handwriting {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: clamp(1.02rem, 0.92rem + 0.45vw, 1.24rem);
+      font-weight: 600;
+      color: var(--ink-deep);
+      letter-spacing: 0.02em;
+      transform: rotate(-1deg);
+    }
+
+    .celebration-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .next-level-btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      background: var(--ink-deep);
+      color: #FFFDF8;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.42rem 0.95rem;
+      min-block-size: var(--target-min);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 3px 8px rgba(46, 40, 42, 0.24);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .next-level-btn:hover {
+      background: #B83814;
+    }
+
+    .anim-pause-btn {
+      appearance: none;
+      border: 1.5px solid rgba(46, 40, 42, 0.22);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-mid);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.32rem 0.68rem;
+      min-block-size: var(--target-min);
+      cursor: pointer;
+    }
+
+    .anim-pause-btn:hover {
+      border-color: var(--ink-deep);
+      color: var(--ink-deep);
+    }
+
+    /* Footer Controls Hint */
+    .controls-caption {
+      margin: 0;
+      padding: 0 0.25rem;
+      font-size: 0.78rem;
+      color: var(--ink-mid);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem 1rem;
+      text-wrap: pretty;
+    }
+
+    .kbd-tag {
+      display: inline-block;
+      padding: 0.06rem 0.34rem;
+      border-radius: 4px;
+      background: rgba(46, 40, 42, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-deep);
+    }
+  </style>
+</head>
+<body>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-block">
+        <h1 class="brand-title" aria-label="tangram menagerie">
+          <span class="word-group" aria-hidden="true">
+            <span>t</span><span class="glyph-slot">a<svg class="glyph-tri tri-a1" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="#E4572E"/></svg></span><span>n</span><span class="glyph-slot">g<svg class="glyph-tri tri-g1" viewBox="0 0 10 10"><polygon points="1,1 9,5 1,9" fill="#17BEBB"/></svg></span><span>r</span><span>a</span><span class="glyph-slot">m<svg class="glyph-tri tri-m1" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="#FFC914"/></svg></span>
+          </span>
+          <span class="word-group" aria-hidden="true">
+            <span>m</span><span>e</span><span class="glyph-slot">n<svg class="glyph-tri tri-n1" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="#76B041"/></svg></span><span>a</span><span>g</span><span>e</span><span>r</span><span>i</span><span>e</span>
+          </span>
+        </h1>
+        <span class="brand-cn">七巧动物园</span>
+      </div>
+
+      <div class="header-right">
+        <ol id="stamp-bar" class="stamp-bar" role="list" aria-label="八关印章进度"></ol>
+
+        <div class="hud-controls">
+          <div class="stats-readout" aria-label="步数与计时">
+            <span><span class="stat-label">步数</span><span id="move-count">000</span></span>
+            <span><span class="stat-label">用时</span><span id="timer-readout">00:00</span></span>
+          </div>
+
+          <button type="button" id="btn-hint" class="tool-btn">
+            <svg class="tool-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 2.5a5.5 5.5 0 0 1 3.4 9.8c-.7.6-1.1 1.3-1.2 2.2H7.8c-.1-.9-.5-1.6-1.2-2.2A5.5 5.5 0 0 1 10 2.5Z"/>
+              <path d="M8.2 17.2h3.6"/>
+            </svg>
+            提示
+          </button>
+
+          <button type="button" id="btn-reset" class="tool-btn">
+            <svg class="tool-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.2 9.5a6 6 0 1 1 1.5 4.5"/>
+              <path d="M4 5.5v4.2h4.2"/>
+            </svg>
+            重新开始
+          </button>
+
+          <button type="button" id="btn-sound" class="tool-btn" aria-pressed="false" aria-label="声音开关">
+            <svg id="sound-icon" class="tool-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3.5,7.5 7.5,7.5 12,3.8 12,16.2 7.5,12.5 3.5,12.5" fill="currentColor" stroke="none"/>
+              <line id="sound-mute-slash" x1="14.5" y1="7.5" x2="18" y2="12.5"/>
+              <line id="sound-mute-slash2" x1="18" y1="7.5" x2="14.5" y2="12.5"/>
+              <path id="sound-wave" d="M14.8 6.8a4.5 4.5 0 0 1 0 6.4" style="display:none"/>
+            </svg>
+            <span id="sound-label">静音</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <nav class="level-nav" aria-label="关卡选择">
+        <ul id="level-list" class="level-list" role="list"></ul>
+      </nav>
+
+      <div class="stage-column">
+        <div id="mat-card" class="stage-frame">
+          <svg id="tangram-svg" viewBox="0 0 920 600" role="application" aria-label="七巧板拼图垫">
+            <defs>
+              <!-- Consistent directional laid-paper grain inside each piece's local coordinate system -->
+              <pattern id="piece-grain" patternUnits="userSpaceOnUse" width="28" height="28">
+                <line x1="0" y1="3.5" x2="28" y2="3.5" stroke="#FFFDF8" stroke-opacity="0.13" stroke-width="0.9"/>
+                <line x1="0" y1="7.5" x2="28" y2="7.5" stroke="#1E191B" stroke-opacity="0.065" stroke-width="0.7"/>
+                <line x1="4" y1="11.5" x2="24" y2="11.5" stroke="#FFFDF8" stroke-opacity="0.11" stroke-width="1.1"/>
+                <line x1="0" y1="15.5" x2="28" y2="15.5" stroke="#1E191B" stroke-opacity="0.055" stroke-width="0.8"/>
+                <line x1="2" y1="19.5" x2="28" y2="19.5" stroke="#FFFDF8" stroke-opacity="0.14" stroke-width="0.8"/>
+                <line x1="0" y1="23.5" x2="25" y2="23.5" stroke="#1E191B" stroke-opacity="0.065" stroke-width="0.75"/>
+                <line x1="8" y1="27" x2="28" y2="27" stroke="#FFFDF8" stroke-opacity="0.09" stroke-width="0.7"/>
+              </pattern>
+
+              <!-- Subtle mat border trim -->
+              <pattern id="tray-weave" patternUnits="userSpaceOnUse" width="16" height="16">
+                <circle cx="8" cy="8" r="0.8" fill="#5A5257" fill-opacity="0.10"/>
+              </pattern>
+            </defs>
+
+            <!-- Mat Card Surface -->
+            <rect id="mat-bg-rect" x="0" y="0" width="920" height="600" rx="16" fill="#FCF9F2"/>
+
+            <!-- Mobile Bottom Tray Backdrop (shown in mobile layout) -->
+            <g id="mobile-tray-group" style="display:none">
+              <rect id="tray-rect" x="14" y="548" width="572" height="248" rx="14" fill="#EFE9DA" stroke="#2E282A" stroke-opacity="0.14" stroke-width="1.5"/>
+              <rect x="14" y="548" width="572" height="248" rx="14" fill="url(#tray-weave)"/>
+              <text x="32" y="572" font-family="Avenir Next, PingFang SC, sans-serif" font-size="12.5" font-weight="600" fill="#5A5257" letter-spacing="0.06em">拼片托盘 · 拖入上方剪影</text>
+            </g>
+
+            <!-- Mat Decorative Inner Frame -->
+            <rect id="mat-inner-frame" x="14" y="14" width="892" height="572" rx="12" fill="none" stroke="#2E282A" stroke-opacity="0.07" stroke-width="1.2"/>
+
+            <!-- Background Living FX Layer (ripples, waves, speed lines, hop shadow) -->
+            <g id="fx-under-layer" aria-hidden="true"></g>
+
+            <!-- Target Silhouette Layer -->
+            <g id="silhouette-layer" aria-hidden="true">
+              <path id="silhouette-path" d="" fill="#2E282A" fill-opacity="0.18" stroke="#2E282A" stroke-opacity="0.42" stroke-width="1.8" stroke-dasharray="4.5 4.5" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"/>
+            </g>
+
+            <!-- Interactive 7 Tangram Pieces Layer -->
+            <g id="pieces-layer"></g>
+
+            <!-- Foreground Living FX Layer (bubbles, glowing windows, smoke, music notes, blinking eyes) -->
+            <g id="fx-over-layer" aria-hidden="true"></g>
+
+            <!-- Progressive Dotted Hint Layer -->
+            <g id="hint-layer" aria-hidden="true"></g>
+
+            <!-- Selected Piece Floating Rotate / Flip Handles -->
+            <g id="handles-layer"></g>
+          </svg>
+
+          <div id="celebration-bar" class="celebration-bar" role="status" aria-live="polite">
+            <p id="victory-text" class="victory-handwriting">七块拼出一只天鹅 · 0 分 28 秒</p>
+            <div class="celebration-actions">
+              <button type="button" id="btn-pause-anim" class="anim-pause-btn">暂停动画</button>
+              <button type="button" id="btn-next-level" class="next-level-btn">下一关 →</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="controls-caption">
+          <span>拖动拼片填满剪影 · 选中后点把手、滚轮、双指扭转或按 <span class="kbd-tag">R</span> 旋转 45° · 平行四边形按 <span class="kbd-tag">F</span> 翻面</span>
+          <span>键盘：<span class="kbd-tag">Tab</span> 切换拼片 · <span class="kbd-tag">↑↓←→</span> 移动</span>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * 1. Subtle Paper Texture Generation (Clean Micro-Fibers on #F7F3E8)
+       * ===================================================================== */
+      function applyPaperBackground() {
+        const c = document.createElement('canvas');
+        c.width = 140;
+        c.height = 140;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#F7F3E8';
+        ctx.fillRect(0, 0, 140, 140);
+
+        let seed = 42197;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+
+        // Laid cotton-paper tiny fibers
+        for (let i = 0; i < 190; i++) {
+          const x = rand() * 140;
+          const y = rand() * 140;
+          const len = 3 + rand() * 7;
+          const ang = (rand() - 0.5) * 0.45;
+          ctx.strokeStyle = rand() > 0.48
+            ? 'rgba(90, 82, 87, 0.032)'
+            : 'rgba(255, 253, 248, 0.45)';
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+          ctx.stroke();
+        }
+        document.body.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+      }
+      applyPaperBackground();
+
+      /* =====================================================================
+       * 2. Exact Algebraic Q(sqrt(2)) Geometry & Union Silhouette Builder
+       *    Represents exact numbers (a + b * sqrt(2)) using rational pairs
+       *    scaled by integer denominator 4 so all tangram grid vertices are
+       *    100% exact integers: val = (A + B * sqrt(2)) / 4.
+       * ===================================================================== */
+      const SQRT2 = Math.SQRT2;
+      const UNIT = 36; // 1 tangram grid unit = 36 SVG user pixels (original square = 144x144)
+
+      // Exact Q2 integer-quarter representation: [A, B] => (A + B*sqrt(2)) / 4
+      function q2(a4, b4 = 0) {
+        return { a: a4, b: b4 };
+      }
+      function q2Add(u, v) {
+        return { a: u.a + v.a, b: u.b + v.b };
+      }
+      function q2Sub(u, v) {
+        return { a: u.a - v.a, b: u.b - v.b };
+      }
+      function q2Mul(u, v) {
+        // ((a1 + b1*r)/4) * ((a2 + b2*r)/4) = ((a1*a2 + 2*b1*b2) + (a1*b2 + b1*a2)*r) / 16
+        return {
+          a: (u.a * v.a + 2 * u.b * v.b) / 4,
+          b: (u.a * v.b + u.b * v.a) / 4
+        };
+      }
+      function q2Eq(u, v) {
+        return Math.abs(u.a - v.a) < 1e-9 && Math.abs(u.b - v.b) < 1e-9;
+      }
+      function q2Float(u) {
+        return (u.a + u.b * SQRT2) / 4;
+      }
+      function q2Key(pt) {
+        const ax = Math.round(pt.x.a * 16);
+        const bx = Math.round(pt.x.b * 16);
+        const ay = Math.round(pt.y.a * 16);
+        const by = Math.round(pt.y.b * 16);
+        return `${ax},${bx}:${ay},${by}`;
+      }
+
+      // Helper for authoring: pt(ax, bx, ay, by) where ax, bx, ay, by are normal numbers (multiples of 0.5)
+      function gp(ax, bx, ay, by) {
+        return { x: q2(ax * 4, bx * 4), y: q2(ay * 4, by * 4) };
+      }
+
+      const Q_ZERO = q2(0, 0);
+      const Q_ONE = q2(4, 0);
+      const Q_TWO = q2(8, 0);
+      const Q_R = q2(0, 4);        // sqrt(2)
+      const Q_2R = q2(0, 8);       // 2*sqrt(2)
+      const Q_HALF_R = q2(0, 2);   // sqrt(2)/2
+      const Q_NEG_ONE = q2(-4, 0);
+      const Q_NEG_HALF_R = q2(0, -2);
+
+      // 8 unit direction vectors clockwise from East (0 deg) in (+x right, +y down)
+      const DIRS_Q2 = [
+        { x: Q_ONE,        y: Q_ZERO },        // 0: E  (0°)
+        { x: Q_HALF_R,     y: Q_HALF_R },      // 1: SE (45°)
+        { x: Q_ZERO,       y: Q_ONE },         // 2: S  (90°)
+        { x: Q_NEG_HALF_R, y: Q_HALF_R },      // 3: SW (135°)
+        { x: Q_NEG_ONE,    y: Q_ZERO },        // 4: W  (180°)
+        { x: Q_NEG_HALF_R, y: Q_NEG_HALF_R },  // 5: NW (225°)
+        { x: Q_ZERO,       y: Q_NEG_ONE },     // 6: N  (270°)
+        { x: Q_HALF_R,     y: Q_NEG_HALF_R },  // 7: NE (315°)
+      ];
+
+      function stepPtQ2(p, dirIdx, lenQ2) {
+        const d = DIRS_Q2[((dirIdx % 8) + 8) % 8];
+        return {
+          x: q2Add(p.x, q2Mul(d.x, lenQ2)),
+          y: q2Add(p.y, q2Mul(d.y, lenQ2))
+        };
+      }
+
+      /* =====================================================================
+       * 3. Classic 7 Tangram Pieces Definition
+       * ===================================================================== */
+      const PIECE_DEFS = [
+        { id: 'LT1', shape: 'LT', name: '大三角形一', color: '#E4572E', kind: 'tri', lenQ2: Q_2R, lenF: 2 * SQRT2, area: 4 },
+        { id: 'LT2', shape: 'LT', name: '大三角形二', color: '#17BEBB', kind: 'tri', lenQ2: Q_2R, lenF: 2 * SQRT2, area: 4 },
+        { id: 'MT',  shape: 'MT', name: '中三角形',   color: '#FFC914', kind: 'tri', lenQ2: Q_TWO, lenF: 2,         area: 2 },
+        { id: 'SQ',  shape: 'SQ', name: '正方形',     color: '#76B041', kind: 'sq',  lenQ2: Q_R,   lenF: SQRT2,     area: 2 },
+        { id: 'PP',  shape: 'PP', name: '平行四边形', color: '#5A5257', kind: 'pp',  lenQ2: Q_TWO, lenF: 2,         area: 2, canFlip: true },
+        { id: 'ST1', shape: 'ST', name: '小三角形一', color: '#8C8287', kind: 'tri', lenQ2: Q_R,   lenF: SQRT2,     area: 1 },
+        { id: 'ST2', shape: 'ST', name: '小三角形二', color: '#2E282A', kind: 'tri', lenQ2: Q_R,   lenF: SQRT2,     area: 1 },
+      ];
+      const PIECE_MAP = Object.fromEntries(PIECE_DEFS.map(d => [d.id, d]));
+
+      // Local vertices centered at centroid (in grid units, before UNIT scaling)
+      function getLocalCentroidVerts(def) {
+        const L = def.lenF;
+        if (def.kind === 'tri') {
+          return [
+            { x: -L / 3,     y: -L / 3 },
+            { x: (2 * L) / 3, y: -L / 3 },
+            { x: -L / 3,     y: (2 * L) / 3 }
+          ];
+        }
+        if (def.kind === 'sq') {
+          return [
+            { x: -L / 2, y: -L / 2 },
+            { x:  L / 2, y: -L / 2 },
+            { x:  L / 2, y:  L / 2 },
+            { x: -L / 2, y:  L / 2 }
+          ];
+        }
+        // Parallelogram at rot=0, flip=1: (0,0),(2,0),(3,1),(1,1) minus centroid (1.5, 0.5)
+        return [
+          { x: -1.5, y: -0.5 },
+          { x:  0.5, y: -0.5 },
+          { x:  1.5, y:  0.5 },
+          { x: -0.5, y:  0.5 }
+        ];
+      }
+
+      PIECE_DEFS.forEach(def => {
+        def.localVerts = getLocalCentroidVerts(def);
+        // Handle orbit distance from centroid in grid units
+        def.handleRadius = Math.max(...def.localVerts.map(v => Math.hypot(v.x, v.y))) + 0.55;
+      });
+
+      // Exact Q2 polygon from grid placement [anchorGP, dir, flip]
+      function buildPieceQ2Verts(id, anchor, dir, flip = 1) {
+        const def = PIECE_MAP[id];
+        const d = ((dir % 8) + 8) % 8;
+        if (def.kind === 'tri') {
+          const v0 = anchor;
+          const v1 = stepPtQ2(anchor, d, def.lenQ2);
+          const v2 = stepPtQ2(anchor, (d + 2) % 8, def.lenQ2);
+          return [v0, v1, v2];
+        }
+        if (def.kind === 'sq') {
+          const v0 = anchor;
+          const v1 = stepPtQ2(anchor, d, def.lenQ2);
+          const v2 = stepPtQ2(v1, (d + 2) % 8, def.lenQ2);
+          const v3 = stepPtQ2(anchor, (d + 2) % 8, def.lenQ2);
+          return [v0, v1, v2, v3];
+        }
+        const sd = flip === 1 ? (d + 1) % 8 : (d + 3) % 8;
+        const v0 = anchor;
+        const v1 = stepPtQ2(anchor, d, Q_TWO);
+        const v2 = stepPtQ2(v1, sd, Q_R);
+        const v3 = stepPtQ2(anchor, sd, Q_R);
+        return [v0, v1, v2, v3];
+      }
+
+      // Compute exact union boundary loops of 7 Q2 polygons via colinear segment splitting & opposite-edge cancellation
+      function computeExactUnionLoops(q2Polys) {
+        const allVerts = [];
+        const seen = new Map();
+        for (const poly of q2Polys) {
+          for (const v of poly) {
+            const k = q2Key(v);
+            if (!seen.has(k)) {
+              seen.set(k, v);
+              allVerts.push(v);
+            }
+          }
+        }
+
+        const segments = [];
+        for (const poly of q2Polys) {
+          const n = poly.length;
+          for (let i = 0; i < n; i++) {
+            const A = poly[i];
+            const B = poly[(i + 1) % n];
+            const dx = q2Sub(B.x, A.x);
+            const dy = q2Sub(B.y, A.y);
+            const ax = q2Float(A.x), ay = q2Float(A.y);
+            const bx = q2Float(B.x), by = q2Float(B.y);
+            const len2 = (bx - ax) ** 2 + (by - ay) ** 2;
+            const onSeg = [{ t: 0, pt: A }, { t: 1, pt: B }];
+
+            for (const V of allVerts) {
+              if (q2Eq(V.x, A.x) && q2Eq(V.y, A.y)) continue;
+              if (q2Eq(V.x, B.x) && q2Eq(V.y, B.y)) continue;
+              const cross = q2Sub(
+                q2Mul(q2Sub(V.x, A.x), dy),
+                q2Mul(q2Sub(V.y, A.y), dx)
+              );
+              if (q2Eq(cross, Q_ZERO)) {
+                const vx = q2Float(V.x), vy = q2Float(V.y);
+                const t = ((vx - ax) * (bx - ax) + (vy - ay) * (by - ay)) / len2;
+                if (t > 1e-7 && t < 1 - 1e-7) {
+                  onSeg.push({ t, pt: V });
+                }
+              }
+            }
+            onSeg.sort((p, q) => p.t - q.t);
+            for (let k = 0; k < onSeg.length - 1; k++) {
+              segments.push([onSeg[k].pt, onSeg[k + 1].pt]);
+            }
+          }
+        }
+
+        // Cancel opposite shared interior edges
+        const edgeMap = new Map();
+        for (const [u, v] of segments) {
+          const ku = q2Key(u), kv = q2Key(v);
+          const revKey = `${kv}->${ku}`;
+          if (edgeMap.has(revKey)) {
+            const entry = edgeMap.get(revKey);
+            entry.count--;
+            if (entry.count === 0) edgeMap.delete(revKey);
+          } else {
+            const fwdKey = `${ku}->${kv}`;
+            if (edgeMap.has(fwdKey)) {
+              edgeMap.get(fwdKey).count++;
+            } else {
+              edgeMap.set(fwdKey, { u, v, ku, kv, count: 1 });
+            }
+          }
+        }
+
+        const adj = new Map();
+        for (const entry of edgeMap.values()) {
+          for (let c = 0; c < entry.count; c++) {
+            if (!adj.has(entry.ku)) adj.set(entry.ku, []);
+            adj.get(entry.ku).push(entry);
+          }
+        }
+
+        const loops = [];
+        while (adj.size > 0) {
+          const startKey = adj.keys().next().value;
+          const firstArr = adj.get(startKey);
+          const firstEdge = firstArr.pop();
+          if (firstArr.length === 0) adj.delete(startKey);
+
+          const rawLoop = [firstEdge.u];
+          let prevPt = firstEdge.u;
+          let curPt = firstEdge.v;
+          let curKey = firstEdge.kv;
+          let guard = 0;
+
+          while (curKey !== startKey && guard < 400) {
+            guard++;
+            rawLoop.push(curPt);
+            const cands = adj.get(curKey);
+            if (!cands || cands.length === 0) break;
+            let chosenIdx = 0;
+            if (cands.length > 1) {
+              const inAng = Math.atan2(
+                q2Float(curPt.y) - q2Float(prevPt.y),
+                q2Float(curPt.x) - q2Float(prevPt.x)
+              );
+              let bestTurn = 999;
+              cands.forEach((cand, idx) => {
+                const outAng = Math.atan2(
+                  q2Float(cand.v.y) - q2Float(curPt.y),
+                  q2Float(cand.v.x) - q2Float(curPt.x)
+                );
+                let turn = (outAng - inAng + Math.PI) % (2 * Math.PI);
+                if (turn < 0) turn += 2 * Math.PI;
+                turn -= Math.PI;
+                if (turn < bestTurn) {
+                  bestTurn = turn;
+                  chosenIdx = idx;
+                }
+              });
+            }
+            const nextEdge = cands.splice(chosenIdx, 1)[0];
+            if (cands.length === 0) adj.delete(curKey);
+            prevPt = curPt;
+            curPt = nextEdge.v;
+            curKey = nextEdge.kv;
+          }
+
+          // Merge colinear consecutive segments
+          const simp = [];
+          const m = rawLoop.length;
+          for (let i = 0; i < m; i++) {
+            const pPrev = rawLoop[(i - 1 + m) % m];
+            const pCur = rawLoop[i];
+            const pNext = rawLoop[(i + 1) % m];
+            const cross = q2Sub(
+              q2Mul(q2Sub(pCur.x, pPrev.x), q2Sub(pNext.y, pCur.y)),
+              q2Mul(q2Sub(pCur.y, pPrev.y), q2Sub(pNext.x, pCur.x))
+            );
+            if (!q2Eq(cross, Q_ZERO)) {
+              simp.push({ x: q2Float(pCur.x), y: q2Float(pCur.y) });
+            }
+          }
+          if (simp.length >= 3) loops.push(simp);
+        }
+        return loops;
+      }
+
+      /* =====================================================================
+       * 4. Original Square & 8 Menagerie Level Definitions (Exact Unit Grid)
+       * ===================================================================== */
+      const INITIAL_SQUARE_PLACEMENT = {
+        LT1: [gp(2, 0, 2, 0), 1, 1],
+        LT2: [gp(2, 0, 2, 0), 3, 1],
+        MT:  [gp(4, 0, 0, 0), 2, 1],
+        SQ:  [gp(2, 0, 2, 0), 7, 1],
+        ST1: [gp(3, 0, 3, 0), 7, 1],
+        ST2: [gp(2, 0, 2, 0), 5, 1],
+        PP:  [gp(0, 0, 0, 0), 0, 1],
+      };
+
+      const RAW_LEVELS = [
+        {
+          id: 'swan',
+          name: '天鹅',
+          measureWord: '一只天鹅',
+          placements: {
+            LT1: [gp(0, 0, 0, 0), 1, 1],
+            LT2: [gp(-2, 0, 2, 0), 5, 1],
+            MT:  [gp(-1, 0, 0, 0), 4, 1],
+            SQ:  [gp(1, 0, -1, 0), 1, 1],
+            ST1: [gp(1, 0, 1, 0), 7, 1],
+            PP:  [gp(1, 0, -1, 0), 6, -1],
+            ST2: [gp(2, 0, -2, 0), 5, 1],
+          }
+        },
+        {
+          id: 'cat',
+          name: '猫',
+          measureWord: '一只小猫',
+          placements: {
+            SQ:  [gp(0, 0, 0, 0), 1, 1],
+            ST1: [gp(0, 0, 0, 0), 3, 1],
+            ST2: [gp(0, 0, 0, 0), 7, 1],
+            MT:  [gp(1, 0, 3, 0), 4, 1],
+            LT1: [gp(1, 0, 5, 0), 5, 1],
+            LT2: [gp(3, 0, 3, 0), 1, 1],
+            PP:  [gp(4, 0, 4, 0), 6, -1],
+          }
+        },
+        {
+          id: 'rabbit',
+          name: '兔子',
+          measureWord: '一只兔子',
+          placements: {
+            SQ:  [gp(0, 0, -1, 0), 1, 1],
+            PP:  [gp(-1, 0, 0, 0), 6, 1],
+            ST1: [gp(0, 0, -1, 0), 7, 1],
+            MT:  [gp(-1, 0, 2, 0), 6, 1],
+            ST2: [gp(1, 0, 2, 0), 2, 1],
+            LT2: [gp(-3, 0, 2, 0), 7, 1],
+            LT1: [gp(1, 0, 4, 0), 3, 1],
+          }
+        },
+        {
+          id: 'fish',
+          name: '鱼',
+          measureWord: '一条游鱼',
+          placements: {
+            LT1: [gp(-2, 0, 0, 0), 7, 1],
+            LT2: [gp(2, 0, 0, 0), 3, 1],
+            MT:  [gp(2, 0, -2, 0), 2, 1],
+            PP:  [gp(2, 0, 0, 0), 2, 1],
+            SQ:  [gp(2, 0, 0, -0.5), 0, 1],
+            ST1: [gp(2, 1, 0, -0.5), 4, 1],
+            ST2: [gp(2, 1, 0, 0.5), 2, 1],
+          }
+        },
+        {
+          id: 'dancer',
+          name: '舞者',
+          measureWord: '一位舞者',
+          placements: {
+            SQ:  [gp(0, 0, -4, 0), 1, 1],
+            LT1: [gp(-1, 0, -1, 0), 7, 1],
+            LT2: [gp(-1, 0, -1, 0), 1, 1],
+            PP:  [gp(-1, 0, -1, 0), 4, -1],
+            ST1: [gp(1, 0, -2, 0), 0, 1],
+            MT:  [gp(0, 0, 1, 0), 2, 1],
+            ST2: [gp(0, 0, 3, 0), 6, 1],
+          }
+        },
+        {
+          id: 'sailboat',
+          name: '帆船',
+          measureWord: '一艘帆船',
+          placements: {
+            MT:  [gp(0, 0, 2, 1), 5, 1],
+            PP:  [gp(0, 0, 2, 1), 7, 1],
+            LT2: [gp(0, 0, 2, 0), 4, 1],
+            LT1: [gp(2, 0.5, 0, 0), 3, 1],
+            SQ:  [gp(2, 0.5, 0, 0), 1, 1],
+            ST1: [gp(1, 0.5, 1, 0), 1, 1],
+            ST2: [gp(3, 0.5, 1, 0), 1, 1],
+          }
+        },
+        {
+          id: 'house',
+          name: '房子',
+          measureWord: '一座小屋',
+          placements: {
+            SQ:  [gp(0, -1.5, 0, 0), 0, 1],
+            MT:  [gp(0, 0.5, 0, 1), 5, 1],
+            ST1: [gp(0, -0.5, 0, 1), 6, 1],
+            ST2: [gp(0, 1.5, 0, 1), 4, 1],
+            LT1: [gp(0, 0, 0, 0), 4, 1],
+            LT2: [gp(0, 0, 0, 0), 6, 1],
+            PP:  [gp(0, -1.5, 0, -0.5), 6, 1],
+          }
+        },
+        {
+          id: 'bird',
+          name: '飞鸟',
+          measureWord: '一只飞鸟',
+          placements: {
+            SQ:  [gp(0, 0, -1, 0), 1, 1],
+            LT1: [gp(1, 0, -2, 0), 3, 1],
+            LT2: [gp(1, 0, 2, 0), 3, 1],
+            MT:  [gp(-1, 0, 1, 0), 4, 1],
+            ST2: [gp(0, 0, 1, 0), 7, 1],
+            PP:  [gp(0, 0, -1, 0), 0, 1],
+            ST1: [gp(3, 0, 0, 0), 5, 1],
+          }
+        }
+      ];
+
+      // Precompute centered float geometry, union loops, slots & bounding box for each level
+      function compilePlacementSet(placements) {
+        const q2Polys = [];
+        const rawSlots = [];
+
+        for (const def of PIECE_DEFS) {
+          const [anchor, dir, flip] = placements[def.id];
+          const qVerts = buildPieceQ2Verts(def.id, anchor, dir, flip);
+          q2Polys.push(qVerts);
+          const fVerts = qVerts.map(v => ({ x: q2Float(v.x), y: q2Float(v.y) }));
+          const cx = fVerts.reduce((s, p) => s + p.x, 0) / fVerts.length;
+          const cy = fVerts.reduce((s, p) => s + p.y, 0) / fVerts.length;
+          rawSlots.push({
+            id: def.id,
+            shape: def.shape,
+            area: def.area,
+            rot: ((dir % 8) + 8) % 8,
+            flip,
+            cx,
+            cy,
+            verts: fVerts
+          });
+        }
+
+        const rawLoops = computeExactUnionLoops(q2Polys);
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const slot of rawSlots) {
+          for (const v of slot.verts) {
+            if (v.x < minX) minX = v.x;
+            if (v.x > maxX) maxX = v.x;
+            if (v.y < minY) minY = v.y;
+            if (v.y > maxY) maxY = v.y;
+          }
+        }
+        const midX = (minX + maxX) / 2;
+        const midY = (minY + maxY) / 2;
+
+        // Re-center around (0, 0) in local figure grid coordinates
+        const slots = rawSlots.map(s => ({
+          ...s,
+          cx: s.cx - midX,
+          cy: s.cy - midY,
+          verts: s.verts.map(v => ({ x: v.x - midX, y: v.y - midY }))
+        }));
+        const loops = rawLoops.map(lp => lp.map(v => ({ x: v.x - midX, y: v.y - midY })));
+        const silVerts = loops.flat();
+        const silEdges = [];
+        for (const lp of loops) {
+          for (let i = 0; i < lp.length; i++) {
+            silEdges.push([lp[i], lp[(i + 1) % lp.length]]);
+          }
+        }
+
+        return {
+          slots,
+          loops,
+          silVerts,
+          silEdges,
+          bbox: {
+            minX: minX - midX,
+            maxX: maxX - midX,
+            minY: minY - midY,
+            maxY: maxY - midY,
+            width: maxX - minX,
+            height: maxY - minY
+          }
+        };
+      }
+
+      const COMPILED_SQUARE = compilePlacementSet(INITIAL_SQUARE_PLACEMENT);
+      const LEVELS = RAW_LEVELS.map((lv, index) => ({
+        ...lv,
+        index,
+        compiled: compilePlacementSet(lv.placements)
+      }));
+
+      /* =====================================================================
+       * 5. Web Audio Synthesizer (Default Muted: Wooden Clack & Pentatonic)
+       * ===================================================================== */
+      let soundEnabled = false;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            audioCtx = new AC();
+            window.ToyEmbed?.trackAudio?.(audioCtx);
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playWoodSnap() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const detune = 0.97 + Math.random() * 0.06;
+
+        // Warm maple block resonant ping
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(690 * detune, now);
+        osc1.frequency.exponentialRampToValueAtTime(420 * detune, now + 0.055);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1480 * detune, now);
+        osc2.frequency.exponentialRampToValueAtTime(980 * detune, now + 0.035);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2100, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.068);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.072);
+        osc2.stop(now + 0.072);
+
+        // Short wood contact click burst
+        const bufSize = Math.floor(ctx.sampleRate * 0.015);
+        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.3));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1950 * detune;
+        bp.Q.value = 2.4;
+        const nGain = ctx.createGain();
+        nGain.gain.value = 0.16;
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+      }
+
+      function playSolveMelody() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // C5 D5 E5 G5 C6 pentatonic marimba phrase
+        const notes = [523.25, 587.33, 659.25, 783.99, 1046.50];
+        const offsets = [0, 0.11, 0.22, 0.34, 0.48];
+
+        notes.forEach((freq, i) => {
+          const t0 = now + offsets[i];
+          const dur = i === notes.length - 1 ? 0.72 : 0.36;
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const g = ctx.createGain();
+          const og = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          overtone.type = 'triangle';
+          overtone.frequency.setValueAtTime(freq * 2, t0);
+
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.16, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+
+          og.gain.setValueAtTime(0.0001, t0);
+          og.gain.linearRampToValueAtTime(0.035, t0 + 0.008);
+          og.gain.exponentialRampToValueAtTime(0.0005, t0 + dur * 0.6);
+
+          osc.connect(g);
+          overtone.connect(og);
+          g.connect(ctx.destination);
+          og.connect(ctx.destination);
+
+          osc.start(t0);
+          overtone.start(t0);
+          osc.stop(t0 + dur + 0.02);
+          overtone.stop(t0 + dur + 0.02);
+        });
+      }
+
+      /* =====================================================================
+       * 6. Layout Metrics & Game State
+       * ===================================================================== */
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let isReducedMotion = reducedMotionQuery.matches;
+      reducedMotionQuery.addEventListener('change', e => {
+        isReducedMotion = e.matches;
+      });
+
+      const svgEl = document.getElementById('tangram-svg');
+      const matBgRect = document.getElementById('mat-bg-rect');
+      const mobileTrayGroup = document.getElementById('mobile-tray-group');
+      const matInnerFrame = document.getElementById('mat-inner-frame');
+      const silhouettePathEl = document.getElementById('silhouette-path');
+      const piecesLayer = document.getElementById('pieces-layer');
+      const fxUnderLayer = document.getElementById('fx-under-layer');
+      const fxOverLayer = document.getElementById('fx-over-layer');
+      const hintLayer = document.getElementById('hint-layer');
+      const handlesLayer = document.getElementById('handles-layer');
+      const celebrationBar = document.getElementById('celebration-bar');
+      const victoryText = document.getElementById('victory-text');
+      const btnPauseAnim = document.getElementById('btn-pause-anim');
+      const btnNextLevel = document.getElementById('btn-next-level');
+      const moveCountEl = document.getElementById('move-count');
+      const timerReadoutEl = document.getElementById('timer-readout');
+      const srAnnouncer = document.getElementById('sr-announcer');
+      const matCard = document.getElementById('mat-card');
+
+      let isMobileLayout = window.innerWidth < 860;
+
+      function getStageMetrics() {
+        if (isMobileLayout) {
+          return {
+            vw: 600,
+            vh: 810,
+            matCenterX: 300,
+            matCenterY: 266,
+            trayTopY: 548,
+            hasTray: true
+          };
+        }
+        return {
+          vw: 920,
+          vh: 600,
+          matCenterX: 460,
+          matCenterY: 276,
+          trayTopY: 9999,
+          hasTray: false
+        };
+      }
+
+      // Runtime state
+      let currentLevelIdx = 0;
+      const solvedLevels = new Set();
+      let moveCount = 0;
+      let elapsedSeconds = 0;
+      let levelStartPerf = performance.now();
+      let timerActive = false;
+      let isLevelSolved = false;
+      let isSolveAnimPaused = false;
+      let solveStartPerf = 0;
+      let selectedPieceId = null;
+      let hintCursor = 0;
+      let hintTimeoutId = null;
+      let introTimers = [];
+
+      // Runtime pieces: x, y in grid units relative to matCenter!
+      // SVG position = (matCenterX + piece.x * UNIT, matCenterY + piece.y * UNIT)
+      const pieces = PIECE_DEFS.map(def => ({
+        id: def.id,
+        def,
+        x: 0,
+        y: 0,
+        rot: 0,      // integer 0..7 (multiples of 45°)
+        flip: 1,     // 1 or -1 (only PP changes flip)
+        scale: 1,
+        squashX: 1,
+        squashY: 1,
+        inTray: false,
+        animTx: 0,
+        animTy: 0,
+        animRotDeg: 0,
+        animScaleY: 1,
+        animPivotX: 0,
+        animPivotY: 0,
+        el: null,
+        shadowWrap: null,
+        focusRing: null,
+        seamGlow: null,
+        detailGroup: null
+      }));
+      const pieceById = Object.fromEntries(pieces.map(p => [p.id, p]));
+
+      function announce(msg) {
+        srAnnouncer.textContent = '';
+        requestAnimationFrame(() => {
+          srAnnouncer.textContent = msg;
+        });
+      }
+
+      /* =====================================================================
+       * 7. Build SVG Piece DOM, Level Navigation & 8-Stamp Progress Bar
+       * ===================================================================== */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function svgNode(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function polyPointsAttr(verts, scale = UNIT) {
+        return verts.map(v => `${(v.x * scale).toFixed(2)},${(v.y * scale).toFixed(2)}`).join(' ');
+      }
+
+      function loopsToPathD(loops, offsetX, offsetY, scale) {
+        let d = '';
+        for (const lp of loops) {
+          lp.forEach((pt, idx) => {
+            const px = offsetX + pt.x * scale;
+            const py = offsetY + pt.y * scale;
+            d += `${idx === 0 ? 'M' : 'L'}${px.toFixed(2)},${py.toFixed(2)} `;
+          });
+          d += 'Z ';
+        }
+        return d.trim();
+      }
+
+      function initPiecesDOM() {
+        piecesLayer.innerHTML = '';
+        for (const p of pieces) {
+          const pts = polyPointsAttr(p.def.localVerts, UNIT);
+          const g = svgNode('g', {
+            class: 'tangram-piece',
+            'data-id': p.id,
+            tabindex: '0',
+            role: 'button',
+            'aria-label': `${p.def.name}${p.def.canFlip ? '，方向键移动，R 旋转，F 翻面' : '，方向键移动，R 旋转'}`
+          });
+
+          const shadowWrap = svgNode('g', { class: 'piece-shadow-wrap' });
+          const basePoly = svgNode('polygon', {
+            points: pts,
+            fill: p.def.color,
+            stroke: p.def.color,
+            'stroke-width': '0.6',
+            'stroke-linejoin': 'round'
+          });
+          const grainPoly = svgNode('polygon', {
+            points: pts,
+            fill: 'url(#piece-grain)',
+            'pointer-events': 'none'
+          });
+          // Subtle inner bevel highlight
+          const edgePoly = svgNode('polygon', {
+            points: pts,
+            fill: 'none',
+            stroke: '#FCF9F2',
+            'stroke-opacity': '0.28',
+            'stroke-width': '0.9',
+            'stroke-linejoin': 'round',
+            'pointer-events': 'none'
+          });
+
+          const detailGroup = svgNode('g', { 'pointer-events': 'none' });
+          shadowWrap.append(basePoly, grainPoly, edgePoly, detailGroup);
+
+          const seamGlow = svgNode('polygon', {
+            class: 'piece-seam-glow',
+            points: pts
+          });
+          const focusRing = svgNode('polygon', {
+            class: 'piece-focus-ring',
+            points: polyPointsAttr(p.def.localVerts, UNIT * 1.07)
+          });
+
+          g.append(shadowWrap, seamGlow, focusRing);
+          piecesLayer.appendChild(g);
+
+          p.el = g;
+          p.shadowWrap = shadowWrap;
+          p.seamGlow = seamGlow;
+          p.focusRing = focusRing;
+          p.detailGroup = detailGroup;
+
+          g.addEventListener('focus', () => {
+            if (isLevelSolved) return;
+            selectPiece(p.id, false);
+          });
+        }
+      }
+
+      function buildLevelNavAndStamps() {
+        const levelListEl = document.getElementById('level-list');
+        const stampBarEl = document.getElementById('stamp-bar');
+        levelListEl.innerHTML = '';
+        stampBarEl.innerHTML = '';
+
+        LEVELS.forEach((lv, idx) => {
+          // Thumbnail scale inside 32x32 viewBox
+          const { bbox, loops } = lv.compiled;
+          const thumbScale = Math.min(24 / Math.max(bbox.width, 1), 24 / Math.max(bbox.height, 1));
+          const thumbPath = loopsToPathD(loops, 16, 16, thumbScale);
+
+          // Left rail item
+          const li = document.createElement('li');
+          li.className = 'level-item';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'level-btn';
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `
+            <svg class="level-thumb" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="${thumbPath}" fill="#2E282A" fill-rule="evenodd"/>
+            </svg>
+            <span class="level-name-wrap">
+              <span>${lv.name}</span>
+              <span class="level-solved-dot" aria-hidden="true"></span>
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            if (currentLevelIdx !== idx) {
+              switchToLevel(idx, true);
+            }
+          });
+          li.appendChild(btn);
+          levelListEl.appendChild(li);
+
+          // Stamp progress cell
+          const stampLi = document.createElement('li');
+          stampLi.className = 'stamp-cell';
+          const stampBtn = document.createElement('button');
+          stampBtn.type = 'button';
+          stampBtn.className = 'stamp-btn';
+          stampBtn.dataset.index = String(idx);
+          stampBtn.setAttribute('aria-label', `第 ${idx + 1} 关：${lv.name}`);
+          const stampScale = Math.min(16 / Math.max(bbox.width, 1), 16 / Math.max(bbox.height, 1));
+          const stampPath = loopsToPathD(loops, 11, 11, stampScale);
+          stampBtn.innerHTML = `
+            <span class="stamp-num">${idx + 1}</span>
+            <svg class="stamp-mark" viewBox="0 0 22 22" aria-hidden="true">
+              <rect x="1.2" y="1.2" width="19.6" height="19.6" rx="4" fill="none" stroke="#E4572E" stroke-width="1.4"/>
+              <path d="${stampPath}" fill="#E4572E" fill-rule="evenodd"/>
+            </svg>
+          `;
+          stampBtn.addEventListener('click', () => {
+            if (currentLevelIdx !== idx) {
+              switchToLevel(idx, true);
+            }
+          });
+          stampLi.appendChild(stampBtn);
+          stampBarEl.appendChild(stampLi);
+        });
+      }
+
+      function syncNavAndStampsUI(justStampedIdx = -1) {
+        document.querySelectorAll('.level-btn').forEach(btn => {
+          const idx = Number(btn.dataset.index);
+          const solved = solvedLevels.has(idx);
+          const active = idx === currentLevelIdx;
+          btn.classList.toggle('is-active', active);
+          btn.classList.toggle('is-solved', solved);
+          btn.setAttribute('aria-current', active ? 'true' : 'false');
+          if (active && isMobileLayout && justStampedIdx === -1) {
+            btn.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+          }
+        });
+
+        document.querySelectorAll('.stamp-btn').forEach(btn => {
+          const idx = Number(btn.dataset.index);
+          const solved = solvedLevels.has(idx);
+          const lv = LEVELS[idx];
+          btn.classList.toggle('is-current', idx === currentLevelIdx);
+          btn.classList.toggle('is-stamped', solved);
+          btn.classList.remove('just-stamped');
+          btn.setAttribute('aria-label', `第 ${idx + 1} 关：${lv.name}${solved ? '（已盖章）' : ''}`);
+          if (idx === justStampedIdx) {
+            void btn.offsetWidth;
+            btn.classList.add('just-stamped');
+          }
+        });
+      }
+
+      /* =====================================================================
+       * 8. Rendering & Coordinate Transforms
+       * ===================================================================== */
+      function getPieceWorldVerts(p, overrideX = p.x, overrideY = p.y, overrideRot = p.rot, overrideFlip = p.flip) {
+        const rad = (overrideRot * 45 * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const verts = p.def.localVerts.map(lv => {
+          const fx = lv.x * overrideFlip;
+          const fy = lv.y;
+          return {
+            x: overrideX + fx * cos - fy * sin,
+            y: overrideY + fx * sin + fy * cos
+          };
+        });
+        if (overrideFlip === -1) {
+          verts.reverse(); // Keep clockwise winding in (+x right, +y down)
+        }
+        return verts;
+      }
+
+      function renderPiece(p) {
+        const m = getStageMetrics();
+        const px = m.matCenterX + (p.x + p.animTx) * UNIT;
+        const py = m.matCenterY + (p.y + p.animTy) * UNIT;
+        const rotDeg = p.rot * 45;
+
+        // Tray scaling on mobile when resting inside tray
+        const trayFactor = (m.hasTray && p.inTray && !p.el.classList.contains('is-dragging')) ? 0.76 : 1;
+        const sx = p.flip * p.scale * p.squashX * trayFactor;
+        const sy = p.scale * p.squashY * trayFactor;
+
+        let tf = '';
+        if (Math.abs(p.animRotDeg) > 0.001 || Math.abs(p.animScaleY - 1) > 0.001) {
+          const pivX = m.matCenterX + p.animPivotX * UNIT;
+          const pivY = m.matCenterY + p.animPivotY * UNIT;
+          tf += `translate(${pivX.toFixed(2)}, ${pivY.toFixed(2)}) rotate(${p.animRotDeg.toFixed(2)}) scale(1, ${p.animScaleY.toFixed(3)}) translate(${(-pivX).toFixed(2)}, ${(-pivY).toFixed(2)}) `;
+        }
+        tf += `translate(${px.toFixed(2)}, ${py.toFixed(2)}) rotate(${rotDeg}) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        p.el.setAttribute('transform', tf);
+      }
+
+      function renderAllPieces() {
+        pieces.forEach(renderPiece);
+        renderHandles();
+      }
+
+      function renderHandles() {
+        handlesLayer.innerHTML = '';
+        if (!selectedPieceId || isLevelSolved) return;
+        const p = pieceById[selectedPieceId];
+        if (!p || p.el.classList.contains('is-dragging')) return;
+
+        const m = getStageMetrics();
+        const trayFactor = (m.hasTray && p.inTray) ? 0.76 : 1;
+        const px = m.matCenterX + p.x * UNIT;
+        const py = m.matCenterY + p.y * UNIT;
+        const orbitPx = p.def.handleRadius * UNIT * trayFactor + 12;
+
+        // Place rotate handle above the piece (clamped inside stage)
+        const showFlip = Boolean(p.def.canFlip);
+        const baseY = py - orbitPx < 28 ? py + orbitPx : py - orbitPx;
+        const rotX = Math.max(28, Math.min(m.vw - 28, showFlip ? px - 20 : px));
+        const flipX = Math.max(28, Math.min(m.vw - 28, px + 20));
+        const clampedY = Math.max(26, Math.min(m.vh - 26, baseY));
+
+        // Dashed stem
+        const stem = svgNode('line', {
+          x1: px.toFixed(1),
+          y1: py.toFixed(1),
+          x2: (showFlip ? (rotX + flipX) / 2 : rotX).toFixed(1),
+          y2: clampedY.toFixed(1),
+          stroke: '#5A5257',
+          'stroke-opacity': '0.35',
+          'stroke-width': '1.3',
+          'stroke-dasharray': '3 3',
+          'pointer-events': 'none'
+        });
+        handlesLayer.appendChild(stem);
+
+        // Rotate +45° button
+        const rotBtn = createHandleSvgButton(rotX, clampedY, '旋转 45°', 'rotate');
+        rotBtn.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          e.preventDefault();
+          rotatePiece(p, 1, true);
+        });
+        handlesLayer.appendChild(rotBtn);
+
+        if (showFlip) {
+          const flipBtn = createHandleSvgButton(flipX, clampedY, '翻转平行四边形', 'flip');
+          flipBtn.addEventListener('pointerdown', e => {
+            e.stopPropagation();
+            e.preventDefault();
+            flipPiece(p, true);
+          });
+          handlesLayer.appendChild(flipBtn);
+        }
+      }
+
+      function createHandleSvgButton(cx, cy, label, type) {
+        const g = svgNode('g', {
+          class: 'svg-handle-btn',
+          transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`,
+          role: 'button',
+          'aria-label': label
+        });
+        // Invisible coarse touch hit circle (r=22 => 44px)
+        const hit = svgNode('circle', { cx: 0, cy: 0, r: 22, fill: 'transparent' });
+        const bg = svgNode('circle', {
+          class: 'handle-bg',
+          cx: 0,
+          cy: 0,
+          r: 14.5,
+          fill: '#FCF9F2',
+          stroke: '#2E282A',
+          'stroke-width': '1.6',
+          filter: 'drop-shadow(0 2px 4px rgba(46,40,42,0.18))'
+        });
+        const glyph = svgNode('g', {
+          class: 'handle-glyph',
+          fill: 'none',
+          stroke: '#2E282A',
+          'stroke-width': '1.8',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        });
+
+        if (type === 'rotate') {
+          glyph.append(
+            svgNode('path', { d: 'M -5.2 -2 A 5.8 5.8 0 1 1 -3.8 4.5' }),
+            svgNode('polyline', { points: '-6.2,-5.4 -5.4,-1.4 -1.4,-2.3' })
+          );
+        } else {
+          glyph.append(
+            svgNode('line', { x1: 0, y1: -6.5, x2: 0, y2: 6.5, 'stroke-dasharray': '2 2' }),
+            svgNode('polygon', { points: '-6.5,4.2 -2.2,-4.2 -2.2,4.2' }),
+            svgNode('polygon', { points: '6.5,4.2 2.2,-4.2 2.2,4.2' })
+          );
+        }
+        g.append(hit, bg, glyph);
+        return g;
+      }
+
+      /* =====================================================================
+       * 9. Scatter / Tray Layout & Viewport Adaptation
+       * ===================================================================== */
+      // Loose organic scatter slots around/below the central silhouette on Desktop (in grid units from matCenter)
+      const DESKTOP_SCATTER_SLOTS = [
+        { x: -8.6, y: -3.2, rot: 1 },
+        { x:  8.5, y: -3.0, rot: 5 },
+        { x: -8.8, y:  2.4, rot: 6 },
+        { x:  8.6, y:  2.5, rot: 0 },
+        { x: -5.2, y:  5.7, rot: 2 },
+        { x:  0.2, y:  6.0, rot: 3 },
+        { x:  5.4, y:  5.6, rot: 7 },
+      ];
+
+      // Neat scaled 2-row tray slots inside mobile bottom tray (in grid units from mobile matCenter 300, 266)
+      // Tray spans y = 548..796 => dy from 266 is +7.83 .. +14.72
+      const MOBILE_TRAY_SLOTS = [
+        { x: -5.3, y: 10.1, rot: 1 },
+        { x: -1.6, y: 10.1, rot: 5 },
+        { x:  2.1, y: 10.0, rot: 2 },
+        { x:  5.5, y: 10.0, rot: 0 },
+        { x: -4.4, y: 13.1, rot: 0 },
+        { x:  0.0, y: 13.1, rot: 3 },
+        { x:  4.3, y: 13.1, rot: 7 },
+      ];
+
+      function computeScatterTargets(seedShuffle = false) {
+        const base = isMobileLayout ? MOBILE_TRAY_SLOTS : DESKTOP_SCATTER_SLOTS;
+        const indices = [0, 1, 2, 3, 4, 5, 6];
+        if (seedShuffle) {
+          for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+          }
+        }
+        return pieces.map((p, idx) => {
+          const slot = base[indices[idx]];
+          const jitterX = seedShuffle ? (Math.random() - 0.5) * (isMobileLayout ? 0.25 : 0.65) : 0;
+          const jitterY = seedShuffle ? (Math.random() - 0.5) * (isMobileLayout ? 0.18 : 0.45) : 0;
+          const rotJitter = seedShuffle ? Math.floor(Math.random() * 8) : slot.rot;
+          return {
+            id: p.id,
+            x: slot.x + jitterX,
+            y: slot.y + jitterY,
+            rot: rotJitter,
+            flip: 1,
+            inTray: isMobileLayout
+          };
+        });
+      }
+
+      function syncResponsiveStage(repositionUnplaced = false) {
+        const prevMobile = isMobileLayout;
+        isMobileLayout = window.innerWidth < 860;
+        const m = getStageMetrics();
+
+        svgEl.setAttribute('viewBox', `0 0 ${m.vw} ${m.vh}`);
+        matBgRect.setAttribute('width', String(m.vw));
+        matBgRect.setAttribute('height', String(m.vh));
+        if (isMobileLayout) {
+          mobileTrayGroup.style.display = '';
+          matInnerFrame.setAttribute('x', '14');
+          matInnerFrame.setAttribute('y', '14');
+          matInnerFrame.setAttribute('width', '572');
+          matInnerFrame.setAttribute('height', '522');
+        } else {
+          mobileTrayGroup.style.display = 'none';
+          matInnerFrame.setAttribute('x', '14');
+          matInnerFrame.setAttribute('y', '14');
+          matInnerFrame.setAttribute('width', '892');
+          matInnerFrame.setAttribute('height', '572');
+        }
+
+        updateSilhouetteSVG(false);
+
+        if (repositionUnplaced || prevMobile !== isMobileLayout) {
+          clearIntroTimers();
+          if (isMobileLayout) {
+            const activePill = document.querySelector('.level-btn.is-active');
+            if (activePill) {
+              activePill.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+            }
+          }
+          const targets = computeScatterTargets(false);
+          const { bbox } = LEVELS[currentLevelIdx].compiled;
+          pieces.forEach((p, idx) => {
+            if (!isLevelSolved) {
+              const onSilhouette = !p.inTray &&
+                p.x >= bbox.minX - 0.8 && p.x <= bbox.maxX + 0.8 &&
+                p.y >= bbox.minY - 0.8 && p.y <= bbox.maxY + 0.8;
+              if (!onSilhouette) {
+                p.x = targets[idx].x;
+                p.y = targets[idx].y;
+                p.rot = targets[idx].rot;
+                p.inTray = targets[idx].inTray;
+              } else {
+                p.inTray = false;
+              }
+            }
+            clampPieceToStage(p);
+          });
+        }
+        renderAllPieces();
+      }
+
+      function clampPieceToStage(p) {
+        const m = getStageMetrics();
+        const pad = 26 / UNIT;
+        const minX = (0 - m.matCenterX) / UNIT + pad;
+        const maxX = (m.vw - m.matCenterX) / UNIT - pad;
+        const minY = (0 - m.matCenterY) / UNIT + pad;
+        const maxY = (m.vh - m.matCenterY) / UNIT - pad;
+        p.x = Math.max(minX, Math.min(maxX, p.x));
+        p.y = Math.max(minY, Math.min(maxY, p.y));
+        const pySvg = m.matCenterY + p.y * UNIT;
+        p.inTray = m.hasTray && pySvg > m.trayTopY + 8;
+      }
+
+      /* =====================================================================
+       * 10. Silhouette Rendering & High-Res Offscreen Coverage Verifier
+       * ===================================================================== */
+      const MASK_SIZE = 256;
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = MASK_SIZE;
+      maskCanvas.height = MASK_SIZE;
+      const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+      const testCanvas = document.createElement('canvas');
+      testCanvas.width = MASK_SIZE;
+      testCanvas.height = MASK_SIZE;
+      const testCtx = testCanvas.getContext('2d', { willReadFrequently: true });
+
+      let targetMaskAlpha = null;
+      let targetMaskSum = 1;
+      let maskBounds = { minX: -5, minY: -5, scale: 20 };
+
+      function prepareLevelTargetMask(lv) {
+        const { bbox, loops } = lv.compiled;
+        const pad = 1.2;
+        const span = Math.max(bbox.width + pad * 2, bbox.height + pad * 2);
+        const minX = (bbox.minX + bbox.maxX) / 2 - span / 2;
+        const minY = (bbox.minY + bbox.maxY) / 2 - span / 2;
+        const scale = MASK_SIZE / span;
+        maskBounds = { minX, minY, scale, span };
+
+        maskCtx.clearRect(0, 0, MASK_SIZE, MASK_SIZE);
+        maskCtx.fillStyle = '#000';
+        maskCtx.beginPath();
+        for (const lp of loops) {
+          lp.forEach((pt, idx) => {
+            const cx = (pt.x - minX) * scale;
+            const cy = (pt.y - minY) * scale;
+            if (idx === 0) maskCtx.moveTo(cx, cy);
+            else maskCtx.lineTo(cx, cy);
+          });
+          maskCtx.closePath();
+        }
+        maskCtx.fill('evenodd');
+
+        const img = maskCtx.getImageData(0, 0, MASK_SIZE, MASK_SIZE).data;
+        targetMaskAlpha = new Uint8Array(MASK_SIZE * MASK_SIZE);
+        let sum = 0;
+        for (let i = 0; i < targetMaskAlpha.length; i++) {
+          const a = img[i * 4 + 3];
+          targetMaskAlpha[i] = a;
+          sum += a;
+        }
+        targetMaskSum = Math.max(1, sum);
+      }
+
+      function updateSilhouetteSVG(animateStroke = false) {
+        const lv = LEVELS[currentLevelIdx];
+        const m = getStageMetrics();
+        const d = loopsToPathD(lv.compiled.loops, m.matCenterX, m.matCenterY, UNIT);
+        silhouettePathEl.setAttribute('d', d);
+        silhouettePathEl.style.opacity = '1';
+
+        if (animateStroke && !isReducedMotion) {
+          const totalLen = silhouettePathEl.getTotalLength ? silhouettePathEl.getTotalLength() : 900;
+          silhouettePathEl.style.transition = 'none';
+          silhouettePathEl.setAttribute('stroke-dasharray', `${totalLen}`);
+          silhouettePathEl.setAttribute('stroke-dashoffset', `${totalLen}`);
+          silhouettePathEl.setAttribute('fill-opacity', '0');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              silhouettePathEl.style.transition = 'stroke-dashoffset 1.05s cubic-bezier(0.35, 0, 0.25, 1), fill-opacity 0.75s ease 0.3s';
+              silhouettePathEl.setAttribute('stroke-dashoffset', '0');
+              silhouettePathEl.setAttribute('fill-opacity', '0.18');
+              const tid = setTimeout(() => {
+                silhouettePathEl.style.transition = '';
+                silhouettePathEl.setAttribute('stroke-dasharray', '4.5 4.5');
+                silhouettePathEl.removeAttribute('stroke-dashoffset');
+              }, 1120);
+              introTimers.push(tid);
+            });
+          });
+        } else {
+          silhouettePathEl.style.transition = '';
+          silhouettePathEl.setAttribute('stroke-dasharray', '4.5 4.5');
+          silhouettePathEl.removeAttribute('stroke-dashoffset');
+          silhouettePathEl.setAttribute('fill-opacity', '0.18');
+        }
+      }
+
+      // Sutherland-Hodgman convex polygon intersection area (clockwise polygons in +x right, +y down)
+      function convexClipArea(subj, clip) {
+        const inside = (p, a, b) =>
+          (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) >= -1e-7;
+        const intersect = (p1, p2, a, b) => {
+          const den = (p1.x - p2.x) * (a.y - b.y) - (p1.y - p2.y) * (a.x - b.x);
+          if (Math.abs(den) < 1e-11) return p2;
+          const t = ((p1.x - a.x) * (a.y - b.y) - (p1.y - a.y) * (a.x - b.x)) / den;
+          return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+        };
+
+        let out = subj;
+        for (let i = 0; i < clip.length; i++) {
+          const a = clip[i];
+          const b = clip[(i + 1) % clip.length];
+          const inp = out;
+          out = [];
+          if (inp.length === 0) return 0;
+          let s = inp[inp.length - 1];
+          for (const e of inp) {
+            if (inside(e, a, b)) {
+              if (!inside(s, a, b)) out.push(intersect(s, e, a, b));
+              out.push(e);
+            } else if (inside(s, a, b)) {
+              out.push(intersect(s, e, a, b));
+            }
+            s = e;
+          }
+        }
+        if (out.length < 3) return 0;
+        let area = 0;
+        for (let i = 0; i < out.length; i++) {
+          const p1 = out[i];
+          const p2 = out[(i + 1) % out.length];
+          area += p1.x * p2.y - p2.x * p1.y;
+        }
+        return Math.max(0, 0.5 * area);
+      }
+
+      function checkPuzzleSolved() {
+        if (isLevelSolved) return false;
+        const lv = LEVELS[currentLevelIdx];
+        const { bbox } = lv.compiled;
+
+        // 1. Fast bounding box pre-check
+        for (const p of pieces) {
+          if (p.inTray) return false;
+          if (
+            p.x < bbox.minX - 1.5 || p.x > bbox.maxX + 1.5 ||
+            p.y < bbox.minY - 1.5 || p.y > bbox.maxY + 1.5
+          ) {
+            return false;
+          }
+        }
+
+        const worldPolys = pieces.map(p => getPieceWorldVerts(p));
+
+        // 2. Reject significant piece-to-piece overlap
+        let overlapSum = 0;
+        for (let i = 0; i < worldPolys.length; i++) {
+          for (let j = i + 1; j < worldPolys.length; j++) {
+            overlapSum += convexClipArea(worldPolys[i], worldPolys[j]);
+            if (overlapSum > 0.18) return false;
+          }
+        }
+
+        // 3. Single-pass nonzero raster union comparison on 256x256 supersampled mask
+        const { minX, minY, scale } = maskBounds;
+        testCtx.clearRect(0, 0, MASK_SIZE, MASK_SIZE);
+        testCtx.fillStyle = '#000';
+        testCtx.beginPath();
+        for (const poly of worldPolys) {
+          poly.forEach((pt, idx) => {
+            const cx = (pt.x - minX) * scale;
+            const cy = (pt.y - minY) * scale;
+            if (idx === 0) testCtx.moveTo(cx, cy);
+            else testCtx.lineTo(cx, cy);
+          });
+          testCtx.closePath();
+        }
+        testCtx.fill('nonzero');
+
+        const testData = testCtx.getImageData(0, 0, MASK_SIZE, MASK_SIZE).data;
+        let absDiff = 0;
+        for (let i = 0; i < targetMaskAlpha.length; i++) {
+          absDiff += Math.abs(targetMaskAlpha[i] - testData[i * 4 + 3]);
+        }
+        const diffRatio = absDiff / targetMaskSum;
+        return diffRatio < 0.042;
+      }
+
+      /* =====================================================================
+       * 11. Magnetic Vertex & Edge Snapping + Squash Micro-Animation
+       * ===================================================================== */
+      const SNAP_RADIUS_UNITS = 13.5 / UNIT; // ~13.5px magnetic snap threshold
+
+      function findBestSnap(piece) {
+        if (piece.inTray) return null;
+        const lv = LEVELS[currentLevelIdx];
+        const myVerts = getPieceWorldVerts(piece);
+        const otherPolys = pieces
+          .filter(o => o.id !== piece.id && !o.inTray)
+          .map(o => getPieceWorldVerts(o));
+
+        const candidates = [];
+
+        // A. Snap piece vertices to silhouette vertices
+        for (const mv of myVerts) {
+          for (const sv of lv.compiled.silVerts) {
+            const dx = sv.x - mv.x;
+            const dy = sv.y - mv.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= SNAP_RADIUS_UNITS) {
+              candidates.push({ dx, dy, dist, bonus: 0.03 });
+            }
+          }
+        }
+
+        // B. Snap piece vertices to other placed pieces' vertices
+        for (const mv of myVerts) {
+          for (const op of otherPolys) {
+            for (const ov of op) {
+              const dx = ov.x - mv.x;
+              const dy = ov.y - mv.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist <= SNAP_RADIUS_UNITS) {
+                candidates.push({ dx, dy, dist, bonus: 0.025 });
+              }
+            }
+          }
+        }
+
+        // C. Snap congruent piece slots (supports swapped LT1<->LT2, ST1<->ST2, SQ/PP symmetries)
+        for (const slot of lv.compiled.slots) {
+          if (slot.shape !== piece.def.shape) continue;
+          const dx = slot.cx - piece.x;
+          const dy = slot.cy - piece.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= SNAP_RADIUS_UNITS * 1.08) {
+            // Verify vertex match (accounts for 90° SQ / 180° PP rotational equivalence)
+            const testVerts = getPieceWorldVerts(piece, piece.x + dx, piece.y + dy);
+            const matchArea = convexClipArea(testVerts, slot.verts);
+            if (matchArea >= slot.area * 0.96) {
+              candidates.push({ dx, dy, dist, bonus: 0.06 });
+            }
+          }
+        }
+
+        // D. Colinear edge perpendicular projection snap onto silhouette edges & other pieces' edges
+        const refEdges = [...lv.compiled.silEdges];
+        for (const op of otherPolys) {
+          for (let i = 0; i < op.length; i++) {
+            refEdges.push([op[i], op[(i + 1) % op.length]]);
+          }
+        }
+        for (let i = 0; i < myVerts.length; i++) {
+          const a1 = myVerts[i];
+          const a2 = myVerts[(i + 1) % myVerts.length];
+          const ux = a2.x - a1.x, uy = a2.y - a1.y;
+          const uLen = Math.hypot(ux, uy);
+          if (uLen < 1e-5) continue;
+          const nx = -uy / uLen, ny = ux / uLen;
+
+          for (const [b1, b2] of refEdges) {
+            const vx = b2.x - b1.x, vy = b2.y - b1.y;
+            const vLen = Math.hypot(vx, vy);
+            if (vLen < 1e-5) continue;
+            // Parallel check: |cross| < 1e-3
+            const cross = Math.abs((ux * vy - uy * vx) / (uLen * vLen));
+            if (cross > 0.02) continue;
+
+            // Project onto edge axis to ensure edges overlap along their tangent
+            const tx = ux / uLen, ty = uy / uLen;
+            const pA1 = 0, pA2 = uLen;
+            const pB1 = (b1.x - a1.x) * tx + (b1.y - a1.y) * ty;
+            const pB2 = (b2.x - a1.x) * tx + (b2.y - a1.y) * ty;
+            const bMin = Math.min(pB1, pB2), bMax = Math.max(pB1, pB2);
+            if (Math.min(pA2, bMax) - Math.max(pA1, bMin) < 0.2) continue;
+
+            const perpDist = (b1.x - a1.x) * nx + (b1.y - a1.y) * ny;
+            if (Math.abs(perpDist) <= SNAP_RADIUS_UNITS * 0.85) {
+              // Also check if either endpoint snaps along tangent
+              let tangentShift = 0;
+              for (const dTan of [bMin - pA1, bMax - pA2, bMin - pA2, bMax - pA1]) {
+                if (Math.abs(dTan) <= SNAP_RADIUS_UNITS * 0.85) {
+                  tangentShift = dTan;
+                  break;
+                }
+              }
+              const dx = nx * perpDist + tx * tangentShift;
+              const dy = ny * perpDist + ty * tangentShift;
+              const dist = Math.hypot(dx, dy);
+              if (dist <= SNAP_RADIUS_UNITS) {
+                candidates.push({ dx, dy, dist, bonus: tangentShift !== 0 ? 0.035 : 0.01 });
+              }
+            }
+          }
+        }
+
+        if (candidates.length === 0) return null;
+
+        // Evaluate candidates: reject any snap that causes interior overlap with another placed piece
+        let best = null;
+        let bestScore = Infinity;
+        for (const c of candidates) {
+          const shiftedPoly = getPieceWorldVerts(piece, piece.x + c.dx, piece.y + c.dy);
+          let overlap = 0;
+          for (const op of otherPolys) {
+            overlap += convexClipArea(shiftedPoly, op);
+            if (overlap > 0.03) break;
+          }
+          if (overlap > 0.03) continue;
+
+          const score = c.dist - c.bonus;
+          if (score < bestScore) {
+            bestScore = score;
+            best = c;
+          }
+        }
+        return best;
+      }
+
+      function animateSnapAndCheck(piece, snap) {
+        const startX = piece.x;
+        const startY = piece.y;
+        const targetX = piece.x + snap.dx;
+        const targetY = piece.y + snap.dy;
+
+        playWoodSnap();
+
+        if (isReducedMotion) {
+          piece.x = targetX;
+          piece.y = targetY;
+          piece.squashX = 1;
+          piece.squashY = 1;
+          renderAllPieces();
+          if (checkPuzzleSolved()) triggerLevelComplete();
+          return;
+        }
+
+        const t0 = performance.now();
+        const dur = 165;
+
+        function step(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          // Quick magnetic pull + slight compression settle
+          const posEase = 1 - Math.pow(1 - p, 3.5);
+          piece.x = startX + (targetX - startX) * posEase;
+          piece.y = startY + (targetY - startY) * posEase;
+
+          // Gentle compression pulse peaking around p=0.45
+          const comp = Math.sin(p * Math.PI) * (1 - p * 0.35);
+          piece.squashX = 1 + 0.042 * comp;
+          piece.squashY = 1 - 0.038 * comp;
+
+          renderPiece(piece);
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else {
+            piece.x = targetX;
+            piece.y = targetY;
+            piece.squashX = 1;
+            piece.squashY = 1;
+            renderAllPieces();
+            if (checkPuzzleSolved()) {
+              triggerLevelComplete();
+            }
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* =====================================================================
+       * 12. Pointer Events, Pointer Capture, Wheel, Two-Finger Twist & Keyboard
+       * ===================================================================== */
+      let dragState = null;
+      const activeTouchPointers = new Map();
+      let twoFingerRefAngle = null;
+      let wheelAccum = 0;
+      let lastWheelStepTime = 0;
+      let lastArrowIncrementTime = 0;
+
+      function clientToGrid(clientX, clientY) {
+        const pt = svgEl.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svgEl.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const svgPt = pt.matrixTransform(ctm.inverse());
+        const m = getStageMetrics();
+        return {
+          x: (svgPt.x - m.matCenterX) / UNIT,
+          y: (svgPt.y - m.matCenterY) / UNIT
+        };
+      }
+
+      function selectPiece(id, bringFront = true) {
+        selectedPieceId = id;
+        pieces.forEach(p => {
+          p.el.classList.toggle('is-selected', p.id === id);
+        });
+        if (bringFront && id) {
+          const p = pieceById[id];
+          if (p && p.el.parentNode === piecesLayer) {
+            piecesLayer.appendChild(p.el);
+          }
+        }
+        renderHandles();
+      }
+
+      function incrementMoves() {
+        if (isLevelSolved) return;
+        if (!timerActive) {
+          timerActive = true;
+          levelStartPerf = performance.now() - elapsedSeconds * 1000;
+        }
+        moveCount++;
+        moveCountEl.textContent = String(moveCount).padStart(3, '0');
+      }
+
+      function rotatePiece(piece, deltaSteps, shouldSnapAndCount = true) {
+        if (isLevelSolved) return;
+        const startDeg = piece.rot * 45;
+        piece.rot = ((piece.rot + deltaSteps) % 8 + 8) % 8;
+
+        if (shouldSnapAndCount) {
+          incrementMoves();
+          announce(`${piece.def.name}已旋转至 ${piece.rot * 45} 度`);
+        }
+
+        // Smooth quick visual settle if not Reduced Motion
+        renderAllPieces();
+        if (shouldSnapAndCount && !dragState) {
+          const snap = findBestSnap(piece);
+          if (snap) {
+            animateSnapAndCheck(piece, snap);
+          } else if (checkPuzzleSolved()) {
+            triggerLevelComplete();
+          }
+        }
+      }
+
+      function flipPiece(piece, shouldSnapAndCount = true) {
+        if (isLevelSolved || !piece.def.canFlip) return;
+        const oldFlip = piece.flip;
+        piece.flip *= -1;
+        if (shouldSnapAndCount) {
+          incrementMoves();
+          announce(`${piece.def.name}已翻面`);
+        }
+
+        if (!isReducedMotion) {
+          const t0 = performance.now();
+          const dur = 160;
+          const anim = now => {
+            const k = Math.min(1, (now - t0) / dur);
+            const cosScale = Math.cos(k * Math.PI);
+            // Cross through 0 smoothly
+            piece.squashX = Math.max(0.08, Math.abs(cosScale));
+            const visualSign = k < 0.5 ? oldFlip : piece.flip;
+            const savedFlip = piece.flip;
+            piece.flip = visualSign;
+            renderPiece(piece);
+            piece.flip = savedFlip;
+            if (k < 1) {
+              requestAnimationFrame(anim);
+            } else {
+              piece.squashX = 1;
+              renderAllPieces();
+              if (shouldSnapAndCount && !dragState) {
+                const snap = findBestSnap(piece);
+                if (snap) animateSnapAndCheck(piece, snap);
+                else if (checkPuzzleSolved()) triggerLevelComplete();
+              }
+            }
+          };
+          requestAnimationFrame(anim);
+        } else {
+          renderAllPieces();
+          if (shouldSnapAndCount && !dragState) {
+            const snap = findBestSnap(piece);
+            if (snap) animateSnapAndCheck(piece, snap);
+            else if (checkPuzzleSolved()) triggerLevelComplete();
+          }
+        }
+      }
+
+      // Pointer Down on SVG
+      svgEl.addEventListener('pointerdown', e => {
+        if (isLevelSolved) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        // Track touch pointers for two-finger twist gesture
+        if (e.pointerType === 'touch') {
+          activeTouchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (activeTouchPointers.size === 2 && selectedPieceId) {
+            const pts = Array.from(activeTouchPointers.values());
+            twoFingerRefAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+            try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
+            return;
+          }
+        }
+
+        const pieceGroup = e.target.closest('.tangram-piece');
+        if (!pieceGroup) {
+          if (!e.target.closest('.svg-handle-btn')) {
+            selectPiece(null, false);
+          }
+          return;
+        }
+
+        e.preventDefault();
+        clearIntroTimers();
+
+        const id = pieceGroup.getAttribute('data-id');
+        const piece = pieceById[id];
+        if (!piece) return;
+
+        selectPiece(id, true);
+        const worldPt = clientToGrid(e.clientX, e.clientY);
+
+        dragState = {
+          pointerId: e.pointerId,
+          piece,
+          offsetX: piece.x - worldPt.x,
+          offsetY: piece.y - worldPt.y,
+          startX: piece.x,
+          startY: piece.y,
+          moved: false
+        };
+
+        piece.scale = isReducedMotion ? 1.01 : 1.04;
+        piece.inTray = false;
+        piece.el.classList.add('is-dragging', 'is-lifted');
+        if (!timerActive) {
+          timerActive = true;
+          levelStartPerf = performance.now() - elapsedSeconds * 1000;
+        }
+
+        try {
+          svgEl.setPointerCapture(e.pointerId);
+        } catch (_) {}
+
+        renderAllPieces();
+      });
+
+      svgEl.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch' && activeTouchPointers.has(e.pointerId)) {
+          activeTouchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          // Handle two-finger twist rotation (45° steps)
+          if (activeTouchPointers.size >= 2 && selectedPieceId) {
+            const pts = Array.from(activeTouchPointers.values());
+            const curAng = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+            if (twoFingerRefAngle !== null) {
+              let diff = curAng - twoFingerRefAngle;
+              while (diff > Math.PI) diff -= 2 * Math.PI;
+              while (diff < -Math.PI) diff += 2 * Math.PI;
+              const stepThresh = (34 * Math.PI) / 180;
+              if (Math.abs(diff) >= stepThresh) {
+                const step = diff > 0 ? 1 : -1;
+                rotatePiece(pieceById[selectedPieceId], step, true);
+                twoFingerRefAngle = curAng;
+              }
+            } else {
+              twoFingerRefAngle = curAng;
+            }
+          }
+        }
+
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const worldPt = clientToGrid(e.clientX, e.clientY);
+        const p = dragState.piece;
+        p.x = worldPt.x + dragState.offsetX;
+        p.y = worldPt.y + dragState.offsetY;
+        clampPieceToStage(p);
+
+        if (Math.hypot(p.x - dragState.startX, p.y - dragState.startY) > 0.06) {
+          dragState.moved = true;
+        }
+        renderPiece(p);
+      });
+
+      function finishPointerInteraction(e) {
+        if (e.pointerType === 'touch') {
+          activeTouchPointers.delete(e.pointerId);
+          if (activeTouchPointers.size < 2) {
+            twoFingerRefAngle = null;
+          }
+        }
+
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const p = dragState.piece;
+        const didMove = dragState.moved;
+        dragState = null;
+
+        p.scale = 1;
+        p.el.classList.remove('is-dragging', 'is-lifted');
+        clampPieceToStage(p);
+
+        if (didMove) {
+          incrementMoves();
+        }
+
+        const snap = findBestSnap(p);
+        if (snap) {
+          animateSnapAndCheck(p, snap);
+        } else {
+          renderAllPieces();
+          if (checkPuzzleSolved()) {
+            triggerLevelComplete();
+          }
+        }
+      }
+
+      svgEl.addEventListener('pointerup', finishPointerInteraction);
+      svgEl.addEventListener('pointercancel', finishPointerInteraction);
+      svgEl.addEventListener('lostpointercapture', finishPointerInteraction);
+
+      // Mouse Wheel Rotation while dragging or hovering selected piece
+      svgEl.addEventListener('wheel', e => {
+        if (isLevelSolved) return;
+        const targetPiece = dragState
+          ? dragState.piece
+          : (selectedPieceId ? pieceById[selectedPieceId] : null);
+        if (!targetPiece) return;
+
+        e.preventDefault();
+        const now = performance.now();
+        wheelAccum += e.deltaY;
+        if (Math.abs(wheelAccum) >= 38 && now - lastWheelStepTime > 95) {
+          const dir = wheelAccum > 0 ? 1 : -1;
+          wheelAccum = 0;
+          lastWheelStepTime = now;
+          rotatePiece(targetPiece, dir, true);
+        }
+      }, { passive: false });
+
+      // Keyboard Controls: Arrow keys to move, R to rotate, F to flip parallelogram
+      window.addEventListener('keydown', e => {
+        if (isLevelSolved) return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey) {
+          if (selectedPieceId) {
+            e.preventDefault();
+            rotatePiece(pieceById[selectedPieceId], e.shiftKey ? -1 : 1, true);
+          }
+          return;
+        }
+
+        if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) {
+          const target = selectedPieceId && pieceById[selectedPieceId].def.canFlip
+            ? pieceById[selectedPieceId]
+            : pieceById.PP;
+          if (target) {
+            e.preventDefault();
+            selectPiece(target.id, true);
+            flipPiece(target, true);
+          }
+          return;
+        }
+
+        if (selectedPieceId && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          const p = pieceById[selectedPieceId];
+          const step = e.shiftKey ? 0.06 : 0.25;
+          if (e.key === 'ArrowUp') p.y -= step;
+          if (e.key === 'ArrowDown') p.y += step;
+          if (e.key === 'ArrowLeft') p.x -= step;
+          if (e.key === 'ArrowRight') p.x += step;
+          p.inTray = false;
+          clampPieceToStage(p);
+
+          const now = performance.now();
+          if (now - lastArrowIncrementTime > 480) {
+            incrementMoves();
+            lastArrowIncrementTime = now;
+          }
+
+          const snap = findBestSnap(p);
+          if (snap && snap.dist < SNAP_RADIUS_UNITS * 0.72) {
+            animateSnapAndCheck(p, snap);
+          } else {
+            renderAllPieces();
+            if (checkPuzzleSolved()) triggerLevelComplete();
+          }
+        }
+      });
+
+      /* =====================================================================
+       * 13. Hint ("提示") & Reset ("重新开始") Actions
+       * ===================================================================== */
+      function showHint() {
+        if (isLevelSolved) return;
+        const lv = LEVELS[currentLevelIdx];
+        const slots = lv.compiled.slots;
+
+        // Determine which target slots are not yet covered by a matching-shape piece
+        const unfilled = slots.filter(slot => {
+          for (const p of pieces) {
+            if (p.inTray || p.def.shape !== slot.shape) continue;
+            const overlap = convexClipArea(getPieceWorldVerts(p), slot.verts);
+            if (overlap >= slot.area * 0.88) return false;
+          }
+          return true;
+        });
+
+        const pool = unfilled.length > 0 ? unfilled : slots;
+        const chosen = pool[hintCursor % pool.length];
+        hintCursor++;
+
+        if (hintTimeoutId) {
+          clearTimeout(hintTimeoutId);
+          hintTimeoutId = null;
+        }
+        hintLayer.innerHTML = '';
+
+        const m = getStageMetrics();
+        const dStr = loopsToPathD([chosen.verts], m.matCenterX, m.matCenterY, UNIT);
+
+        // Two-layer progressive dotted hint: subtle solid guide + marching/drawn dash
+        const guidePath = svgNode('path', {
+          d: dStr,
+          fill: 'rgba(228, 87, 46, 0.09)',
+          stroke: 'none'
+        });
+        const drawMaskId = 'hint-reveal-mask';
+        const defs = svgNode('defs');
+        const mask = svgNode('mask', { id: drawMaskId });
+        const revealStroke = svgNode('path', {
+          d: dStr,
+          fill: 'none',
+          stroke: '#FFFFFF',
+          'stroke-width': '8',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        });
+        mask.appendChild(revealStroke);
+        defs.appendChild(mask);
+
+        const dottedOutline = svgNode('path', {
+          d: dStr,
+          fill: 'none',
+          stroke: '#E4572E',
+          'stroke-width': '2.6',
+          'stroke-dasharray': '5 5',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          mask: `url(#${drawMaskId})`
+        });
+
+        hintLayer.append(defs, guidePath, dottedOutline);
+
+        const len = revealStroke.getTotalLength ? revealStroke.getTotalLength() : 420;
+        if (!isReducedMotion) {
+          revealStroke.setAttribute('stroke-dasharray', `${len}`);
+          revealStroke.setAttribute('stroke-dashoffset', `${len}`);
+          guidePath.style.opacity = '0';
+          guidePath.style.transition = 'opacity 0.35s ease';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              guidePath.style.opacity = '1';
+              revealStroke.style.transition = 'stroke-dashoffset 0.55s cubic-bezier(0.32, 0, 0.24, 1)';
+              revealStroke.setAttribute('stroke-dashoffset', '0');
+            });
+          });
+        }
+
+        announce('已显示一块未放好拼片的轮廓提示');
+
+        // Keep visible for 2 seconds after drawing completes
+        const holdMs = isReducedMotion ? 2000 : 2550;
+        hintTimeoutId = setTimeout(() => {
+          hintLayer.style.transition = 'opacity 0.25s ease';
+          hintLayer.style.opacity = '0';
+          setTimeout(() => {
+            hintLayer.innerHTML = '';
+            hintLayer.style.opacity = '1';
+            hintLayer.style.transition = '';
+          }, 260);
+        }, holdMs);
+      }
+
+      function tossPiecesApart(onDone) {
+        clearIntroTimers();
+        stopLivingAnimation();
+        isLevelSolved = false;
+        celebrationBar.classList.remove('is-visible');
+        matCard.classList.remove('reduced-flash');
+        hintLayer.innerHTML = '';
+        selectPiece(null, false);
+
+        moveCount = 0;
+        elapsedSeconds = 0;
+        timerActive = false;
+        moveCountEl.textContent = '000';
+        timerReadoutEl.textContent = '00:00';
+
+        const targets = computeScatterTargets(true);
+        if (isReducedMotion) {
+          pieces.forEach((p, i) => {
+            p.x = targets[i].x;
+            p.y = targets[i].y;
+            p.rot = targets[i].rot;
+            p.flip = targets[i].flip;
+            p.inTray = targets[i].inTray;
+            p.scale = 1;
+          });
+          renderAllPieces();
+          if (onDone) onDone();
+          return;
+        }
+
+        const starts = pieces.map(p => ({ x: p.x, y: p.y, rot: p.rot }));
+        // Assign target rotation & flip immediately or mid-toss
+        pieces.forEach((p, i) => {
+          p.flip = targets[i].flip;
+        });
+
+        const t0 = performance.now();
+        const dur = 520;
+
+        function step(now) {
+          let allDone = true;
+          pieces.forEach((p, i) => {
+            const delay = i * 24;
+            const local = Math.max(0, Math.min(1, (now - t0 - delay) / dur));
+            if (local < 1) allDone = false;
+            // Gentle toss arc + elastic settle
+            const ease = 1 - Math.pow(1 - local, 3);
+            const hop = Math.sin(local * Math.PI) * 0.55;
+            p.x = starts[i].x + (targets[i].x - starts[i].x) * ease;
+            p.y = starts[i].y + (targets[i].y - starts[i].y) * ease - hop;
+            p.scale = 1 + Math.sin(local * Math.PI) * 0.05;
+            if (local > 0.35) p.rot = targets[i].rot;
+            p.inTray = local >= 0.92 ? targets[i].inTray : false;
+            renderPiece(p);
+          });
+
+          if (!allDone) {
+            requestAnimationFrame(step);
+          } else {
+            pieces.forEach((p, i) => {
+              p.x = targets[i].x;
+              p.y = targets[i].y;
+              p.rot = targets[i].rot;
+              p.inTray = targets[i].inTray;
+              p.scale = 1;
+            });
+            renderAllPieces();
+            if (onDone) onDone();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* =====================================================================
+       * 14. Post-Solve Living Menagerie Animations (All 8 Animals!)
+       * ===================================================================== */
+      let livingRafId = null;
+      let pausedAccumMs = 0;
+      let pauseStartedAt = 0;
+
+      function stopLivingAnimation() {
+        if (livingRafId) {
+          cancelAnimationFrame(livingRafId);
+          livingRafId = null;
+        }
+        isSolveAnimPaused = false;
+        pausedAccumMs = 0;
+        fxUnderLayer.innerHTML = '';
+        fxOverLayer.innerHTML = '';
+        pieces.forEach(p => {
+          p.animTx = 0;
+          p.animTy = 0;
+          p.animRotDeg = 0;
+          p.animScaleY = 1;
+          p.animPivotX = 0;
+          p.animPivotY = 0;
+          p.seamGlow.style.opacity = '0';
+          p.detailGroup.innerHTML = '';
+          const poly = p.shadowWrap.querySelector('polygon');
+          if (poly) {
+            poly.setAttribute('stroke', p.def.color);
+            poly.setAttribute('stroke-width', '0.6');
+          }
+        });
+      }
+
+      function formatChineseDuration(sec) {
+        const s = Math.max(1, Math.round(sec));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        if (mins === 0) return `${rem} 秒`;
+        return `${mins} 分 ${String(rem).padStart(2, '0')} 秒`;
+      }
+
+      function triggerLevelComplete() {
+        if (isLevelSolved) return;
+        isLevelSolved = true;
+        timerActive = false;
+        selectPiece(null, false);
+        hintLayer.innerHTML = '';
+
+        const lv = LEVELS[currentLevelIdx];
+        solvedLevels.add(currentLevelIdx);
+        syncNavAndStampsUI(currentLevelIdx);
+        playSolveMelody();
+
+        // Keep visible crisp paper seam between the 7 pieces so every piece stays recognizable!
+        pieces.forEach(p => {
+          const poly = p.shadowWrap.querySelector('polygon');
+          if (poly) {
+            poly.setAttribute('stroke', '#F7F3E8');
+            poly.setAttribute('stroke-width', '1.8');
+          }
+        });
+
+        const timeLabel = formatChineseDuration(elapsedSeconds);
+        victoryText.textContent = `七块拼出${lv.measureWord} · ${timeLabel}`;
+        btnNextLevel.textContent = currentLevelIdx < LEVELS.length - 1 ? '下一关 →' : '回到第一关 →';
+        btnPauseAnim.textContent = '暂停动画';
+        btnPauseAnim.style.display = isReducedMotion ? 'none' : '';
+        announce(`恭喜过关！七块拼出${lv.measureWord}，用时 ${timeLabel}`);
+
+        if (isReducedMotion) {
+          // Brief gentle color highlight + static picture-book detail + completion text
+          matCard.classList.add('reduced-flash');
+          pieces.forEach(p => {
+            p.seamGlow.style.transition = 'opacity 0.25s ease';
+            p.seamGlow.style.opacity = '0.85';
+          });
+          setTimeout(() => {
+            matCard.classList.remove('reduced-flash');
+            pieces.forEach(p => {
+              p.seamGlow.style.opacity = '0';
+            });
+          }, 550);
+          renderStaticSolvedAccents(lv);
+          celebrationBar.classList.add('is-visible');
+          renderAllPieces();
+          return;
+        }
+
+        // Phase 1 (0 - 520ms): Seams between pieces flash warm gold/ivory
+        pieces.forEach(p => {
+          p.seamGlow.style.transition = 'opacity 0.22s ease';
+          p.seamGlow.style.opacity = '0.95';
+        });
+
+        setTimeout(() => {
+          pieces.forEach(p => {
+            p.seamGlow.style.transition = 'opacity 0.32s ease';
+            p.seamGlow.style.opacity = '0';
+          });
+        }, 280);
+
+        setTimeout(() => {
+          if (!isLevelSolved) return;
+          silhouettePathEl.style.transition = 'opacity 0.32s ease';
+          silhouettePathEl.style.opacity = '0';
+          celebrationBar.classList.add('is-visible');
+          startLivingAnimation(lv);
+        }, 480);
+      }
+
+      function renderStaticSolvedAccents(lv) {
+        const m = getStageMetrics();
+        const cx = m.matCenterX;
+        const cy = m.matCenterY;
+        fxUnderLayer.innerHTML = '';
+        fxOverLayer.innerHTML = '';
+
+        if (lv.id === 'cat') {
+          const headX = cx - 2.0 * UNIT;
+          const headY = cy - 1.05 * UNIT;
+          fxOverLayer.innerHTML = `
+            <circle cx="${headX - 8.5}" cy="${headY}" r="3" fill="#FFC914"/>
+            <circle cx="${headX + 8.5}" cy="${headY}" r="3" fill="#FFC914"/>
+          `;
+        } else if (lv.id === 'house') {
+          fxOverLayer.innerHTML = `
+            <rect x="${cx - 50}" y="${cy + 46}" width="24" height="24" rx="3" fill="#FFC914" stroke="#2E282A" stroke-width="1.6"/>
+            <rect x="${cx + 24}" y="${cy + 46}" width="24" height="24" rx="3" fill="#FFC914" stroke="#2E282A" stroke-width="1.6"/>
+          `;
+        } else if (lv.id === 'sailboat') {
+          const wy = cy + 2.2 * UNIT;
+          fxUnderLayer.innerHTML = `
+            <path d="M ${cx - 150} ${wy} Q ${cx - 112} ${wy - 10} ${cx - 75} ${wy} T ${cx} ${wy} T ${cx + 75} ${wy} T ${cx + 150} ${wy}" fill="none" stroke="#17BEBB" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+        }
+      }
+
+      function startLivingAnimation(lv) {
+        stopLivingAnimation();
+        // Restore visible 7-piece paper seams after stopLivingAnimation reset
+        pieces.forEach(p => {
+          const poly = p.shadowWrap.querySelector('polygon');
+          if (poly) {
+            poly.setAttribute('stroke', '#F7F3E8');
+            poly.setAttribute('stroke-width', '1.8');
+          }
+        });
+
+        solveStartPerf = performance.now();
+        const m = getStageMetrics();
+        const cx = m.matCenterX;
+        const cy = m.matCenterY;
+
+        // Classify player's actual placed pieces spatially (works regardless of congruent piece swaps!)
+        function loop(now) {
+          if (!isLevelSolved) return;
+          if (isSolveAnimPaused) {
+            livingRafId = requestAnimationFrame(loop);
+            return;
+          }
+          const t = (now - solveStartPerf - pausedAccumMs) / 1000;
+          const mCur = getStageMetrics();
+          const ox = mCur.matCenterX;
+          const oy = mCur.matCenterY;
+
+          // Reset per-frame piece offsets
+          for (const p of pieces) {
+            p.animTx = 0;
+            p.animTy = 0;
+            p.animRotDeg = 0;
+            p.animScaleY = 1;
+            p.animPivotX = 0;
+            p.animPivotY = 0;
+          }
+
+          if (lv.id === 'swan') {
+            // 1. Swan glides across mat, neck pieces gently undulate, ripples expand beneath
+            const glideX = Math.sin(t * 1.15) * 1.35;
+            const bobY = Math.sin(t * 2.3) * 0.09;
+            const neckNod = Math.sin(t * 2.6 - 0.5) * 5.8;
+
+            for (const p of pieces) {
+              p.animTx = glideX;
+              p.animTy = bobY;
+              // Neck & head pieces sit in upper-right quadrant (x > 1.1, y < -0.2)
+              if (p.x > 1.1 && p.y < -0.2) {
+                p.animPivotX = 2.0 + glideX;
+                p.animPivotY = 0.2 + bobY;
+                p.animRotDeg = neckNod;
+              }
+            }
+
+            const waterY = oy + (2.42 + bobY) * UNIT;
+            const swanX = ox + glideX * UNIT;
+            let ripples = '';
+            for (let i = 0; i < 3; i++) {
+              const phase = (t * 0.7 + i / 3) % 1;
+              const rx = 28 + phase * 95;
+              const ry = 5 + phase * 14;
+              const alpha = (1 - phase) * 0.45;
+              ripples += `<ellipse cx="${(swanX - phase * 24).toFixed(1)}" cy="${waterY.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="#17BEBB" stroke-opacity="${alpha.toFixed(3)}" stroke-width="2"/>`;
+            }
+            fxUnderLayer.innerHTML = ripples;
+            // Tiny swan eye on head
+            const eyeBaseX = ox + (2.55 + glideX) * UNIT;
+            const eyeBaseY = oy + (-2.15 + bobY) * UNIT;
+            fxOverLayer.innerHTML = `<circle cx="${eyeBaseX.toFixed(1)}" cy="${eyeBaseY.toFixed(1)}" r="2.3" fill="#FCF9F2"/>`;
+
+          } else if (lv.id === 'cat') {
+            // 2. Cat wags tail piece & drawn eyes blink
+            const wag = Math.sin(t * 4.6) * 16;
+            const earTwitch = Math.pow(Math.max(0, Math.sin(t * 1.9)), 12) * 5;
+
+            for (const p of pieces) {
+              // Upright tail piece sits on far right (x > 1.8)
+              if (p.x > 1.8) {
+                p.animPivotX = 2.45;
+                p.animPivotY = 2.75;
+                p.animRotDeg = wag;
+              } else if (p.y < -1.8 && p.x < -1.8) {
+                p.animPivotX = -2.0;
+                p.animPivotY = -2.0;
+                p.animRotDeg = -earTwitch;
+              }
+            }
+
+            // Blink cycle every ~2.4s
+            const blinkCycle = (t % 2.4);
+            const blinkOpen = (blinkCycle > 0.18 && blinkCycle < 0.34)
+              ? Math.max(0.08, Math.abs(blinkCycle - 0.26) / 0.08)
+              : 1;
+            const hx = ox + (-2.0) * UNIT;
+            const hy = oy + (-1.05) * UNIT;
+            const ry = (3.4 * blinkOpen).toFixed(2);
+            fxOverLayer.innerHTML = `
+              <ellipse cx="${(hx - 8.5).toFixed(1)}" cy="${hy.toFixed(1)}" rx="3.8" ry="${ry}" fill="#FFC914"/>
+              <ellipse cx="${(hx - 8.5).toFixed(1)}" cy="${hy.toFixed(1)}" rx="1.3" ry="${(3.0 * blinkOpen).toFixed(2)}" fill="#2E282A"/>
+              <ellipse cx="${(hx + 8.5).toFixed(1)}" cy="${hy.toFixed(1)}" rx="3.8" ry="${ry}" fill="#FFC914"/>
+              <ellipse cx="${(hx + 8.5).toFixed(1)}" cy="${hy.toFixed(1)}" rx="1.3" ry="${(3.0 * blinkOpen).toFixed(2)}" fill="#2E282A"/>
+              <polygon points="${hx - 2.5},${hy + 7} ${hx + 2.5},${hy + 7} ${hx},${hy + 10}" fill="#E4572E"/>
+            `;
+
+          } else if (lv.id === 'rabbit') {
+            // 3. Rabbit hops upward with springy ears quivering
+            const hopCycle = (t * 1.35) % 1;
+            const inAir = hopCycle < 0.62 ? Math.sin((hopCycle / 0.62) * Math.PI) : 0;
+            const hopY = -inAir * 1.05;
+            const landSquash = hopCycle >= 0.62 && hopCycle < 0.82
+              ? Math.sin(((hopCycle - 0.62) / 0.2) * Math.PI) * 0.06
+              : 0;
+            const earShake = Math.sin(t * 8.4 - 0.8) * (inAir * 8 + landSquash * 65);
+
+            for (const p of pieces) {
+              p.animTy = hopY + landSquash * 1.5;
+              // Two ear pieces sit high at y < -2.2
+              if (p.y < -2.2) {
+                p.animPivotX = 0.6;
+                p.animPivotY = -2.1 + p.animTy;
+                p.animRotDeg = earShake;
+              }
+            }
+
+            const shadowScale = 1 - inAir * 0.42;
+            const groundY = oy + 4.55 * UNIT;
+            fxUnderLayer.innerHTML = `
+              <ellipse cx="${(ox + 6).toFixed(1)}" cy="${groundY.toFixed(1)}" rx="${(44 * shadowScale).toFixed(1)}" ry="${(6.5 * shadowScale).toFixed(1)}" fill="#2E282A" fill-opacity="${(0.14 * shadowScale).toFixed(3)}"/>
+            `;
+            const eyeX = ox + 1.05 * UNIT;
+            const eyeY = oy + (-1.55 + hopY + landSquash * 1.5) * UNIT;
+            fxOverLayer.innerHTML = `<circle cx="${eyeX.toFixed(1)}" cy="${eyeY.toFixed(1)}" r="2.4" fill="#FCF9F2"/>`;
+
+          } else if (lv.id === 'fish') {
+            // 4. Fish swims left, swishes tail, blows stream of bubbles
+            const swimX = Math.sin(t * 1.25) * 1.25;
+            const swimY = Math.sin(t * 2.5) * 0.16;
+            const tailWag = Math.sin(t * 6.8) * 13;
+
+            for (const p of pieces) {
+              p.animTx = swimX;
+              p.animTy = swimY;
+              // Tail pieces sit on right side (x > 1.3)
+              if (p.x > 1.3) {
+                p.animPivotX = 1.3 + swimX;
+                p.animPivotY = -0.35 + swimY;
+                p.animRotDeg = tailWag;
+                p.animScaleY = 0.96 + 0.04 * Math.cos(t * 6.8);
+              }
+            }
+
+            const mouthX = ox + (-2.75 + swimX) * UNIT;
+            const mouthY = oy + (-0.38 + swimY) * UNIT;
+            let bubbles = `<circle cx="${(mouthX + 20).toFixed(1)}" cy="${(mouthY - 4).toFixed(1)}" r="2.8" fill="#FCF9F2"/><circle cx="${(mouthX + 19.3).toFixed(1)}" cy="${(mouthY - 4).toFixed(1)}" r="1.2" fill="#2E282A"/>`;
+            for (let i = 0; i < 5; i++) {
+              const bPhase = (t * 0.65 + i * 0.2) % 1;
+              const bx = mouthX - 8 - Math.sin(bPhase * 9 + i) * 9 - bPhase * 14;
+              const by = mouthY - bPhase * 118;
+              const r = 2.8 + bPhase * 5.2;
+              const op = (1 - bPhase) * 0.72;
+              bubbles += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(23,190,187,0.12)" stroke="#17BEBB" stroke-opacity="${op.toFixed(3)}" stroke-width="1.6"/>`;
+            }
+            fxOverLayer.innerHTML = bubbles;
+
+          } else if (lv.id === 'dancer') {
+            // 5. Dancer sways left/right, waves both arms, musical notes float upward
+            const sway = Math.sin(t * 2.9) * 5.8;
+            const bounceY = -Math.abs(Math.sin(t * 2.9)) * 0.18;
+            const armWaveL = Math.sin(t * 5.8) * 20;
+            const armWaveR = Math.cos(t * 5.8) * 22;
+
+            for (const p of pieces) {
+              p.animTy = bounceY;
+              p.animPivotX = 0.2;
+              p.animPivotY = 3.2;
+              p.animRotDeg = sway;
+
+              // Left outstretched arm (x < -1.1 && y < -0.6) & right arm (x > 1.2 && y < -0.6)
+              if (p.x < -1.1 && p.y < -0.6) {
+                p.animPivotX = -0.6;
+                p.animPivotY = -1.0 + bounceY;
+                p.animRotDeg = sway + armWaveL;
+              } else if (p.x > 1.1 && p.y < -0.5) {
+                p.animPivotX = 1.2;
+                p.animPivotY = -1.1 + bounceY;
+                p.animRotDeg = sway + armWaveR;
+              }
+            }
+
+            const noteColors = ['#E4572E', '#17BEBB', '#76B041', '#5A5257'];
+            let notesSvg = '';
+            for (let i = 0; i < 4; i++) {
+              const np = (t * 0.52 + i * 0.25) % 1;
+              const side = i % 2 === 0 ? -1 : 1;
+              const nx = ox + side * (58 + i * 14) + Math.sin(np * 6 + i) * 14;
+              const ny = oy - 10 - np * 135;
+              const op = Math.sin(np * Math.PI) * 0.88;
+              const col = noteColors[i % noteColors.length];
+              notesSvg += `
+                <g transform="translate(${nx.toFixed(1)}, ${ny.toFixed(1)}) rotate(${(side * 10 * Math.cos(np * 5)).toFixed(1)})" opacity="${op.toFixed(3)}">
+                  <ellipse cx="0" cy="6" rx="4.2" ry="3" transform="rotate(-20 0 6)" fill="${col}"/>
+                  <line x1="3.4" y1="5" x2="3.4" y2="-8" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 3.4 -8 Q 9 -5 8.5 0" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>
+                </g>
+              `;
+            }
+            fxOverLayer.innerHTML = notesSvg;
+
+          } else if (lv.id === 'sailboat') {
+            // 6. Sailboat rocks gently on drawn rolling waves
+            const rock = Math.sin(t * 2.1) * 5.6;
+            const heaveY = Math.cos(t * 2.1) * 0.14;
+
+            for (const p of pieces) {
+              p.animTy = heaveY;
+              p.animPivotX = 0;
+              p.animPivotY = 2.4 + heaveY;
+              p.animRotDeg = rock;
+            }
+
+            const waveBaseY = oy + 2.55 * UNIT;
+            let waveD1 = '';
+            let waveD2 = '';
+            for (let x = -190; x <= 190; x += 6) {
+              const wx = ox + x;
+              const wy1 = waveBaseY + Math.sin(x * 0.055 - t * 3.2) * 5.5;
+              const wy2 = waveBaseY + 11 + Math.sin(x * 0.048 - t * 2.5 + 1.4) * 4.2;
+              waveD1 += `${x === -190 ? 'M' : 'L'}${wx.toFixed(1)},${wy1.toFixed(1)} `;
+              waveD2 += `${x === -190 ? 'M' : 'L'}${wx.toFixed(1)},${wy2.toFixed(1)} `;
+            }
+            fxOverLayer.innerHTML = `
+              <path d="${waveD1}" fill="none" stroke="#17BEBB" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="${waveD2}" fill="none" stroke="#2E282A" stroke-opacity="0.32" stroke-width="1.8" stroke-linecap="round"/>
+            `;
+
+          } else if (lv.id === 'house') {
+            // 7. House roof pops open like a hinged lid, warm windows glow, chimney puffs smoke
+            const cycle = (t * 0.72) % 1;
+            let lidOpen = 0;
+            if (cycle < 0.22) {
+              // Bouncy pop open
+              const k = cycle / 0.22;
+              lidOpen = Math.min(1.12, 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * 0.16);
+            } else if (cycle < 0.72) {
+              lidOpen = 1 + Math.sin((cycle - 0.22) * Math.PI * 4) * 0.04;
+            } else {
+              const k = (cycle - 0.72) / 0.28;
+              lidOpen = Math.max(0, 1 - k * k);
+            }
+            const lidAngle = 15.5 * lidOpen; // Hinge around right eave (x = 2*sqrt(2), y = 0.81)
+
+            // In centered House coordinates, eaves sit at y = 0.896; wall spans 0.896..2.310
+            const eaveY = 0.90;
+            const hingeX = 2.828;
+            for (const p of pieces) {
+              if (p.y < eaveY - 0.08) {
+                p.animPivotX = hingeX;
+                p.animPivotY = eaveY;
+                p.animRotDeg = lidAngle;
+              }
+            }
+
+            // Warm lit cottage windows centered vertically on the wall
+            const winY = oy + 1.60 * UNIT - 12;
+            const glowAlpha = (0.85 + 0.15 * Math.sin(t * 4)).toFixed(2);
+            let houseFx = `
+              <g opacity="${glowAlpha}">
+                <rect x="${(ox - 50).toFixed(1)}" y="${winY.toFixed(1)}" width="24" height="24" rx="3" fill="#FFC914" stroke="#2E282A" stroke-width="1.6"/>
+                <line x1="${(ox - 38).toFixed(1)}" y1="${winY.toFixed(1)}" x2="${(ox - 38).toFixed(1)}" y2="${(winY + 24).toFixed(1)}" stroke="#2E282A" stroke-width="1.3"/>
+                <line x1="${(ox - 50).toFixed(1)}" y1="${(winY + 12).toFixed(1)}" x2="${(ox - 26).toFixed(1)}" y2="${(winY + 12).toFixed(1)}" stroke="#2E282A" stroke-width="1.3"/>
+
+                <rect x="${(ox + 24).toFixed(1)}" y="${winY.toFixed(1)}" width="24" height="24" rx="3" fill="#FFC914" stroke="#2E282A" stroke-width="1.6"/>
+                <line x1="${(ox + 36).toFixed(1)}" y1="${winY.toFixed(1)}" x2="${(ox + 36).toFixed(1)}" y2="${(winY + 24).toFixed(1)}" stroke="#2E282A" stroke-width="1.3"/>
+                <line x1="${(ox + 24).toFixed(1)}" y1="${(winY + 12).toFixed(1)}" x2="${(ox + 48).toFixed(1)}" y2="${(winY + 12).toFixed(1)}" stroke="#2E282A" stroke-width="1.3"/>
+              </g>
+            `;
+
+            // Chimney top rotated by lidAngle around (hingeX, eaveY)
+            const rad = (lidAngle * Math.PI) / 180;
+            const rawChimX = -1.42, rawChimY = -2.35;
+            const dx = rawChimX - hingeX, dy = rawChimY - eaveY;
+            const chimSvgX = ox + (hingeX + dx * Math.cos(rad) - dy * Math.sin(rad)) * UNIT;
+            const chimSvgY = oy + (eaveY + dx * Math.sin(rad) + dy * Math.cos(rad)) * UNIT;
+
+            for (let i = 0; i < 4; i++) {
+              const sp = (t * 0.58 + i * 0.25) % 1;
+              const sx = chimSvgX - sp * 18 + Math.sin(sp * 5 + i) * 7;
+              const sy = chimSvgY - 8 - sp * 68;
+              const sr = 5 + sp * 11;
+              const sop = (1 - sp) * 0.48;
+              houseFx += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${sr.toFixed(1)}" fill="#8C8287" fill-opacity="${sop.toFixed(3)}"/>`;
+            }
+            fxOverLayer.innerHTML = houseFx;
+
+          } else if (lv.id === 'bird') {
+            // 8. Bird flaps wings, swoops forward, leaves crisp speed lines behind
+            const swoopX = Math.sin(t * 1.6) * 1.45;
+            const swoopY = Math.cos(t * 3.2) * 0.24;
+            const flap = Math.sin(t * 7.2);
+
+            for (const p of pieces) {
+              p.animTx = swoopX;
+              p.animTy = swoopY;
+              // Upper wing (y < -1.0) and lower wing (y > 1.0)
+              if (p.y < -1.0 && p.x < 1.2) {
+                p.animPivotX = 0 + swoopX;
+                p.animPivotY = -0.4 + swoopY;
+                p.animRotDeg = flap * 14;
+                p.animScaleY = 0.82 + 0.18 * Math.cos(t * 7.2);
+              } else if (p.y > 1.0 && p.x < 1.2) {
+                p.animPivotX = 0 + swoopX;
+                p.animPivotY = 0.4 + swoopY;
+                p.animRotDeg = -flap * 14;
+                p.animScaleY = 0.82 + 0.18 * Math.cos(t * 7.2);
+              }
+            }
+
+            let lines = '';
+            const lineOffsets = [-76, -34, 8, 48, 86];
+            lineOffsets.forEach((ly, i) => {
+              const lp = (t * 1.85 + i * 0.21) % 1;
+              const xEnd = ox + swoopX * UNIT - 85 - lp * 135;
+              const len = 34 + (1 - lp) * 44;
+              const op = Math.sin(lp * Math.PI) * 0.42;
+              const yPos = oy + swoopY * UNIT + ly;
+              lines += `<line x1="${(xEnd - len).toFixed(1)}" y1="${yPos.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${yPos.toFixed(1)}" stroke="#2E282A" stroke-opacity="${op.toFixed(3)}" stroke-width="2" stroke-linecap="round"/>`;
+            });
+            fxUnderLayer.innerHTML = lines;
+          }
+
+          renderAllPieces();
+          livingRafId = requestAnimationFrame(loop);
+        }
+
+        livingRafId = requestAnimationFrame(loop);
+      }
+
+      /* =====================================================================
+       * 15. Opening Square-to-Scatter Sequence & Level Transitions
+       * ===================================================================== */
+      function clearIntroTimers() {
+        while (introTimers.length > 0) {
+          clearTimeout(introTimers.pop());
+        }
+      }
+
+      function runOpeningSequence() {
+        currentLevelIdx = 0;
+        prepareLevelTargetMask(LEVELS[0]);
+        syncNavAndStampsUI();
+
+        if (isReducedMotion) {
+          const targets = computeScatterTargets(false);
+          pieces.forEach((p, idx) => {
+            p.x = targets[idx].x;
+            p.y = targets[idx].y;
+            p.rot = targets[idx].rot;
+            p.flip = targets[idx].flip;
+            p.inTray = targets[idx].inTray;
+          });
+          updateSilhouetteSVG(false);
+          renderAllPieces();
+          return;
+        }
+
+        // Start with the 7 pieces assembled in the exact classic square in the center!
+        silhouettePathEl.setAttribute('fill-opacity', '0');
+        silhouettePathEl.setAttribute('stroke-opacity', '0');
+
+        for (const slot of COMPILED_SQUARE.slots) {
+          const p = pieceById[slot.id];
+          p.x = slot.cx;
+          p.y = slot.cy;
+          p.rot = slot.rot;
+          p.flip = slot.flip;
+          p.inTray = false;
+          const poly = p.shadowWrap.querySelector('polygon');
+          if (poly) {
+            poly.setAttribute('stroke', '#F7F3E8');
+            poly.setAttribute('stroke-width', '1.4');
+          }
+        }
+        renderAllPieces();
+
+        // Hold square for 550ms, then pop all 7 pieces outward & draw Level 1 silhouette stroke-by-stroke!
+        const tScatter = setTimeout(() => {
+          const starts = pieces.map(p => ({ x: p.x, y: p.y }));
+          const targets = computeScatterTargets(false);
+          const t0 = performance.now();
+          const dur = 760;
+
+          // Restore normal seamless edges as pieces separate
+          pieces.forEach(p => {
+            const poly = p.shadowWrap.querySelector('polygon');
+            if (poly) {
+              poly.setAttribute('stroke', p.def.color);
+              poly.setAttribute('stroke-width', '0.6');
+            }
+          });
+
+          function popStep(now) {
+            if (dragState) return; // Player grabbed a piece early — yield immediately
+            const raw = Math.min(1, (now - t0) / dur);
+            // Elastic spring out
+            const spring = raw === 1
+              ? 1
+              : 1 - Math.pow(2, -9 * raw) * Math.cos(raw * Math.PI * 1.65);
+
+            pieces.forEach((p, i) => {
+              p.x = starts[i].x + (targets[i].x - starts[i].x) * spring;
+              p.y = starts[i].y + (targets[i].y - starts[i].y) * spring;
+              if (raw > 0.28) {
+                p.rot = targets[i].rot;
+                p.flip = targets[i].flip;
+              }
+              p.inTray = raw >= 0.9 ? targets[i].inTray : false;
+              renderPiece(p);
+            });
+
+            if (raw < 1) {
+              requestAnimationFrame(popStep);
+            } else {
+              pieces.forEach((p, i) => {
+                p.x = targets[i].x;
+                p.y = targets[i].y;
+                p.rot = targets[i].rot;
+                p.flip = targets[i].flip;
+                p.inTray = targets[i].inTray;
+              });
+              renderAllPieces();
+            }
+          }
+          requestAnimationFrame(popStep);
+
+          // Draw Level 1 silhouette progressively right as pieces burst open
+          const tDraw = setTimeout(() => {
+            silhouettePathEl.setAttribute('stroke-opacity', '0.42');
+            updateSilhouetteSVG(true);
+          }, 260);
+          introTimers.push(tDraw);
+        }, 550);
+
+        introTimers.push(tScatter);
+      }
+
+      function switchToLevel(nextIdx, staggeredSpring = true) {
+        clearIntroTimers();
+        stopLivingAnimation();
+        isLevelSolved = false;
+        celebrationBar.classList.remove('is-visible');
+        matCard.classList.remove('reduced-flash');
+        hintLayer.innerHTML = '';
+        selectPiece(null, false);
+
+        currentLevelIdx = (nextIdx + LEVELS.length) % LEVELS.length;
+        moveCount = 0;
+        elapsedSeconds = 0;
+        timerActive = false;
+        hintCursor = 0;
+        moveCountEl.textContent = '000';
+        timerReadoutEl.textContent = '00:00';
+
+        prepareLevelTargetMask(LEVELS[currentLevelIdx]);
+        syncNavAndStampsUI();
+
+        const targets = computeScatterTargets(true);
+
+        if (!staggeredSpring || isReducedMotion) {
+          pieces.forEach((p, i) => {
+            p.x = targets[i].x;
+            p.y = targets[i].y;
+            p.rot = targets[i].rot;
+            p.flip = targets[i].flip;
+            p.inTray = targets[i].inTray;
+          });
+          updateSilhouetteSVG(false);
+          renderAllPieces();
+          return;
+        }
+
+        // Staggered spring slide-away to scatter positions + stroke-draw new silhouette
+        const starts = pieces.map(p => ({ x: p.x, y: p.y }));
+        const t0 = performance.now();
+        const dur = 560;
+
+        updateSilhouetteSVG(true);
+
+        function slideStep(now) {
+          if (dragState) return;
+          let done = true;
+          pieces.forEach((p, i) => {
+            const delay = i * 38;
+            const u = Math.max(0, Math.min(1, (now - t0 - delay) / dur));
+            if (u < 1) done = false;
+            const spring = u === 1
+              ? 1
+              : 1 - Math.pow(2, -8.5 * u) * Math.cos(u * Math.PI * 1.5);
+            p.x = starts[i].x + (targets[i].x - starts[i].x) * spring;
+            p.y = starts[i].y + (targets[i].y - starts[i].y) * spring;
+            if (u > 0.3) {
+              p.rot = targets[i].rot;
+              p.flip = targets[i].flip;
+            }
+            p.inTray = u >= 0.9 ? targets[i].inTray : false;
+            renderPiece(p);
+          });
+
+          if (!done) {
+            requestAnimationFrame(slideStep);
+          } else {
+            pieces.forEach((p, i) => {
+              p.x = targets[i].x;
+              p.y = targets[i].y;
+              p.rot = targets[i].rot;
+              p.flip = targets[i].flip;
+              p.inTray = targets[i].inTray;
+            });
+            renderAllPieces();
+          }
+        }
+        requestAnimationFrame(slideStep);
+      }
+
+      /* =====================================================================
+       * 16. Timer Loop & UI Button Bindings
+       * ===================================================================== */
+      setInterval(() => {
+        if (!timerActive || isLevelSolved) return;
+        elapsedSeconds = (performance.now() - levelStartPerf) / 1000;
+        const tot = Math.floor(elapsedSeconds);
+        const mm = String(Math.floor(tot / 60)).padStart(2, '0');
+        const ss = String(tot % 60).padStart(2, '0');
+        timerReadoutEl.textContent = `${mm}:${ss}`;
+      }, 250);
+
+      document.getElementById('btn-hint').addEventListener('click', showHint);
+      document.getElementById('btn-reset').addEventListener('click', () => tossPiecesApart());
+
+      const btnSound = document.getElementById('btn-sound');
+      const soundLabel = document.getElementById('sound-label');
+      const slash1 = document.getElementById('sound-mute-slash');
+      const slash2 = document.getElementById('sound-mute-slash2');
+      const soundWave = document.getElementById('sound-wave');
+
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.setAttribute('aria-pressed', String(soundEnabled));
+        soundLabel.textContent = soundEnabled ? '音效开' : '静音';
+        slash1.style.display = soundEnabled ? 'none' : '';
+        slash2.style.display = soundEnabled ? 'none' : '';
+        soundWave.style.display = soundEnabled ? '' : 'none';
+        if (soundEnabled) {
+          playWoodSnap();
+        }
+      });
+
+      btnPauseAnim.addEventListener('click', () => {
+        if (!isLevelSolved) return;
+        isSolveAnimPaused = !isSolveAnimPaused;
+        if (isSolveAnimPaused) {
+          pauseStartedAt = performance.now();
+          btnPauseAnim.textContent = '继续动画';
+        } else {
+          pausedAccumMs += performance.now() - pauseStartedAt;
+          btnPauseAnim.textContent = '暂停动画';
+        }
+      });
+
+      btnNextLevel.addEventListener('click', () => {
+        switchToLevel(currentLevelIdx + 1, true);
+      });
+
+      window.addEventListener('resize', () => {
+        syncResponsiveStage(false);
+      });
+
+      // Boot game!
+      initPiecesDOM();
+      buildLevelNavAndStamps();
+      syncResponsiveStage(false);
+      runOpeningSequence();
+      window.ToyEmbed?.ready?.();
+    })();
+  </script>
+</body>
+</html>

@@ -15,6 +15,36 @@ window.MODELS = [
 
 window.PROMPTS = [
   {
+    id: 'tangram-menagerie',
+    brief: { zh: '七巧板拼图', en: 'Tangram puzzle' },
+    runs: {
+      'opus-5.5-max': {
+        title: { zh: '七巧动物园', en: 'Tangram Menagerie' },
+        medium: { zh: 'SVG 与合成音效', en: 'SVG, synthesized sound' },
+        blurb: {
+          zh: '七块带纸纹的彩色拼片从正方形弹开，在暖白拼图垫上拼出八只动物，解开后看它们活过来。',
+          en: 'Seven paper-grained tans burst from a square onto a warm mat. Solve eight silhouettes and watch each animal come alive.',
+        },
+      },
+      'gpt-6.2-astra-max': {
+        title: { zh: '七巧动物园', en: 'Tangram Menagerie' },
+        medium: { zh: 'SVG 与合成音效', en: 'SVG, synthesized sound' },
+        blurb: {
+          zh: '绘本风拼图垫配底部印章册，拖动、旋转、翻面拼满八幅剪影，收集每一关的动物印章。',
+          en: 'A picture-book puzzle mat with a stamp booklet below. Drag, rotate, and flip the seven tans to solve all eight silhouettes.',
+        },
+      },
+      'gemini-4-carbon-high': {
+        title: { zh: '七巧动物园', en: 'Tangram Menagerie' },
+        medium: { zh: 'SVG 与合成音效', en: 'SVG, synthesized sound' },
+        blurb: {
+          zh: '在清爽的拼图垫上拖动七块拼片，支持旋转把手、双指扭转与键盘操控，通关后触发动物动画。',
+          en: 'Arrange seven textured SVG tans on a clean mat with rotation handles, touch gestures, and keyboard controls, then watch each solved figure animate.',
+        },
+      },
+    },
+  },
+  {
     id: 'sky-brick-isles',
     brief: { zh: '积木风空中世界', en: 'Brick-built sky world' },
     runs: {

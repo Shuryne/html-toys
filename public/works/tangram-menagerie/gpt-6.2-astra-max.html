@@ -1,0 +1,3221 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#F7F3E8" />
+    <meta
+      name="description"
+      content="拖动七块彩色拼片，拼出八幅会动的剪影，收集自己的七巧动物园印章。"
+    />
+    <title>七巧动物园 · tangram menagerie</title>
+    <script>try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}</script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23E4572E' d='M2 2v22h22z'/%3E%3Cpath fill='%2317BEBB' d='m10 24 18-18v18z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --paper: #f7f3e8;
+        --ink: #2e282a;
+        --red: #e4572e;
+        --rule: #c9c2ae;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --sans: "Trebuchet MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 175 175' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%2366563d' opacity='.19' filter='url(%23n)' d='M0 0h175v175H0z'/%3E%3C/svg%3E");
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        min-width: 280px;
+        background: var(--paper);
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        font-family: var(--sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      body:after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        background: var(--grain);
+        background-size: 148px;
+        opacity: 0.52;
+        mix-blend-mode: multiply;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:focus-visible {
+        outline: 3px solid #056966;
+        outline-offset: 3px;
+      }
+      button:active:not(.level-btn) {
+        transform: translateY(1px);
+      }
+      .defs,
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        pointer-events: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      button svg {
+        pointer-events: none;
+      }
+      .icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+      button {
+        border: 0;
+        background: none;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .page {
+        width: min(1410px, 91.7%);
+        margin: 0 auto;
+      }
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        padding: 24px 0 21px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+      }
+      .brand-bird {
+        width: 80px;
+        height: 75px;
+        flex: none;
+      }
+      .brand h1 {
+        position: relative;
+        line-height: 1.03;
+        font-size: clamp(36px, 3.8vw, 61px);
+        font-family: Futura, "Century Gothic", "Trebuchet MS", sans-serif;
+        letter-spacing: -0.066em;
+        font-weight: 850;
+      }
+      .brand-cn {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.39em;
+        margin-top: 5px;
+        padding-left: 3px;
+      }
+      .head-actions,
+      .controls,
+      .shortcuts,
+      .action-buttons,
+      .nav-heading,
+      .mat-title,
+      .stats,
+      .stats > div,
+      .album,
+      .album-intro,
+      .help-head {
+        display: flex;
+        align-items: center;
+      }
+      .head-actions {
+        gap: 12px;
+      }
+      .head-actions button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #aba28f;
+        border-radius: 24px;
+        padding: 9px 14px;
+        line-height: 1;
+        font-size: 13px;
+        font-weight: 600;
+        background: #fbf8ef;
+      }
+      .head-actions button:hover,
+      #restart:hover {
+        background: #ede6d7;
+      }
+      .head-actions .icon {
+        width: 17px;
+        height: 17px;
+      }
+      .head-actions .on-icon,
+      #sound[aria-pressed="true"] .muted-icon {
+        display: none;
+      }
+      #sound[aria-pressed="true"] .on-icon {
+        display: block;
+      }
+      #sound[aria-pressed="true"] {
+        background: #dfeddb;
+      }
+      .play-layout {
+        display: grid;
+        grid-template-columns: clamp(164px, 15vw, 209px) minmax(0, 1fr);
+        gap: clamp(18px, 2.5vw, 38px);
+        padding-top: 27px;
+      }
+      .level-nav {
+        min-width: 0;
+      }
+      .nav-heading {
+        height: 34px;
+        gap: 9px;
+        margin: 0 0 12px;
+        padding-left: 5px;
+      }
+      .nav-heading h2 {
+        font-size: 17px;
+        letter-spacing: 0.1em;
+      }
+      .nav-heading .icon {
+        width: 16px;
+        height: 16px;
+        stroke-width: 1.8;
+      }
+      .nav-total {
+        margin-left: auto;
+        padding: 0 7px 0 0;
+        color: #756c62;
+        font: 11px var(--mono);
+      }
+      #level-list {
+        display: grid;
+        gap: 4px;
+      }
+      .level-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        height: clamp(45px, 4.1vw, 63px);
+        padding: 5px 12px;
+        text-align: left;
+        border: 1px solid transparent;
+        border-radius: 7px;
+      }
+      .level-btn .thumb {
+        color: #3e3738;
+        width: 34px;
+        height: 34px;
+        flex: none;
+        overflow: visible;
+      }
+      .level-btn .entry-name {
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+      }
+      .level-btn .entry-num {
+        margin-left: auto;
+        font: 11px var(--mono);
+        color: #968e7e;
+      }
+      .level-btn.active,
+      .level-btn[aria-current="true"] {
+        background: #f5e2d3;
+        border-color: #d9a98e;
+      }
+      .level-btn.active .thumb,
+      .level-btn[aria-current="true"] .thumb {
+        color: #c85131;
+      }
+      .level-btn.active .entry-name,
+      .level-btn[aria-current="true"] .entry-name,
+      .level-btn.active .entry-num {
+        color: #a73b21;
+      }
+      .level-btn.active:before {
+        content: "";
+        position: absolute;
+        left: -1px;
+        top: 24%;
+        bottom: 24%;
+        width: 4px;
+        border-radius: 0 4px 4px 0;
+        background: var(--red);
+      }
+      .level-btn:not(.active):hover {
+        background: #ece6d6;
+      }
+      .level-btn:not(.active):hover .thumb {
+        animation: wiggle 0.4s ease;
+      }
+      @keyframes wiggle {
+        25% {
+          transform: rotate(-8deg);
+        }
+        65% {
+          transform: rotate(6deg);
+        }
+      }
+      .game-shell {
+        align-self: start;
+        overflow: hidden;
+        border: 1px solid #bdb49e;
+        background: #fbf8ed;
+        border-radius: 13px;
+        box-shadow:
+          0 3px 0 #dbd4c2,
+          0 6px 13px #45360a08;
+      }
+      .mat {
+        isolation: isolate;
+        position: relative;
+        overflow: hidden;
+        background-color: #f3ecd6;
+        background-image: radial-gradient(circle, #8a785439 0.75px, transparent 0.85px);
+        background-size: 18px 18px;
+      }
+      .mat:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: var(--grain);
+        background-size: 100px;
+        opacity: 0.44;
+        mix-blend-mode: multiply;
+      }
+      .mat-info {
+        position: absolute;
+        left: 3.2%;
+        top: 6%;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .level-info {
+        font: 700 10px var(--mono);
+        letter-spacing: 0.12em;
+        color: #a34b33;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .red-flag {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        background: #cf542f;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+      .mat-title {
+        gap: 12px;
+        align-items: baseline;
+        margin-top: 6px;
+      }
+      .mat-title h2 {
+        font-size: clamp(26px, 2.6vw, 41px);
+        font-weight: 850;
+        line-height: 1.25;
+        letter-spacing: 0.055em;
+      }
+      .mat-title span {
+        color: #7e7361;
+        font:
+          italic 19px/1.1 "Palatino Linotype",
+          Palatino,
+          Georgia,
+          serif;
+      }
+      .stats {
+        position: absolute;
+        z-index: 2;
+        right: 3.2%;
+        top: 6.8%;
+        font: 11px var(--mono);
+        color: #5a5145;
+        pointer-events: none;
+        gap: 12px;
+      }
+      .stats > div {
+        gap: 5px;
+      }
+      .stats > i {
+        width: 1px;
+        height: 13px;
+        background: #b9af98;
+      }
+      .stats .icon {
+        width: 15px;
+        height: 15px;
+      }
+      .stats b {
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        min-width: 1.3ch;
+      }
+      #game-board {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 940/440;
+        overflow: visible;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .board-decor {
+        position: absolute;
+        pointer-events: none;
+        opacity: 0.85;
+      }
+      .grass {
+        bottom: 3.1%;
+        left: 1.8%;
+        width: 8.2%;
+        height: 13%;
+      }
+      .branch {
+        width: 6.3%;
+        height: 16%;
+        bottom: 3%;
+        right: 2.4%;
+        transform: rotate(6deg);
+      }
+      .waves {
+        width: 12%;
+        height: 5.8%;
+        left: 46%;
+        top: 82%;
+        opacity: 0.36;
+      }
+      .mobile-tray {
+        display: none;
+      }
+      .controls {
+        position: relative;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 3%;
+        border-top: 1px solid #c7bfa9;
+        background: #faf6e9;
+      }
+      .shortcuts {
+        gap: clamp(10px, 1.7vw, 25px);
+        color: #6a6255;
+      }
+      .shortcuts span {
+        font-size: 12px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .shortcuts .icon {
+        width: 18px;
+        height: 18px;
+      }
+      .shortcuts kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 21px;
+        border: 1px solid #bfb6a4;
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        font: 12px var(--mono);
+        color: #544b42;
+        background: #f7f2e4;
+      }
+      .action-buttons {
+        gap: 9px;
+      }
+      .action-buttons button,
+      #next,
+      #got-it {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 1px solid #a89d86;
+        border-radius: 7px;
+        padding: 9px 13px;
+        font-size: 13px;
+        line-height: 1.3;
+        font-weight: 650;
+      }
+      .action-buttons .icon {
+        width: 17px;
+        height: 17px;
+      }
+      #hint,
+      #got-it {
+        background: #ffcd43;
+        border-color: #8e763c;
+        box-shadow: 0 2px 0 #b79c59;
+      }
+      #hint:hover,
+      #got-it:hover {
+        background: #ffd76a;
+      }
+      #restart {
+        background: #faf6eb;
+      }
+      .album {
+        margin-top: 25px;
+        min-height: 127px;
+        border: 1px solid #c6bca5;
+        border-radius: 10px;
+        position: relative;
+        background: #eee7d6;
+        padding: 17px 2.1%;
+        gap: 2.4%;
+        box-shadow: 0 2px 0 #e2d9c5;
+      }
+      .album:before {
+        position: absolute;
+        content: "";
+        inset: 5px;
+        pointer-events: none;
+        border: 1px dashed #afa48e99;
+        border-radius: 6px;
+      }
+      .album-intro {
+        flex: 0 0 22%;
+        gap: 6px;
+      }
+      .postmark {
+        width: clamp(65px, 6.4vw, 97px);
+        height: 70px;
+        flex-shrink: 0;
+        transform: rotate(-6deg);
+      }
+      .album-intro h2 {
+        font-size: clamp(17px, 1.5vw, 21px);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .album-intro p {
+        font: 11px var(--mono);
+        color: #766c5f;
+        margin-top: 8px;
+        letter-spacing: 0.06em;
+      }
+      .album-intro p span {
+        color: #ac4a31;
+        font-weight: bold;
+      }
+      #stamp-list {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: clamp(8px, 1.3vw, 23px);
+        width: 100%;
+        align-items: center;
+      }
+      .stamp {
+        display: block;
+        position: relative;
+        color: #a79d88;
+        aspect-ratio: 1.15;
+        max-height: 90px;
+        filter: drop-shadow(0 1px 0 #c5baa2);
+      }
+      .stamp svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+      .stamp .paper {
+        fill: #f6f0e1;
+        stroke: #b5aa94;
+        stroke-width: 1.05;
+      }
+      .stamp .stamp-frame {
+        stroke: #bcb29e;
+        fill: none;
+        stroke-width: 0.8;
+      }
+      .stamp .animal {
+        fill: #bbaf98;
+      }
+      .stamp text {
+        fill: #a39986;
+        font: 8px var(--mono);
+      }
+      .stamp.earned .animal,
+      .stamp.earned text {
+        fill: var(--stamp-ink, #b8512e);
+      }
+      .stamp.earned .stamp-frame {
+        stroke: var(--stamp-ink);
+      }
+      .stamp.earned .paper {
+        fill: #fff2cf;
+      }
+      #completion {
+        position: absolute;
+        z-index: 4;
+        bottom: 4%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 13px;
+        border: 1px solid #9b927b;
+        border-radius: 9px;
+        box-shadow: 0 3px 0 #c7baa1;
+        padding: 8px 10px 8px 16px;
+        background: #fff8e6;
+        white-space: nowrap;
+      }
+      #win-text {
+        font-family: "Bradley Hand", "Kaiti SC", KaiTi, cursive;
+        font-size: 19px;
+      }
+      #next {
+        background: #ffcd43;
+        padding: 7px 10px;
+      }
+      #next .icon {
+        width: 15px;
+        height: 15px;
+      }
+      dialog {
+        color: var(--ink);
+        max-width: min(440px, calc(100% - 36px));
+        background: var(--paper);
+        padding: 25px 27px;
+        border: 1.5px solid #625748;
+        border-radius: 13px;
+        box-shadow: 4px 5px 0 #3b30294a;
+      }
+      dialog::backdrop {
+        background: #30282055;
+        backdrop-filter: blur(2px);
+      }
+      .help-head {
+        justify-content: space-between;
+        margin-bottom: 15px;
+      }
+      .help-head h2 {
+        font-size: 26px;
+      }
+      .help-head button {
+        display: grid;
+        place-items: center;
+        padding: 6px;
+      }
+      .help-head .icon {
+        width: 18px;
+        height: 18px;
+      }
+      dialog p,
+      dialog dd {
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      dialog dl {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 13px 10px;
+        margin: 20px 0 24px;
+      }
+      dialog dt {
+        font-size: 14px;
+        font-weight: bold;
+        color: #ae492c;
+        padding-top: 2px;
+      }
+      dialog dd {
+        margin: 0;
+        color: #62594c;
+      }
+      @media (min-width: 1550px) {
+        .page {
+          width: min(1470px, 89%);
+        }
+        .masthead {
+          padding: 32px 0;
+        }
+        .play-layout {
+          padding-top: 33px;
+        }
+        .album {
+          margin-top: 30px;
+          min-height: 148px;
+        }
+      }
+      @media (min-width: 701px) and (max-width: 1000px) {
+        .page {
+          width: 95%;
+        }
+        .play-layout {
+          grid-template-columns: 138px minmax(0, 1fr);
+          gap: 14px;
+        }
+        .level-btn {
+          height: 39px;
+          gap: 8px;
+          padding: 3px 8px;
+        }
+        .level-btn .thumb {
+          width: 26px;
+          height: 26px;
+        }
+        .level-btn .entry-name {
+          font-size: 13px;
+        }
+        .nav-heading h2 {
+          font-size: 15px;
+        }
+        .controls {
+          padding: 11px 12px;
+        }
+        .shortcuts {
+          gap: 9px;
+        }
+        .shortcuts span {
+          font-size: 11px;
+          gap: 3px;
+        }
+        .action-buttons {
+          gap: 5px;
+        }
+        .action-buttons button {
+          padding: 7px 9px;
+        }
+        .album {
+          padding: 14px;
+          min-height: 103px;
+        }
+        .album-intro {
+          flex-basis: 18%;
+        }
+        .postmark {
+          width: 41px;
+        }
+        .album-intro h2 {
+          font-size: 15px;
+        }
+        #stamp-list {
+          gap: 7px;
+        }
+        .mat-title span {
+          font-size: 16px;
+        }
+        .stats {
+          gap: 6px;
+        }
+        .stats > div {
+          gap: 3px;
+        }
+      }
+      @media (max-width: 700px) {
+        .page {
+          width: calc(100% - 26px);
+        }
+        .masthead {
+          padding: 13px 1px 12px;
+          gap: 8px;
+          align-items: center;
+        }
+        .brand {
+          gap: 6px;
+        }
+        .brand-bird {
+          width: 45px;
+          height: 47px;
+        }
+        .brand h1 {
+          font-size: clamp(23px, 5.6vw, 38px);
+        }
+        .brand-cn {
+          font-size: 10px;
+          margin-top: 3px;
+        }
+        .head-actions {
+          gap: 5px;
+        }
+        .head-actions button {
+          width: 33px;
+          height: 33px;
+          padding: 0;
+          justify-content: center;
+        }
+        .head-actions span {
+          display: none;
+        }
+        .play-layout {
+          display: flex;
+          flex-direction: column;
+          padding-top: 12px;
+          gap: 10px;
+        }
+        .nav-heading {
+          display: none;
+        }
+        #level-list {
+          display: flex;
+          overflow-x: auto;
+          gap: 5px;
+          scrollbar-width: thin;
+          padding: 1px 0 4px;
+        }
+        .level-btn {
+          flex: none;
+          width: auto;
+          gap: 6px;
+          height: 40px;
+          padding: 4px 9px;
+        }
+        .level-btn .entry-name {
+          font-size: 13px;
+        }
+        .level-btn .thumb {
+          width: 23px;
+          height: 24px;
+        }
+        .level-btn .entry-num {
+          display: none;
+        }
+        .level-btn.active:before {
+          display: none;
+        }
+        .game-shell {
+          width: 100%;
+          border-radius: 10px;
+        }
+        #game-board {
+          aspect-ratio: 420/530;
+        }
+        .mat-info {
+          top: 15px;
+          left: 16px;
+        }
+        .level-info {
+          font-size: 9px;
+        }
+        .mat-title {
+          margin-top: 3px;
+          gap: 7px;
+        }
+        .mat-title h2 {
+          font-size: 25px;
+        }
+        .mat-title span {
+          font-size: 16px;
+        }
+        .stats {
+          top: 20px;
+          right: 12px;
+          gap: 6px;
+        }
+        .stats > div {
+          gap: 3px;
+        }
+        .stats b {
+          font-size: 11px;
+        }
+        .stats span {
+          display: none;
+        }
+        .stats .icon {
+          width: 13px;
+          height: 13px;
+        }
+        .grass {
+          width: 13%;
+          height: 9%;
+          left: 2%;
+          bottom: 43%;
+        }
+        .branch {
+          width: 8%;
+          height: 9%;
+          right: 3%;
+          bottom: 43%;
+        }
+        .waves {
+          top: 49%;
+          left: 38%;
+          width: 24%;
+          height: 3.5%;
+        }
+        .mobile-tray {
+          position: absolute;
+          display: block;
+          inset: 57.55% 0 0;
+          border-top: 1px dashed #c6b99c;
+          background-color: #ede4cd;
+          background-image: var(--grain);
+          background-size: 130px;
+        }
+        .controls {
+          padding: 11px 12px;
+          gap: 5px;
+        }
+        .shortcuts {
+          gap: 0;
+        }
+        .shortcuts span {
+          font-size: 11px;
+        }
+        .shortcuts span:not(:first-child) {
+          display: none;
+        }
+        .action-buttons {
+          gap: 6px;
+        }
+        .action-buttons button {
+          font-size: 12px;
+          padding: 8px 10px;
+        }
+        .album {
+          margin-top: 17px;
+          display: block;
+          padding: 10px 13px 15px;
+          min-height: 0;
+        }
+        .album-intro {
+          margin-bottom: 8px;
+          gap: 4px;
+        }
+        .album-intro > div {
+          display: flex;
+          align-items: baseline;
+          gap: 9px;
+        }
+        .postmark {
+          width: 47px;
+          height: 31px;
+        }
+        .album-intro h2 {
+          font-size: 15px;
+        }
+        .album-intro p {
+          font-size: 10px;
+          margin: 0;
+        }
+        #stamp-list {
+          gap: 3px;
+        }
+        .stamp {
+          aspect-ratio: 0.98;
+        }
+        #completion {
+          bottom: auto;
+          top: 45%;
+          padding: 8px;
+          gap: 6px;
+        }
+        #win-text {
+          font-size: 14px;
+        }
+        #next {
+          font-size: 11px;
+          padding: 6px;
+        }
+        .game-shell:has(#completion:not([hidden])) .waves {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .stamp {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 2px;
+      }
+      .stamp:hover {
+        transform: rotate(-3deg);
+      }
+      .mat:has(
+          #game-board[data-level]:not([data-level="swan"]):not([data-level="fish"]):not(
+              [data-level="boat"]
+            ):not([data-level="sailboat"])
+        )
+        .waves {
+        display: none;
+      }
+      .target-note {
+        position: absolute;
+        top: 13.7%;
+        left: 51.5%;
+        display: flex;
+        align-items: flex-start;
+        gap: 1px;
+        pointer-events: none;
+        color: #837a65;
+        transform: rotate(5deg);
+        z-index: 1;
+      }
+      .target-note span {
+        font:
+          15px/1.3 "Kaiti SC",
+          KaiTi,
+          "STKaiti",
+          "Songti SC",
+          serif;
+        letter-spacing: 0.08em;
+        border-bottom: 1px solid #b3a98f;
+        padding-bottom: 2px;
+      }
+      .target-note svg {
+        width: 27px;
+        height: 29px;
+        margin-top: 5px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .mat:has(#completion:not([hidden])) .target-note {
+        display: none;
+      }
+      .stats span {
+        font-family: var(--sans);
+      }
+      .grass {
+        width: 9%;
+        height: 15%;
+      }
+      .branch {
+        height: 17%;
+      }
+      @media (min-width: 1001px) and (max-height: 800px) {
+        .masthead {
+          padding: 11px 0 12px;
+        }
+        .brand-bird {
+          height: 66px;
+          width: 70px;
+        }
+        .brand h1 {
+          font-size: min(3.7vw, 49px);
+        }
+        .play-layout {
+          padding-top: 18px;
+          gap: 26px;
+        }
+        .level-btn {
+          height: clamp(40px, 6.25vh, 50px);
+        }
+        .nav-heading {
+          margin-bottom: 8px;
+        }
+        #game-board {
+          height: min(calc((91.7vw - 15vw - 26px) * 0.468), max(340px, calc(100svh - 318px)));
+          aspect-ratio: auto;
+        }
+        .controls {
+          padding-top: 10px;
+          padding-bottom: 11px;
+        }
+        .album {
+          margin-top: 18px;
+          min-height: 105px;
+          padding-top: 11px;
+          padding-bottom: 11px;
+        }
+        .stamp {
+          max-height: 77px;
+        }
+      }
+      @media (max-width: 700px) {
+        .target-note {
+          top: 45%;
+          left: 61%;
+          transform: rotate(-5deg);
+        }
+        .target-note span {
+          font-size: 10px;
+        }
+        .target-note svg {
+          display: none;
+        }
+        .grass {
+          width: 13%;
+          height: 9%;
+        }
+        .branch {
+          height: 9%;
+        }
+      }
+      .tg-piece .tg-lift > g > g > path:first-child {
+        filter: drop-shadow(0.015px 0.025px 0.013px #59442442);
+      }
+      .counter-glyph {
+        position: relative;
+      }
+      .counter-glyph::after {
+        content: "";
+        position: absolute;
+        width: 0.105em;
+        height: 0.115em;
+        left: 40%;
+        top: 50%;
+        background: #d85930;
+        clip-path: polygon(9% 0, 100% 65%, 0 100%);
+      }
+      .album {
+        margin-bottom: 24px;
+      }
+      @media (min-width: 701px) {
+        .target-note {
+          top: 20%;
+          left: 46%;
+          transform: rotate(-5deg);
+        }
+        .target-note svg {
+          order: -1;
+          transform: scaleX(-1);
+          margin-top: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="meadow" viewBox="0 0 130 85">
+          <g fill="#393135">
+            <path d="M41 77C37 57 26 43 15 39c9 9 19 23 25 39z" />
+            <path d="M43 78C40 58 33 40 30 34c-1 11 4 32 12 45z" />
+            <path d="M39 78C28 66 17 59 6 60c13 5 23 13 32 19z" />
+            <path d="M45 79C52 64 59 56 70 51c-5 9-16 19-24 29z" />
+            <path d="M80 78c1-13 8-29 15-34-3 14-9 25-14 34z" />
+            <path d="M83 78c7-11 17-17 26-17-8 5-16 12-25 18z" />
+          </g>
+          <g fill="none" stroke="#393135" stroke-width="1.8" stroke-linecap="round">
+            <path d="M44 78q1-27 8-48m27 47q-4-20-1-35" />
+            <path d="M58 77q1-5 3-8m-4 8-3-6m56 6 5-6m-5 6-1-5" />
+          </g>
+          <g fill="#FFC914">
+            <path
+              d="M52 28c-4-1-10-6-8-9s7 2 9 6c-1-5 0-12 3-11s3 7 0 12c3-4 9-8 11-5s-4 7-9 8c5-1 10 1 10 4s-8 2-12-1c3 4 4 9 1 10s-5-6-4-10c-1 5-6 10-8 8s2-7 6-10c-4 2-11 2-12-1 0-3 9-3 13-1z"
+            />
+          </g>
+          <path fill="#393135" d="M57 28c2 2 0 5-2 5-3 1-5-1-4-4s4-4 6-1z" />
+          <g transform="translate(78 39) rotate(-13)" fill="#393135">
+            <path
+              d="M0 3c-2-4-2-11 0-13 3 2 4 8 3 12 2-5 6-9 9-8-1 5-6 9-11 12-3-2-8-5-9-10 4-1 7 2 8 7z"
+            />
+          </g>
+          <g fill="#393135">
+            <path
+              d="m18 80 7-.8 3 .5-3 .7zM66 80l4-.5 2 .5-4 .6zM98 82l5-.8 3 .5-3 .7zM4 76l3-.6.7.8-2.7.4z"
+            />
+          </g>
+        </symbol>
+        <symbol id="sprig" viewBox="0 0 95 110">
+          <path
+            d="M16 105C30 90 43 69 52 51S66 20 74 8"
+            fill="none"
+            stroke="#393135"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <g fill="#393135">
+            <path d="M29 89C21 83 15 64 18 51c12 10 18 28 11 38z" />
+            <path d="M35 82c12-14 28-19 44-19-11 13-28 23-44 19z" />
+            <path d="M47 62C38 55 31 37 34 25c12 9 18 24 13 37z" />
+            <path d="M54 50c9-14 23-21 38-22-6 12-20 21-38 22z" />
+            <path d="M65 28C61 18 63 7 69 2c4 8 4 19-4 26z" />
+            <path d="M67 24c4-10 13-17 24-19-2 8-12 16-24 19z" />
+          </g>
+          <g fill="none" stroke="#F7F3E8" stroke-width="1" stroke-linecap="round">
+            <path d="m28 83-6-19m19 16 23-10M46 56l-8-20m21 11 21-13m-9-14 10-9" />
+          </g>
+        </symbol>
+        <symbol id="ripples" viewBox="0 0 120 30">
+          <g fill="none" stroke="#393135" stroke-width="1.65" stroke-linecap="round">
+            <path
+              d="M12 6c8 1.7 14 .3 19-2 5.7 2.3 12 3.2 19 1.8m9 .5c4.2.6 9.8.1 14.8-1.6 4.2 1.6 7.6 2 11.5 1.7"
+            />
+            <path
+              d="M4 15c4.2.9 9.1.4 14.3-1.6 4.6 1.5 8.5 2.1 12.9 1.8m9.1-.1c6.6 1.4 14.6.8 21.8-1.6 5.5 1.9 10.4 2.4 16.3 1.4m17.7-.7 12.1-.9"
+            />
+            <path
+              d="M22 24c8.4 1.1 15.2 0 21.3-2 7.4 2 13.3 2.2 19 1.4m13.7.4c5.5.5 11-.2 16.7-1.9 3.2 1.3 7.5 1.9 12.2 1.7"
+            />
+          </g>
+        </symbol>
+        <symbol id="spark" viewBox="0 0 40 40" fill="#30292C">
+          <path
+            d="M20 1c1.8 12.2 3.4 15 16.7 17.4-13.7 1.8-15.6 6.3-18 19.7C17.8 25.1 14.4 21.7 2 20c12.1-3.5 15.8-7 18-19z"
+          />
+        </symbol>
+        <symbol id="sun" viewBox="0 0 65 65">
+          <path
+            d="M48.9 29.5c2.1 9.6-3.6 18.9-13.8 21.2-10.9 2.4-19.6-4.1-21.7-14.5-2-9.7 4.2-18.8 14.5-20.5 10.7-1.8 18.8 3.1 21 13.8z"
+            fill="#FFC914"
+          />
+          <g fill="none" stroke="#393135" stroke-width="2.2" stroke-linecap="round">
+            <path
+              d="m28 9.5-1.4-6.3m12.6 7.3 2.1-6m7.9 12 4.1-4.7m.5 14.2 6.8-2m-5.4 12.1 6.3 1.6m-11 7.6 5.3 4.2m-14.7 2.2 2.5 6.1m-13.3-4.1-.5 7.1m-9.5-10-3.3 6m-5.3-13.9-5.6 3.3m2.3-12.9L2 33m8.8-9.9-5.5-3.5m12.4-5-3.4-5.4"
+            />
+          </g>
+        </symbol>
+        <symbol id="eye" viewBox="0 0 48 28">
+          <path
+            d="M2.5 14C8.2 7.6 15.6 3.7 24 3.3c9.8-.5 16.8 4.4 21.4 10.1-4.9 6-12.2 10.8-21.2 11.2-8.9.4-16.4-4.3-21.7-10.6z"
+            fill="#F7F3E8"
+            stroke="#30292C"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M31.4 13.6c-.2 4.4-3.5 8-7.9 8.2-4.3.2-7.9-3.2-7.6-7.6.3-4.5 3.5-8.2 7.9-8.5 4.4-.2 7.8 3.3 7.6 7.9z"
+            fill="#30292C"
+          />
+          <circle cx="26.2" cy="10.4" r="1.8" fill="#F7F3E8" />
+        </symbol>
+        <symbol id="postmark" viewBox="0 0 122 82">
+          <g transform="rotate(-11 43 41)" fill="#C94F35">
+            <g fill="none" stroke="#C94F35">
+              <path
+                d="M77.2 40.4c.2 19.1-15.4 34.8-34.3 35.4C23.8 76.4 7.2 61 6.9 41.8 6.4 22.3 21.8 6.9 41.2 6.1c19.5-.9 35.8 14.8 36 34.3z"
+                stroke-width="2.5"
+                stroke-dasharray="94 1 34 1.5 78 1.5"
+              />
+              <path
+                d="M72.9 40c.6 16.9-12.3 30.8-29.6 31.3-17.2.7-31.5-12.4-32.1-29.6-.5-16.8 12.9-30.7 29.9-31.2 17.5-.6 31.2 12.5 31.8 29.5z"
+                stroke-width="1.15"
+              />
+              <path
+                d="M19 31a26.2 26.2 0 0 1 11-12.7m3.7-1.7 2.3-.8M48 66q9.7-2.3 15.6-10m2.2-3.4.8-1.7"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </g>
+            <path
+              d="m23 36 9 3-2-21 18 22 4-10 9 1-2 4 5 2-6 2-4 7-10 9-11-2-11 7 7-15z"
+              fill-rule="evenodd"
+            />
+            <path d="m31.9 28.7 1.8 13.9L44.2 46z" fill="#F7F3E8" />
+            <circle cx="56.2" cy="33.6" r="1.2" fill="#F7F3E8" />
+            <path
+              d="m57.7 15.2.9 3.4 3.2 1.1-3.4 1-1.3 3.2-.7-3.4-3.5-1.4 3.4-.7zm-36 28.9.5 2.5 2.4.9-2.5.5-.9 2.2-.5-2.3-2.4-1 2.4-.7z"
+            />
+          </g>
+          <g fill="none" stroke="#C94F35" stroke-linecap="round" stroke-width="1.6">
+            <path
+              d="M67 27c8 2.1 11.5 1.3 19.4-1.7 5.6-2.1 10.7-3 17.4-1.9m3 .6 3.7.8m3 .5 2 .1"
+              opacity=".88"
+            />
+            <path
+              d="M71.4 34.3c6.9 1.2 10.9.6 17.2-1.8 7.1-2.6 11.4-3 18.2-1.6m3.1.6 3.5.6m3 .2 1.4-.1"
+              opacity=".77"
+            />
+            <path
+              d="M72.8 41.6c8.3 1 12-1 18.5-3.2 5.9-1.9 10.1-2.1 15.6-1m2.8.6 3 .7m2.9.4 1.5.1"
+              opacity=".64"
+            />
+          </g>
+        </symbol>
+        <symbol id="logo-bird" viewBox="0 0 90 86">
+          <g fill="none" stroke="#40383B" stroke-width="1.9" stroke-linecap="round">
+            <path d="m6 53 8-3m-3 10 10-4M3 48l4-1.2" />
+          </g>
+          <path fill="#5A5257" d="m18 59 16-18 8 16-16 11z" />
+          <path fill="#17BEBB" d="m27 49 38-15-14 37z" />
+          <path fill="#76B041" d="m51 71 8-21 11 10z" />
+          <path fill="#E4572E" d="m13 9 39 27-15 18z" />
+          <path fill="#C8492A" d="m13 9 9 30 15 15z" />
+          <path fill="#2E282A" d="m53 43 9-21 18 8-9 20z" />
+          <path fill="#FFC914" d="m77 36 12 7-16 2z" />
+          <circle cx="71" cy="32.6" r="2.8" fill="#F7F3E8" />
+          <circle cx="71.7" cy="32.3" r="1" fill="#2E282A" />
+        </symbol>
+
+        <symbol id="ic-levels" viewBox="0 0 24 24">
+          <rect x="3.5" y="4" width="7" height="7" rx="1" />
+          <rect x="14" y="4" width="7" height="7" rx="1" />
+          <rect x="3.5" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </symbol>
+        <symbol id="ic-help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.8" />
+          <path d="M9.5 9.3c.4-3.1 6-2.8 5.6.5-.2 1.6-3.1 2.1-3.1 4" />
+          <circle cx="12" cy="16.7" r=".8" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="ic-sound" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4z" />
+          <path class="sound-cross" d="m17 9 4.7 6m0-6L17 15" />
+        </symbol>
+        <symbol id="ic-sound-on" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m3-9q5.5 6 0 12" />
+        </symbol>
+        <symbol id="ic-bulb" viewBox="0 0 24 24">
+          <path
+            d="M9 16c0-2.1-3-3.5-3-7a6 6 0 1 1 12 0c0 3.4-3 5-3 7zM9.7 19h4.6m-3.4 2h2.2M12 15.5v-5m-2-1 2 1.5 2-1.5"
+          />
+        </symbol>
+        <symbol id="ic-restart" viewBox="0 0 24 24">
+          <path d="M4 5v5h5M4.3 10a8 8 0 1 1 .9 6.7" />
+        </symbol>
+        <symbol id="ic-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="13.4" r="7.8" />
+          <path d="M12 13.5V9m-2.5-6.5h5m-2.5 0v3m6.4 1.7 1.6-1.6" />
+        </symbol>
+        <symbol id="ic-moves" viewBox="0 0 24 24"><path d="M3 17h5V7h11m-4-4 4 4-4 4" /></symbol>
+        <symbol id="ic-drag" viewBox="0 0 24 24">
+          <path
+            d="m7.4 12.7-1.5-6c-.7-2.6 2.2-3.3 3-1.1l1.7 5.3-.9-6.1c-.4-2.4 2.4-2.8 2.9-.4l1.1 6.1-.3-4.5c-.1-2.3 2.5-2.4 2.8-.3l.7 5.4.5-3.1c.4-1.9 2.7-1.7 2.6.3l-.5 7.2c-.3 4.4-2.8 6.3-6.3 6.2-2.1 0-3.6-1.4-4.5-2.5l-5.2-5.6c-1.2-1.6.6-3.2 2-2z"
+          />
+        </symbol>
+        <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" /></symbol>
+        <symbol id="ic-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></symbol>
+      </defs>
+    </svg>
+    <div class="page">
+      <header class="masthead">
+        <div class="brand">
+          <svg class="brand-bird" aria-hidden="true"><use href="#logo-bird" /></svg>
+          <div>
+            <h1 aria-label="tangram menagerie">t<span class="counter-glyph">a</span>ngram menagerie</h1>
+            <p class="brand-cn">七巧动物园</p>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button id="sound" type="button" aria-label="声音" aria-pressed="false">
+            <svg class="icon muted-icon"><use href="#ic-sound" /></svg
+            ><svg class="icon on-icon"><use href="#ic-sound-on" /></svg
+            ><span class="sound-label">声音关</span></button
+          ><button id="help" type="button" aria-label="玩法说明">
+            <svg class="icon"><use href="#ic-help" /></svg><span>玩法</span>
+          </button>
+        </div>
+      </header>
+      <main>
+        <div class="play-layout">
+          <aside class="level-nav" aria-label="关卡选择">
+            <div class="nav-heading">
+              <svg class="icon"><use href="#ic-levels" /></svg>
+              <h2>关卡图鉴</h2>
+              <span class="nav-total">/ 08</span>
+            </div>
+            <div id="level-list"></div>
+          </aside>
+          <section class="game-shell" aria-label="七巧板拼图垫">
+            <div class="mat">
+              <div class="mat-info">
+                <p class="level-info">
+                  <span class="red-flag"></span>PUZZLE <span id="level-number">01 / 08</span>
+                </p>
+                <div class="mat-title">
+                  <h2 id="level-title">天鹅</h2>
+                  <span id="level-en">The Swan</span>
+                </div>
+              </div>
+              <div class="target-note" aria-hidden="true">
+                <span>拼满这个剪影</span
+                ><svg viewBox="0 0 40 38">
+                  <path d="M5 2c11-1 27 6 24 16-2 7-15 6-13-1 2-6 12 1 12 15m-5-5 5 6 4-7" />
+                </svg>
+              </div>
+              <div class="stats">
+                <div>
+                  <svg class="icon"><use href="#ic-moves" /></svg><span>步数</span><b id="moves">0</b>
+                </div>
+                <i></i>
+                <div>
+                  <svg class="icon"><use href="#ic-clock" /></svg><span>用时</span
+                  ><b id="timer">00:00</b>
+                </div>
+              </div>
+              <svg class="board-decor grass" aria-hidden="true"><use href="#meadow" /></svg
+              ><svg class="board-decor branch" aria-hidden="true"><use href="#sprig" /></svg
+              ><svg class="board-decor waves" aria-hidden="true"><use href="#ripples" /></svg>
+              <div class="mobile-tray" aria-hidden="true"></div>
+              <svg id="game-board" viewBox="0 0 940 440" role="group" aria-label="七巧板拼图区域"></svg>
+              <div id="completion" hidden>
+                <span id="win-text"></span
+                ><button id="next">
+                  下一关<svg class="icon"><use href="#ic-arrow" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="controls">
+              <div class="shortcuts">
+                <span
+                  ><svg class="icon"><use href="#ic-drag" /></svg>拖动拼片</span
+                ><span><kbd>R</kbd>旋转</span><span><kbd>F</kbd>翻面</span>
+              </div>
+              <div class="action-buttons">
+                <button id="hint">
+                  <svg class="icon"><use href="#ic-bulb" /></svg>提示</button
+                ><button id="restart">
+                  <svg class="icon"><use href="#ic-restart" /></svg>重新开始
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="album" aria-label="八关印章收集进度">
+          <div class="album-intro">
+            <svg class="postmark" aria-hidden="true"><use href="#postmark" /></svg>
+            <div>
+              <h2>我的印章册</h2>
+              <p><span id="stamp-count">0</span> / 8 枚印章</p>
+            </div>
+          </div>
+          <div id="stamp-list"></div>
+        </section>
+      </main>
+    </div>
+    <dialog id="help-dialog">
+      <div class="help-head">
+        <h2>怎么玩</h2>
+        <button id="close-help" aria-label="关闭玩法">
+          <svg class="icon"><use href="#ic-close" /></svg>
+        </button>
+      </div>
+      <p>将七块拼片全部放进剪影，收集本关的动物园印章。</p>
+      <dl>
+        <dt>移动</dt>
+        <dd>拖动拼片，靠近合适的位置会自动吸附。也可以用 Tab 选中拼片，再按方向键微调。</dd>
+        <dt>旋转</dt>
+        <dd>点击圆形旋转把手或按 R，每次转动 45°。拖动时也可以滚动滚轮，或用两指扭转。</dd>
+        <dt>翻面</dt>
+        <dd>选中平行四边形，点击翻面把手或按 F。</dd>
+        <dt>提示</dt>
+        <dd>点亮「提示」，查看一块拼片的正确轮廓。</dd>
+      </dl>
+      <button id="got-it">
+        开始拼图 <svg class="icon"><use href="#ic-arrow" /></svg>
+      </button>
+    </dialog>
+    <p id="status" class="sr" role="status" aria-live="polite"></p>
+    <script>
+      // All lengths use the leg of a small triangle as one unit. The reference
+      // square has side 2√2 and area 8. Rotations are clockwise in SVG space.
+      (() => {
+        "use strict";
+
+        const u = Math.SQRT1_2;
+        const triangle = (side) => [
+          [0, 0],
+          [side, 0],
+          [0, side],
+        ];
+        const templates = [
+          ["large-a", "大三角形", "#E4572E", triangle(2)],
+          ["large-b", "大三角形", "#17BEBB", triangle(2)],
+          ["medium", "中三角形", "#FFC914", triangle(Math.SQRT2)],
+          ["small-a", "小三角形", "#8C8287", triangle(1)],
+          ["small-b", "小三角形", "#2E282A", triangle(1)],
+          [
+            "square",
+            "正方形",
+            "#76B041",
+            [
+              [0, 0],
+              [1, 0],
+              [1, 1],
+              [0, 1],
+            ],
+          ],
+          [
+            "parallelogram",
+            "平行四边形",
+            "#5A5257",
+            [
+              [0, 0],
+              [1, 0],
+              [2, -1],
+              [1, -1],
+            ],
+          ],
+        ];
+        const centers = templates.map(([, , , polygon]) =>
+          [0, 1].map((axis) => polygon.reduce((sum, point) => sum + point[axis], 0) / polygon.length),
+        );
+        const pieces = templates.map(([id, name, color, polygon], i) => ({
+          id,
+          name,
+          color,
+          vertices: polygon.map(([x, y]) => [x - centers[i][0], y - centers[i][1]]),
+        }));
+
+        function transform([x, y], angle, flip) {
+          const rad = (angle * Math.PI) / 180;
+          const c = Math.cos(rad),
+            s = Math.sin(rad);
+          const a = flip ? -x : x;
+          return [a * c - y * s, a * s + y * c];
+        }
+        function poses(anchors) {
+          return anchors.map(([x, y, angle, flip = false], index) => {
+            const [dx, dy] = transform(centers[index], angle, flip);
+            return { x: x + dx, y: y + dy, angle, flip };
+          });
+        }
+        function points(index, pose) {
+          return pieces[index].vertices.map((point) => {
+            const [x, y] = transform(point, pose.angle, pose.flip);
+            return [pose.x + x, pose.y + y];
+          });
+        }
+        function bounds(vertices) {
+          const xs = vertices.map((p) => p[0]),
+            ys = vertices.map((p) => p[1]);
+          const x = Math.min(...xs),
+            y = Math.min(...ys);
+          return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+        }
+        const rounded = (x) => Number(x.toFixed(8));
+        const pointKey = ([x, y]) => rounded(x) + "," + rounded(y);
+        const path = (polygon) => "M" + polygon.map(pointKey).join("L") + "Z";
+        const area2 = (poly) =>
+          poly.reduce((sum, a, i) => {
+            const b = poly[(i + 1) % poly.length];
+            return sum + a[0] * b[1] - b[0] * a[1];
+          }, 0);
+
+        // Split each edge at every junction before cancelling shared segments.
+        // This also handles partial edge contacts and figures joined at a point.
+        function outlineOf(polygons) {
+          const vertices = [...new Map(polygons.flat().map((p) => [pointKey(p), p])).values()];
+          const edges = new Map();
+          for (const polygon of polygons) {
+            const ring = area2(polygon) > 0 ? polygon : polygon.slice().reverse();
+            ring.forEach((a, i) => {
+              const b = ring[(i + 1) % ring.length];
+              const dx = b[0] - a[0],
+                dy = b[1] - a[1];
+              const cuts = vertices
+                .map((p) => ({
+                  p,
+                  t: ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy),
+                  cross: (p[0] - a[0]) * dy - (p[1] - a[1]) * dx,
+                }))
+                .filter((c) => Math.abs(c.cross) < 1e-7 && c.t > -1e-7 && c.t < 1 + 1e-7)
+                .sort((v, w) => v.t - w.t);
+              for (let j = 1; j < cuts.length; j++) {
+                const p = cuts[j - 1].p,
+                  q = cuts[j].p;
+                const from = pointKey(p),
+                  to = pointKey(q);
+                if (!edges.delete(to + "/" + from)) {
+                  edges.set(from + "/" + to, { p, q, from, to });
+                }
+              }
+            });
+          }
+          const loops = [];
+          while (edges.size) {
+            let edge = edges.values().next().value;
+            const start = edge.from,
+              loop = [];
+            do {
+              loop.push(edge.p);
+              edges.delete(edge.from + "/" + edge.to);
+              if (edge.to === start) break;
+              const next = [...edges.values()].filter((e) => e.from === edge.to);
+              if (!next.length) throw new Error("Open tangram boundary");
+              // At a point contact, continue round the same filled face.
+              const angle = Math.atan2(edge.p[1] - edge.q[1], edge.p[0] - edge.q[0]);
+              const turn = (e) =>
+                (angle - Math.atan2(e.q[1] - e.p[1], e.q[0] - e.p[0]) + 2 * Math.PI) % (2 * Math.PI);
+              edge = next.sort((a, b) => turn(a) - turn(b))[0];
+            } while (edge);
+            loops.push(loop);
+          }
+          return loops.map(path).join(" ");
+        }
+
+        const square = poses([
+          [2 * u, 2 * u, 315],
+          [2 * u, 2 * u, 45],
+          [0, 0, 0],
+          [3 * u, u, 225],
+          [2 * u, 2 * u, 135],
+          [2 * u, 0, 45],
+          [u, u, 135],
+        ]);
+
+        // Classical arrangements cross-checked with the TangramTikZ figure catalog:
+        // https://ctan.org/pkg/tangramtikz . Each triple locates a template vertex
+        // on the grid, followed by its angle. A fourth value reflects the template.
+        function figure(id, name, en, layout, parts, details = {}) {
+          const placement = poses(layout);
+          const polygons = placement.map((p, i) => points(i, p));
+          return {
+            id,
+            name,
+            en,
+            poses: placement,
+            parts,
+            ...details,
+            bounds: bounds(polygons.flat()),
+            outline: outlineOf(polygons),
+          };
+        }
+        const levels = [
+          figure(
+            "swan",
+            "天鹅",
+            "Swan",
+            [
+              [2 * u, -2 * u, 45],
+              [4 * u, 0, 225],
+              [1, -1, 135],
+              [1 + 2 * u, -2 * u, 180],
+              [0, -1 - 2 * u, 180],
+              [1 + 2 * u, -1 - 2 * u, 0],
+              [u, -2 + u, 45, true],
+            ],
+            { neck: [4, 6] },
+            { eye: [-0.17, -2.77] },
+          ),
+          figure(
+            "cat",
+            "猫",
+            "Cat",
+            [
+              [2, 0, 180],
+              [2, -2, 135],
+              [3 + 2 * u, -1, 180],
+              [2 - 2 * u, -2 - 4 * u, 135],
+              [2 - 2 * u, -2 - 4 * u, 315],
+              [2 - 2 * u, -2 - 4 * u, 45],
+              [2, 0, 0],
+            ],
+            { tail: [2] },
+            { eye: [0.35, -4.2] },
+          ),
+          figure(
+            "rabbit",
+            "兔子",
+            "Rabbit",
+            [
+              [-2 * u, 2 * u, 315],
+              [-2 * u, 2 + 2 * u, 270],
+              [-1, -2, 315],
+              [-0.5, 0, 180],
+              [-3 * u, 2 + u, 315],
+              [-0.5, -1, 0],
+              [0, -1, 0],
+            ],
+            { ears: [2, 6] },
+            { eye: [-0.27, -0.59] },
+          ),
+          figure(
+            "fish",
+            "鱼",
+            "Fish",
+            [
+              [-2 + 3 * u, -u, 270],
+              [-2 + 3 * u, u, 0],
+              [0, 0, 135],
+              [u, -u, 45],
+              [2 * u, 0, 225],
+              [3 * u, -u, 45],
+              [0, 0, 45],
+            ],
+            { tail: [2] },
+            { eye: [2.19, -0.12], mouth: [4 * u, 0] },
+          ),
+          figure(
+            "dancer",
+            "舞者",
+            "Dancer",
+            [
+              [2, 0, 180],
+              [1.5, -3.5, 0],
+              [3, -0.5, 135],
+              [-0.5, 0, 0],
+              [2.5 - u, u, 315],
+              [1.5, -3.5 - 2 * u, 45],
+              [2, -2, 0],
+            ],
+            { arms: [1, 6] },
+          ),
+          figure(
+            "sailboat",
+            "帆船",
+            "Sailboat",
+            [
+              [0, 0, 180],
+              [0, -0.5, 270],
+              [-1, 1, 225],
+              [1, 1, 180],
+              [2, 0, 0],
+              [1, 0, 0],
+              [-1, 1, 0],
+            ],
+            { sails: [0, 1] },
+          ),
+          figure(
+            "house",
+            "房子",
+            "House",
+            [
+              [2 * u, -2 * u, 45],
+              [0.5 + 2 * u, -4 * u, 45],
+              [0, -2 * u, 0],
+              [3 * u, -u, 225],
+              [3 * u, -u, 315],
+              [0.5, -2 - 2 * u, 0],
+              [-0.5, -2 * u, 0],
+            ],
+            { roof: [1] },
+            { chimney: [1, -2 - 2 * u], window: [1.37, -0.75] },
+          ),
+          figure(
+            "bird",
+            "飞鸟",
+            "Bird",
+            [
+              [-u, -u, 45],
+              [0, 0, 225],
+              [-2 * u, -2 * u, 270],
+              [3 * u, -2 * u, 45],
+              [2 * u, 0, 225],
+              [u, -u, 45],
+              [-2 * u, 2 * u, 135, true],
+            ],
+            { wings: [1, 2] },
+            { eye: [2.08, -1.07] },
+          ),
+        ];
+
+        window.TangramGeometry = { pieces, levels, square, points, path, bounds };
+      })();
+    </script>
+    <script>
+      (() => {
+        const G = window.TangramGeometry;
+        const ns = "http://www.w3.org/2000/svg";
+        function svg(tag, attrs, parent) {
+          const el = document.createElementNS(ns, tag);
+          Object.entries(attrs).forEach(([name, value]) => el.setAttribute(name, value));
+          parent.append(el);
+          return el;
+        }
+        function animal(parent, level, attributes, margin) {
+          const b = level.bounds;
+          const overscan = Math.max(b.width, b.height) * margin;
+          const frame = svg(
+            "svg",
+            {
+              ...attributes,
+              "aria-hidden": "true",
+              viewBox: [
+                b.x - overscan,
+                b.y - overscan,
+                b.width + 2 * overscan,
+                b.height + 2 * overscan,
+              ].join(" "),
+            },
+            parent,
+          );
+          svg(
+            "path",
+            { d: level.outline, fill: "currentColor", "fill-rule": "evenodd", class: "animal" },
+            frame,
+          );
+        }
+        function perforations() {
+          const w = 80,
+            h = 64,
+            pitch = 8;
+          let d = "M2 2";
+          for (const [dx, dy, n] of [
+            [1, 0, w / pitch],
+            [0, 1, h / pitch],
+            [-1, 0, w / pitch],
+            [0, -1, h / pitch],
+          ]) {
+            for (let i = 0; i < n; i++) {
+              d += `l${2 * dx} ${2 * dy}q${2 * dx - 4 * dy} ${2 * dy + 4 * dx} ${4 * dx} ${4 * dy}l${2 * dx} ${2 * dy}`;
+            }
+          }
+          return d + "Z";
+        }
+        const edge = perforations();
+        const levelList = document.querySelector("#level-list");
+        const stampList = document.querySelector("#stamp-list");
+        const inks = [
+          "#bc4b32",
+          "#277d78",
+          "#67773a",
+          "#447b8c",
+          "#84637c",
+          "#ac6b32",
+          "#95604a",
+          "#586f7e",
+        ];
+        G.levels.forEach((level, i) => {
+          const number = String(i + 1).padStart(2, "0");
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "level-btn";
+          item.dataset.level = i;
+          item.setAttribute("aria-label", `第 ${i + 1} 关，${level.name}`);
+          animal(item, level, { class: "thumb" }, 0.035);
+          const name = document.createElement("span");
+          name.className = "entry-name";
+          name.textContent = level.name;
+          const num = document.createElement("span");
+          num.className = "entry-num";
+          num.textContent = number;
+          item.append(name, num);
+          levelList.append(item);
+          const stamp = document.createElement("button");
+          stamp.type = "button";
+          stamp.className = "stamp";
+          stamp.dataset.stamp = i;
+          stamp.title = level.name;
+          stamp.style.setProperty("--stamp-ink", inks[i]);
+          const s = svg("svg", { viewBox: "0 0 84 68", "aria-hidden": "true" }, stamp);
+          svg("path", { d: edge, class: "paper" }, s);
+          svg("rect", { x: 9, y: 9, width: 66, height: 50, class: "stamp-frame" }, s);
+          animal(s, level, { x: 19, y: 12, width: 46, height: 33 }, 0.04);
+          const serial = svg("text", { x: 42, y: 55, "text-anchor": "middle" }, s);
+          serial.textContent = number;
+          stamp.addEventListener("click", () => item.click());
+          stampList.append(stamp);
+        });
+        const help = document.querySelector("#help-dialog");
+        document.querySelector("#help").addEventListener("click", () => help.showModal());
+        document.querySelector("#close-help").addEventListener("click", () => help.close());
+        document.querySelector("#got-it").addEventListener("click", () => help.close());
+        help.addEventListener("click", (event) => {
+          if (event.target !== help) return;
+          const b = help.getBoundingClientRect();
+          if (
+            event.clientX < b.left ||
+            event.clientX > b.right ||
+            event.clientY < b.top ||
+            event.clientY > b.bottom
+          )
+            help.close();
+        });
+        new MutationObserver(() => {
+          const current = levelList.querySelector(".active");
+          if (current && matchMedia("(max-width:700px)").matches) {
+            const { left, right } = current.getBoundingClientRect(),
+              pane = levelList.getBoundingClientRect();
+            if (left < pane.left || right > pane.right)
+              levelList.scrollLeft += left - (pane.left + pane.width / 2 - current.offsetWidth / 2);
+          }
+        }).observe(levelList, { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
+      })();
+    </script>
+    <script>
+      (() => {
+        "use strict";
+        const G = window.TangramGeometry;
+        const $ = (id) => document.getElementById(id);
+        const board = $("game-board");
+        if (!board || !G) return;
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        function svg(tag, attrs, parent) {
+          const node = document.createElementNS(svgNS, tag);
+          Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
+          if (parent) parent.append(node);
+          return node;
+        }
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const compact = matchMedia("(max-width: 700px)");
+        const ids = G.pieces.map((p) => p.id);
+        const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+        const norm = (x, y) => Math.hypot(x, y);
+        const angleWrap = (a) => ((((a + 540) % 360) + 360) % 360) - 180;
+        function stored(key, fallback) {
+          try {
+            return JSON.parse(localStorage.getItem(key)) ?? fallback;
+          } catch {
+            return fallback;
+          }
+        }
+        function save(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+          } catch {
+            /* Storage may be unavailable. */
+          }
+        }
+        let earned = stored("tangram-menagerie.stamps", []);
+        if (!Array.isArray(earned)) earned = [];
+        let sound = stored("tangram-menagerie.sound", false) === true;
+        let context;
+        function audioContext() {
+          if (!sound) return null;
+          try {
+            if (!context) {
+              context = new (window.AudioContext || window.webkitAudioContext)();
+              window.ToyEmbed?.trackAudio?.(context);
+            }
+            if (context.state === "suspended") context.resume().catch(() => {});
+            return context;
+          } catch {
+            return null;
+          }
+        }
+        function playNote(ctx, when, pitch, duration, volume, waveform) {
+          const osc = ctx.createOscillator(),
+            gain = ctx.createGain();
+          osc.type = waveform;
+          osc.frequency.setValueAtTime(pitch, when);
+          if (duration < 0.1) osc.frequency.exponentialRampToValueAtTime(pitch * 0.48, when + duration);
+          gain.gain.setValueAtTime(0.001, when);
+          gain.gain.exponentialRampToValueAtTime(volume, when + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, when + duration);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(when);
+          osc.stop(when + duration + 0.02);
+        }
+        function chime(win = false) {
+          const ctx = audioContext();
+          if (!ctx) return;
+          if (win)
+            [392, 440, 523.25, 587.33, 783.99].forEach((pitch, i) =>
+              playNote(ctx, ctx.currentTime + i * 0.115, pitch, 0.36, 0.07, "sine"),
+            );
+          else {
+            playNote(ctx, ctx.currentTime, 580, 0.067, 0.075, "triangle");
+            playNote(ctx, ctx.currentTime + 0.003, 965, 0.042, 0.035, "sine");
+          }
+        }
+        const defs = svg("defs", {}, board);
+        const grain = svg(
+          "pattern",
+          { id: "tg-fiber", patternUnits: "userSpaceOnUse", width: 0.44, height: 0.37 },
+          defs,
+        );
+        svg(
+          "path",
+          {
+            d: "M.04 .06l.060 -.008 M.24 .18l.05 -.007 M.15 .32l.032 -.005 M.36 .08l.023 -.004",
+            stroke: "#fffaf0",
+            opacity: 0.19,
+            "stroke-width": 0.009,
+            "stroke-linecap": "round",
+          },
+          grain,
+        );
+        svg(
+          "path",
+          {
+            d: "M.09 .19l.025 -.004 M.32 .30l.044 -.007",
+            stroke: "#302b26",
+            opacity: 0.12,
+            "stroke-width": 0.008,
+            "stroke-linecap": "round",
+          },
+          grain,
+        );
+        const style = svg("style", {}, defs);
+        style.textContent = `
+    .tg-piece {cursor:grab;outline:none;touch-action:none}
+    .tg-held {cursor:grabbing}
+    .tg-lift {transition:transform .11s ease-out}
+    .tg-held .tg-lift {transform:scale(1.04);filter:drop-shadow(1px 4px 3px #443d3540)}
+    .tg-focus {opacity:0;pointer-events:none}
+    .tg-piece:focus-visible .tg-focus {opacity:.85}
+    .tg-control {cursor:pointer}
+    @media(prefers-reduced-motion:reduce){.tg-lift{transition:none}.tg-held .tg-lift{transform:none}}
+  `;
+        const goalLayer = svg("g", { "pointer-events": "none" }, board);
+        const goalFill = svg(
+          "path",
+          { fill: "#2E282A", "fill-opacity": 0.18, "fill-rule": "evenodd" },
+          goalLayer,
+        );
+        const goalStroke = svg(
+          "path",
+          {
+            fill: "none",
+            stroke: "#5A5257",
+            "stroke-opacity": 0.5,
+            "stroke-width": 1.3,
+            "stroke-dasharray": "2 4",
+            "stroke-linejoin": "round",
+            "stroke-linecap": "round",
+            "vector-effect": "non-scaling-stroke",
+          },
+          goalLayer,
+        );
+        const revealMask = svg("mask", { id: "tg-reveal", maskUnits: "userSpaceOnUse" }, defs);
+        const revealPath = svg(
+          "path",
+          { fill: "none", stroke: "white", "stroke-width": 0.12, pathLength: 1, "stroke-dasharray": 1 },
+          revealMask,
+        );
+        const ghostLayer = svg("g", { "pointer-events": "none" }, board);
+        const hintMask = svg("mask", { id: "tg-hint-mask", maskUnits: "userSpaceOnUse" }, defs);
+        const hintReveal = svg(
+          "path",
+          { fill: "none", stroke: "white", "stroke-width": 10, pathLength: 1, "stroke-dasharray": 1 },
+          hintMask,
+        );
+        const scene = svg("g", {}, board);
+        const backFX = svg("g", { "pointer-events": "none" }, scene);
+        const piecesLayer = svg("g", {}, scene);
+        const frontFX = svg("g", { "pointer-events": "none" }, scene);
+        const handles = svg("g", { class: "tg-controls" }, board);
+        board.style.touchAction = "none";
+        let levelIndex = 0,
+          level,
+          unit,
+          ox,
+          oy,
+          width,
+          height,
+          poses,
+          targets,
+          samples;
+        let selected = -1,
+          moves = 0,
+          started = 0,
+          seconds = 0,
+          won = false,
+          entering = false;
+        let grab = null,
+          turn = 0,
+          laterTasks = new Set(),
+          animations = new Set(),
+          hintTimer;
+        const pointers = new Map();
+        const nodes = G.pieces.map((piece, i) => {
+          const outer = svg(
+            "g",
+            {
+              class: "tg-piece",
+              tabindex: 0,
+              role: "button",
+              "data-piece": piece.id,
+              "aria-label": piece.name + "，方向键移动，R 旋转" + (i === 6 ? "，F 翻面" : ""),
+            },
+            piecesLayer,
+          );
+          const lift = svg("g", { class: "tg-lift" }, outer);
+          const orient = svg("g", {}, lift);
+          const scale = svg("g", {}, orient);
+          const d = G.path(piece.vertices);
+          const base = svg("path", { d, fill: piece.color, "stroke-linejoin": "round" }, scale);
+          svg("path", { d, fill: "url(#tg-fiber)", "pointer-events": "none" }, scale);
+          // Short printmaker's hatches stay attached to the paper when it turns.
+          svg(
+            "path",
+            {
+              d: "M-.16 .08l.17 -.105 M-.084 .101l.146 -.09 M-.012 .128l.12 -.074",
+              fill: "none",
+              stroke: i === 4 ? "#fff6df" : "#302a29",
+              opacity: i === 4 ? 0.4 : 0.22,
+              "stroke-width": 0.019,
+              "stroke-linecap": "round",
+              "pointer-events": "none",
+            },
+            scale,
+          );
+          svg(
+            "path",
+            {
+              d,
+              class: "tg-focus",
+              fill: "none",
+              stroke: "#312b32",
+              "stroke-width": 1.4,
+              "stroke-dasharray": "3 4",
+              "vector-effect": "non-scaling-stroke",
+            },
+            scale,
+          );
+          outer.addEventListener("focus", () => {
+            if (!won && !entering) select(i);
+          });
+          outer.addEventListener("keydown", (event) => key(event, i));
+          return { outer, lift, orient, scale, base };
+        });
+        function later(fn, ms) {
+          const token = turn;
+          const timer = setTimeout(() => {
+            laterTasks.delete(timer);
+            if (token === turn) fn();
+          }, ms);
+          laterTasks.add(timer);
+          return timer;
+        }
+        function animate(node, frames, options, allowReduced = false) {
+          if ((!allowReduced && reduced.matches) || !node.animate) return null;
+          const a = node.animate(frames, options);
+          animations.add(a);
+          a.onfinish = a.oncancel = () => animations.delete(a);
+          return a;
+        }
+        function clearEffects() {
+          turn++;
+          laterTasks.forEach(clearTimeout);
+          laterTasks.clear();
+          animations.forEach((a) => a.cancel());
+          animations.clear();
+          clearTimeout(hintTimer);
+          [frontFX, backFX, ghostLayer, handles].forEach((n) => n.replaceChildren());
+          goalStroke.removeAttribute("mask");
+          goalLayer.style.opacity = "";
+          goalFill.style.opacity = "";
+          if (grab) nodes[grab.i].outer.classList.remove("tg-held");
+          grab = null;
+          pointers.forEach((_, id) => {
+            if (board.hasPointerCapture(id)) board.releasePointerCapture(id);
+          });
+          pointers.clear();
+        }
+        function updateSound() {
+          $("sound").setAttribute("aria-pressed", String(sound));
+          const label = $("sound").querySelector(".sound-label");
+          if (label) label.textContent = sound ? "声音开" : "声音关";
+        }
+        $("sound").addEventListener("click", () => {
+          sound = !sound;
+          save("tangram-menagerie.sound", sound);
+          updateSound();
+          if (sound) chime();
+        });
+        updateSound();
+        function timerText() {
+          return (
+            String(Math.floor(seconds / 60)).padStart(2, "0") +
+            ":" +
+            String(seconds % 60).padStart(2, "0")
+          );
+        }
+        function tick() {
+          if (started && !won) {
+            seconds = Math.max(0, Math.floor((performance.now() - started) / 1000));
+            $("timer").textContent = timerText();
+          }
+        }
+        setInterval(tick, 300);
+        function startClock() {
+          if (!started) started = performance.now() || 0.01;
+        }
+        function updateChrome() {
+          $("level-list")
+            .querySelectorAll("[data-level]")
+            .forEach((b) => {
+              const active = Number(b.dataset.level) === levelIndex;
+              b.classList.toggle("active", active);
+              if (active) b.setAttribute("aria-current", "step");
+              else b.removeAttribute("aria-current");
+            });
+          $("stamp-count").textContent = G.levels.filter((l) => earned.includes(l.id)).length;
+          board.dataset.level = level.id;
+          $("stamp-list")
+            .querySelectorAll("[data-stamp]")
+            .forEach((b) => {
+              const l = G.levels[Number(b.dataset.stamp)];
+              const done = earned.includes(l.id);
+              b.classList.toggle("earned", done);
+              b.setAttribute("aria-label", l.name + (done ? "，已收集" : "，未收集"));
+            });
+          $("level-number").textContent = String(levelIndex + 1).padStart(2, "0") + " / 08";
+          $("level-title").textContent = level.name;
+          $("level-en").textContent = /^The /i.test(level.en) ? level.en : "The " + level.en;
+          $("moves").textContent = String(moves).padStart(2, "0");
+          $("timer").textContent = timerText();
+          $("completion").hidden = !won;
+        }
+        function mapPose(p) {
+          return { ...p, x: ox + p.x * unit, y: oy + p.y * unit };
+        }
+        function verts(i, p) {
+          return G.points(i, { ...p, x: 0, y: 0 }).map(([x, y]) => [p.x + x * unit, p.y + y * unit]);
+        }
+        function polygonBox(poly) {
+          const xs = poly.map((p) => p[0]),
+            ys = poly.map((p) => p[1]);
+          return {
+            left: Math.min(...xs),
+            right: Math.max(...xs),
+            top: Math.min(...ys),
+            bottom: Math.max(...ys),
+          };
+        }
+        function inside(x, y, poly) {
+          let cross = false;
+          for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const [a, b] = poly[i],
+              [c, d] = poly[j];
+            if (b > y !== d > y && x < a + ((c - a) * (y - b)) / (d - b)) cross = !cross;
+          }
+          return cross;
+        }
+        function coverageGrid() {
+          const stride = Math.max(1, unit / 17);
+          return targets.map((poly, index) => {
+            const box = polygonBox(poly),
+              cells = [];
+            // One global lattice avoids biased double sampling along shared edges.
+            for (let y = (Math.floor(box.top / stride) + 0.371) * stride; y < box.bottom; y += stride) {
+              for (
+                let x = (Math.floor(box.left / stride) + 0.493) * stride;
+                x < box.right;
+                x += stride
+              ) {
+                if (inside(x, y, poly)) cells.push([x, y]);
+              }
+            }
+            return { index, cells };
+          });
+        }
+        function coverage() {
+          const placed = poses.map((p, i) => {
+            const poly = verts(i, p);
+            return { poly, ...polygonBox(poly) };
+          });
+          let covered = 0,
+            total = 0;
+          const missing = samples.map(({ cells }) => {
+            let lost = 0;
+            for (const [x, y] of cells) {
+              if (
+                !placed.some(
+                  (p) =>
+                    x >= p.left && x <= p.right && y >= p.top && y <= p.bottom && inside(x, y, p.poly),
+                )
+              )
+                lost++;
+            }
+            total += cells.length;
+            covered += cells.length - lost;
+            return lost / cells.length;
+          });
+          return { ratio: covered / total, missing };
+        }
+        function layout() {
+          const mob = compact.matches;
+          width = mob ? 420 : 940;
+          height = mob ? 530 : 440;
+          board.setAttribute("viewBox", "0 0 " + width + " " + height);
+          const b = level.bounds;
+          unit = Math.min((mob ? 207 : 253) / b.width, (mob ? 192 : 220) / b.height, mob ? 42 : 62);
+          ox = (mob ? 210 : 490) - (b.x + b.width / 2) * unit;
+          oy = (mob ? 155 : 233) - (b.y + b.height / 2) * unit;
+          goalLayer.setAttribute("transform", "translate(" + ox + " " + oy + ") scale(" + unit + ")");
+          [goalFill, goalStroke, revealPath].forEach((n) => n.setAttribute("d", level.outline));
+          Object.entries({
+            x: b.x - 0.3,
+            y: b.y - 0.3,
+            width: b.width + 0.6,
+            height: b.height + 0.6,
+          }).forEach(([k, v]) => revealMask.setAttribute(k, v));
+          Object.entries({ x: 0, y: 0, width, height }).forEach(([k, v]) =>
+            hintMask.setAttribute(k, v),
+          );
+          targets = level.poses.map((p, i) => verts(i, mapPose(p)));
+          samples = coverageGrid();
+          nodes.forEach((n) => n.scale.setAttribute("transform", "scale(" + unit + ")"));
+        }
+        function scatter(randomize) {
+          const spots = compact.matches
+            ? [
+                [71, 363, 225],
+                [332, 364, 0],
+                [213, 355, 135],
+                [345, 464, 135],
+                [74, 467, 225],
+                [151, 458, 45],
+                [249, 461, 180],
+              ]
+            : [
+                [164, 179, 225],
+                [766, 211, 45],
+                [370, 80, 135],
+                [725, 81, 180],
+                [145, 335, 225],
+                [316, 328, 45],
+                [650, 348, 180],
+              ];
+          const placed = [];
+          return spots.map(([sx, sy, angle], i) => {
+            const jitter = randomize ? (compact.matches ? 3.5 : 11) : 0;
+            const x = sx + (Math.random() - 0.5) * 2 * jitter,
+              y = sy + (Math.random() - 0.5) * 2 * jitter;
+            const twist = randomize ? (Math.random() > 0.5 ? 45 : -45) : 0;
+            let p;
+            for (const offset of [twist, 0, 45, -45, 90, -90, 135, 180]) {
+              p = bounded(i, { x, y, angle: angle + offset, flip: false });
+              if (compact.matches) {
+                const b = polygonBox(verts(i, p));
+                p.y += Math.max(0, 310 - b.top);
+              }
+              const poly = verts(i, p);
+              if (placed.every((other) => disjoint(other, poly))) break;
+            }
+            placed.push(verts(i, p));
+            return p;
+          });
+        }
+        function disjoint(a, b) {
+          return [a, b].some((poly) =>
+            poly.some(([x, y], i) => {
+              const [u, v] = poly[(i + 1) % poly.length],
+                nx = v - y,
+                ny = x - u;
+              const gap = 2 * norm(nx, ny);
+              const ap = a.map(([px, py]) => px * nx + py * ny),
+                bp = b.map(([px, py]) => px * nx + py * ny);
+              return Math.max(...ap) + gap < Math.min(...bp) || Math.max(...bp) + gap < Math.min(...ap);
+            }),
+          );
+        }
+        function bounded(i, p) {
+          const b = polygonBox(verts(i, p));
+          const margin = compact.matches ? 7 : 9;
+          return {
+            ...p,
+            x: p.x + clamp(0, margin - b.left, width - margin - b.right),
+            y: p.y + clamp(0, margin - b.top, height - margin - b.bottom),
+          };
+        }
+        function draw(i) {
+          const p = poses[i],
+            n = nodes[i];
+          n.outer.setAttribute("transform", "translate(" + p.x + " " + p.y + ")");
+          n.orient.setAttribute(
+            "transform",
+            "rotate(" + p.angle + ") scale(" + (p.flip ? -1 : 1) + " 1)",
+          );
+          n.outer.setAttribute("aria-pressed", String(selected === i));
+        }
+        function fly(i, origin, target, duration, delay = 0) {
+          if (reduced.matches) return;
+          const n = nodes[i];
+          const move = (p, s) => "translate(" + p.x + "px," + p.y + "px) scale(" + s + ")";
+          const middle = {
+            x: origin.x + (target.x - origin.x) * 0.8,
+            y: origin.y + (target.y - origin.y) * 0.8 - 14,
+          };
+          animate(
+            n.outer,
+            [
+              { transform: move(origin, 1) },
+              { transform: move(middle, 1.035), offset: 0.66 },
+              { transform: move(target, 1) },
+            ],
+            { duration, delay, fill: "backwards", easing: "cubic-bezier(.22,.68,.22,1)" },
+          );
+          const orient = (a, f) => "rotate(" + a + "deg) scaleX(" + (f ? -1 : 1) + ")";
+          animate(
+            n.orient,
+            [
+              { transform: orient(origin.angle, origin.flip) },
+              { transform: orient(origin.angle + angleWrap(target.angle - origin.angle), target.flip) },
+            ],
+            { duration, delay, fill: "backwards", easing: "ease-out" },
+          );
+        }
+        function begin(index, effect = "switch") {
+          const oldPoses = poses;
+          clearEffects();
+          levelIndex = index;
+          level = G.levels[index];
+          won = false;
+          entering = false;
+          moves = 0;
+          started = 0;
+          seconds = 0;
+          selected = -1;
+          layout();
+          poses = scatter(effect === "restart");
+          nodes.forEach((n, i) => {
+            n.lift.style.transformOrigin = "";
+            n.outer.setAttribute("tabindex", "0");
+            piecesLayer.append(n.outer);
+            draw(i);
+          });
+          updateChrome();
+          if (reduced.matches || effect === "none") return;
+          entering = true;
+          let duration = 480;
+          if (effect === "intro") {
+            const polys = G.square.flatMap((p, i) => G.points(i, p));
+            const b = polygonBox(polys);
+            const from = G.square.map((p) => ({
+              ...p,
+              x: (compact.matches ? 210 : 490) + (p.x - (b.left + b.right) / 2) * unit,
+              y: (compact.matches ? 155 : 233) + (p.y - (b.top + b.bottom) / 2) * unit,
+            }));
+            poses.forEach((p, i) => fly(i, from[i], p, 660, 500));
+            goalStroke.setAttribute("mask", "url(#tg-reveal)");
+            animate(revealPath, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+              duration: 650,
+              delay: 650,
+              fill: "backwards",
+            });
+            animate(goalFill, [{ opacity: 0 }, { opacity: 1 }], {
+              duration: 700,
+              delay: 580,
+              fill: "backwards",
+            });
+            later(() => goalStroke.removeAttribute("mask"), 1350);
+            duration = 1160;
+          } else if (oldPoses) {
+            poses.forEach((p, i) => fly(i, oldPoses[i], p, duration, i * 24));
+            duration += 144;
+          }
+          later(() => {
+            entering = false;
+          }, duration);
+        }
+        function boardPoint(e) {
+          const p = board.createSVGPoint();
+          p.x = e.clientX;
+          p.y = e.clientY;
+          return p.matrixTransform(board.getScreenCTM().inverse());
+        }
+        function pixelScale() {
+          return 1 / (board.getScreenCTM()?.a || 1);
+        }
+        function select(i) {
+          if (selected !== i && selected >= 0)
+            nodes[selected].outer.setAttribute("aria-pressed", "false");
+          selected = i;
+          nodes[i].outer.setAttribute("aria-pressed", "true");
+          drawHandles();
+        }
+        function handle(x, y, action, icon, label) {
+          const r = clamp(12 * pixelScale(), 11, 18);
+          const group = svg(
+            "g",
+            {
+              class: "tg-control",
+              "data-action": action,
+              role: "button",
+              "aria-label": label,
+              transform:
+                "translate(" +
+                clamp(x, r + 2, width - r - 2) +
+                " " +
+                clamp(y, r + 2, height - r - 2) +
+                ")",
+            },
+            handles,
+          );
+          svg("circle", { r: r + 5, fill: "transparent" }, group);
+          svg("circle", { r, fill: "#fff9e9", stroke: "#544d48", "stroke-width": 1.4 }, group);
+          svg(
+            "path",
+            {
+              d: icon,
+              fill: "none",
+              stroke: "#342f2c",
+              "stroke-width": 1.7,
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+              transform: "scale(" + r / 12 + ")",
+            },
+            group,
+          );
+        }
+        function drawHandles() {
+          handles.replaceChildren();
+          if (selected < 0 || won || entering || grab) return;
+          const b = polygonBox(verts(selected, poses[selected]));
+          const r = 14 * pixelScale(),
+            cy = b.top - r * 0.5;
+          handle(b.right + r * 0.4, cy, "rotate", "M4 -3a5 5 0 1 0 1 4 M4 -7v4H0", "旋转 45 度");
+          if (selected === 6)
+            handle(
+              b.left - r * 0.4,
+              cy,
+              "flip",
+              "M0 -6v12 M-3 -3l-4 5h4z M3 -3l4 5H3z",
+              "翻转平行四边形",
+            );
+        }
+        function nearestSnap(i) {
+          const poly = verts(i, poses[i]),
+            tolerance = clamp(7 * pixelScale(), 4, 14);
+          let best = null;
+          function consider(dx, dy, rank) {
+            const distance = norm(dx, dy);
+            if (distance > tolerance) return;
+            if (!best || rank > best.rank || (rank === best.rank && distance < best.distance))
+              best = { dx, dy, distance, rank };
+          }
+          // Match by shape in world coordinates, including interchangeable triangles.
+          for (const slot of targets) {
+            if (poly.length !== slot.length) continue;
+            for (const [x, y] of slot) {
+              const dx = x - poly[0][0],
+                dy = y - poly[0][1];
+              if (norm(dx, dy) > tolerance) continue;
+              if (poly.every(([a, b]) => slot.some(([c, d]) => norm(a + dx - c, b + dy - d) < 0.08)))
+                consider(dx, dy, 3);
+            }
+          }
+          if (!best) {
+            const references = targets.concat(
+              poses.flatMap((other, j) => (i === j ? [] : [verts(j, other)])),
+            );
+            for (const ref of references) {
+              for (let k = 0; k < ref.length; k++) {
+                const [x, y] = ref[k],
+                  [u, v] = ref[(k + 1) % ref.length],
+                  ex = u - x,
+                  ey = v - y,
+                  len = norm(ex, ey);
+                for (let j = 0; j < poly.length; j++) {
+                  const [a, b] = poly[j],
+                    [c, d] = poly[(j + 1) % poly.length];
+                  consider(x - a, y - b, 2);
+                  const ax = c - a,
+                    ay = d - b;
+                  if (Math.abs(ax * ey - ay * ex) > 0.002 * len * norm(ax, ay)) continue;
+                  const t1 = ((a - x) * ex + (b - y) * ey) / len;
+                  const t2 = ((c - x) * ex + (d - y) * ey) / len;
+                  if (Math.min(len, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2)) < len * 0.12)
+                    continue;
+                  const perpendicular = ((a - x) * ey - (b - y) * ex) / len;
+                  consider((-ey * perpendicular) / len, (ex * perpendicular) / len, 1);
+                }
+              }
+            }
+          }
+          return best;
+        }
+        function snap(i) {
+          const p = poses[i],
+            best = nearestSnap(i);
+          if (!best) return false;
+          poses[i] = bounded(i, { ...p, x: p.x + best.dx, y: p.y + best.dy });
+          draw(i);
+          if (best.distance > 0.03 || best.rank === 3) {
+            animate(
+              nodes[i].lift,
+              [
+                { transform: "scale(1.035)" },
+                { transform: "scale(.965)", offset: 0.52 },
+                { transform: "scale(1)" },
+              ],
+              { duration: 195, easing: "ease-out" },
+            );
+            if (best.distance > 0.1) {
+              const to = poses[i];
+              animate(
+                nodes[i].outer,
+                [
+                  { transform: "translate(" + p.x + "px," + p.y + "px)" },
+                  { transform: "translate(" + to.x + "px," + to.y + "px)" },
+                ],
+                { duration: 115, easing: "cubic-bezier(.2,.9,.35,1.15)" },
+              );
+            }
+            chime();
+          }
+          return true;
+        }
+        function moved(i, shouldSnap = true) {
+          startClock();
+          moves++;
+          $("moves").textContent = String(moves).padStart(2, "0");
+          if (shouldSnap) snap(i);
+          drawHandles();
+          // Total piece area equals target area. Covered target samples also bound
+          // excess coverage and overlap, independently of triangle identity or pose.
+          if (coverage().ratio >= 0.994) win();
+        }
+        function rotate(i, direction = 1) {
+          poses[i] = bounded(i, { ...poses[i], angle: poses[i].angle + 45 * direction });
+          draw(i);
+        }
+        function flip(i) {
+          if (i !== 6) return false;
+          poses[i] = bounded(i, { ...poses[i], flip: !poses[i].flip });
+          draw(i);
+          return true;
+        }
+        function key(e, i) {
+          if (won || entering || e.ctrlKey || e.metaKey || e.altKey) return;
+          const k = e.key.toLowerCase();
+          const delta = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[
+            k
+          ];
+          if (!delta && !["r", "f", "enter", " "].includes(k)) return;
+          e.preventDefault();
+          select(i);
+          if (delta) {
+            const step = (e.shiftKey ? 1 : 8) * pixelScale();
+            poses[i] = bounded(i, {
+              ...poses[i],
+              x: poses[i].x + delta[0] * step,
+              y: poses[i].y + delta[1] * step,
+            });
+            draw(i);
+          } else if (k === "f") {
+            if (!flip(i)) return;
+          } else rotate(i);
+          if (grab) grab.changed = true;
+          else moved(i, !delta || !e.shiftKey);
+        }
+        function down(e) {
+          if (won || entering || (e.pointerType === "mouse" && e.button !== 0)) return;
+          const control = e.target.closest(".tg-control");
+          if (control && selected >= 0) {
+            e.preventDefault();
+            nodes[selected].outer.focus({ preventScroll: true });
+            if (control.dataset.action === "flip") flip(selected);
+            else rotate(selected);
+            moved(selected);
+            return;
+          }
+          const piece = e.target.closest(".tg-piece");
+          const q = boardPoint(e);
+          if (grab) {
+            if (pointers.size >= 2 || e.pointerType !== "touch") return;
+            e.preventDefault();
+            pointers.set(e.pointerId, q);
+            board.setPointerCapture(e.pointerId);
+            const [a, b] = pointers.values();
+            grab.twist = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+            grab.twistRemainder = 0;
+            return;
+          }
+          if (!piece) {
+            if (selected >= 0) nodes[selected].outer.setAttribute("aria-pressed", "false");
+            selected = -1;
+            drawHandles();
+            return;
+          }
+          const i = ids.indexOf(piece.dataset.piece);
+          e.preventDefault();
+          audioContext();
+          select(i);
+          piecesLayer.append(piece);
+          piece.focus({ preventScroll: true });
+          grab = {
+            i,
+            x: q.x,
+            y: q.y,
+            origin: { ...poses[i] },
+            changed: false,
+            twist: 0,
+            twistRemainder: 0,
+            lastWheel: 0,
+          };
+          pointers.set(e.pointerId, q);
+          board.setPointerCapture(e.pointerId);
+          piece.classList.add("tg-held");
+          drawHandles();
+        }
+        function drag(e) {
+          if (!grab || !pointers.has(e.pointerId)) return;
+          const q = boardPoint(e),
+            previous = pointers.get(e.pointerId),
+            i = grab.i;
+          pointers.set(e.pointerId, q);
+          if (pointers.size === 2) {
+            const [a, b] = pointers.values(),
+              theta = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+            grab.twistRemainder += angleWrap(theta - grab.twist);
+            const steps = Math.round(grab.twistRemainder / 45);
+            grab.twist = theta;
+            if (steps) {
+              rotate(i, steps);
+              grab.twistRemainder -= steps * 45;
+              grab.changed = true;
+            }
+            poses[i] = bounded(i, {
+              ...poses[i],
+              x: poses[i].x + (q.x - previous.x) / 2,
+              y: poses[i].y + (q.y - previous.y) / 2,
+            });
+          } else {
+            poses[i] = bounded(i, {
+              ...poses[i],
+              x: grab.origin.x + q.x - grab.x,
+              y: grab.origin.y + q.y - grab.y,
+            });
+          }
+          if (norm(q.x - grab.x, q.y - grab.y) > 2) {
+            grab.changed = true;
+            startClock();
+          }
+          draw(i);
+          // The artwork follows the magnetic alignment. Keep the raw pointer pose
+          // for natural release or continued movement past the snap threshold.
+          if (grab.changed && e.type === "pointermove") {
+            const best = nearestSnap(i),
+              p = poses[i];
+            if (best) {
+              const at = bounded(i, { ...p, x: p.x + best.dx, y: p.y + best.dy });
+              nodes[i].outer.setAttribute("transform", "translate(" + at.x + " " + at.y + ")");
+            }
+          }
+        }
+        function release(e) {
+          if (!pointers.has(e.pointerId)) return;
+          if (e.type === "pointerup") drag(e);
+          pointers.delete(e.pointerId);
+          if (board.hasPointerCapture(e.pointerId)) board.releasePointerCapture(e.pointerId);
+          if (!grab) return;
+          if (pointers.size) {
+            const [q] = pointers.values();
+            grab.origin = { ...poses[grab.i] };
+            grab.x = q.x;
+            grab.y = q.y;
+            return;
+          }
+          const { i, changed } = grab;
+          grab = null;
+          const node = nodes[i].outer;
+          node.classList.remove("tg-held");
+          // The raised piece returns to its original Tab order after the drop.
+          if (nodes[i + 1]) {
+            const focused = document.activeElement === node;
+            piecesLayer.insertBefore(node, nodes[i + 1].outer);
+            if (focused) node.focus({ preventScroll: true });
+          }
+          if (changed) moved(i);
+          else drawHandles();
+        }
+        board.addEventListener("pointerdown", down);
+        board.addEventListener("pointermove", drag);
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) =>
+          board.addEventListener(type, release),
+        );
+        board.addEventListener(
+          "wheel",
+          (e) => {
+            if (!grab || !e.deltaY) return;
+            e.preventDefault();
+            if (performance.now() - grab.lastWheel < 110) return;
+            grab.lastWheel = performance.now();
+            rotate(grab.i, Math.sign(e.deltaY));
+            grab.changed = true;
+          },
+          { passive: false },
+        );
+
+        $("hint").addEventListener("click", () => {
+          if (won) return;
+          ghostLayer.replaceChildren();
+          clearTimeout(hintTimer);
+          const { missing } = coverage();
+          const index = missing.indexOf(Math.max(...missing));
+          const d = G.path(targets[index]);
+          hintReveal.setAttribute("d", d);
+          const hint = svg(
+            "path",
+            {
+              d,
+              fill: G.pieces[index].color,
+              "fill-opacity": 0.12,
+              stroke: "#5a5047",
+              "stroke-width": 2.3,
+              "stroke-dasharray": "3 5",
+              "stroke-linecap": "round",
+              "stroke-linejoin": "round",
+            },
+            ghostLayer,
+          );
+          if (!reduced.matches) {
+            hint.setAttribute("mask", "url(#tg-hint-mask)");
+            animate(hintReveal, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+              duration: 420,
+              easing: "ease-out",
+            });
+            later(() => hint.removeAttribute("mask"), 420);
+          }
+          $("status").textContent = "提示已标出" + G.pieces[index].name + "的位置。";
+          hintTimer = setTimeout(() => ghostLayer.replaceChildren(), reduced.matches ? 2000 : 2420);
+        });
+        function celebrate() {
+          const b = level.bounds,
+            x = ox + b.x * unit,
+            y = oy + b.y * unit,
+            w = b.width * unit,
+            h = b.height * unit;
+          const left = x,
+            right = x + w,
+            top = y,
+            bottom = y + h,
+            cx = x + w / 2,
+            cy = y + h / 2;
+          const ink = "#49403c",
+            teal = "#339992";
+          const side = (point) => [ox + point[0] * unit, oy + point[1] * unit];
+          const canonical = level.poses.map(mapPose);
+          function actual(slot) {
+            // Find the real piece under the intended joint even after a pair is swapped.
+            const q = canonical[slot];
+            if (!q) return null;
+            let nearest = 0,
+              distance = Infinity;
+            poses.forEach((p, i) => {
+              const d = norm(p.x - q.x, p.y - q.y);
+              if (d < distance) {
+                distance = d;
+                nearest = i;
+              }
+            });
+            return nearest;
+          }
+          function wave(part, deg, time, defaultIndex) {
+            const entries = level.parts?.[part] || [defaultIndex];
+            (Array.isArray(entries) ? entries : [entries]).forEach((slot, j) => {
+              const i = actual(slot);
+              if (i == null) return;
+              const center = poses[i],
+                a = (j % 2 ? -1 : 1) * deg;
+              const dx = cx - center.x,
+                dy = cy - center.y,
+                dist = norm(dx, dy) || 1;
+              nodes[i].lift.style.transformOrigin =
+                (dx / dist) * unit * 0.34 + "px " + (dy / dist) * unit * 0.34 + "px";
+              animate(
+                nodes[i].lift,
+                [
+                  { transform: "rotate(0deg)" },
+                  { transform: "rotate(" + a + "deg)", offset: 0.44 },
+                  { transform: "rotate(0deg)" },
+                ],
+                { duration: time, iterations: Infinity, easing: "ease-in-out", delay: 430 + j * 100 },
+              );
+            });
+          }
+          function loop(node, frames, duration, delay = 0) {
+            animate(node, frames, {
+              duration,
+              delay: 430 + delay,
+              iterations: Infinity,
+              easing: "ease-in-out",
+            });
+          }
+          function line(parent, d, color = ink, weight = 2) {
+            return svg(
+              "path",
+              {
+                d,
+                fill: "none",
+                stroke: color,
+                "stroke-width": weight,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
+              },
+              parent,
+            );
+          }
+          function water(boat) {
+            for (let j = 0; j < 3; j++) {
+              const px = left + w * (0.02 + j * 0.26),
+                py = bottom + 5 + (j % 2) * 6,
+                len = unit * (boat ? 0.88 : 0.7);
+              const wave = line(
+                backFX,
+                "M" + px + " " + py + "q" + len / 4 + " 4 " + len / 2 + " 0t" + len / 2 + " 0",
+                teal,
+                1.8,
+              );
+              loop(
+                wave,
+                [
+                  { opacity: 0.1, transform: "translateX(0px)" },
+                  { opacity: 0.8, offset: 0.4 },
+                  { opacity: 0, transform: "translateX(-12px)" },
+                ],
+                1800,
+                j * 330,
+              );
+            }
+          }
+          function sceneMotion(frames, time) {
+            scene.style.transformOrigin = cx + "px " + cy + "px";
+            loop(
+              scene,
+              frames.map((transform) => ({ transform })),
+              time,
+            );
+          }
+          switch (level.id) {
+            case "swan":
+              water(false);
+              wave("neck", 3.8, 2100, 2);
+              sceneMotion(["translate(-2px,0px)", "translate(16px,-2px)", "translate(-2px,0px)"], 4600);
+              break;
+            case "cat": {
+              wave("tail", 14, 1500, 6);
+              const [ex, ey] = level.eye ? side(level.eye) : [cx + w * 0.06, top + h * 0.22];
+              const eyelid = svg(
+                "ellipse",
+                { cx: ex, cy: ey, rx: 3.2, ry: 4.1, fill: ink, stroke: "#fff5d9", "stroke-width": 0.9 },
+                frontFX,
+              );
+              eyelid.style.transformOrigin = ex + "px " + ey + "px";
+              loop(
+                eyelid,
+                [
+                  { transform: "scaleY(1)" },
+                  { transform: "scaleY(1)", offset: 0.73 },
+                  { transform: "scaleY(.08)", offset: 0.78 },
+                  { transform: "scaleY(1)", offset: 0.84 },
+                  { transform: "scaleY(1)" },
+                ],
+                2400,
+              );
+              break;
+            }
+            case "rabbit":
+              wave("ears", 6, 1250, 2);
+              sceneMotion(
+                [
+                  "translateY(0px) scale(1)",
+                  "translateY(1px) scale(1.02,.98)",
+                  "translateY(-19px) scale(.99,1.01)",
+                  "translateY(0px) scale(1)",
+                  "translateY(0px) scale(1)",
+                ],
+                1550,
+              );
+              break;
+            case "fish": {
+              wave("tail", 8, 1020, 2);
+              sceneMotion(
+                [
+                  "translateX(-7px) rotate(-1deg)",
+                  "translateX(13px) rotate(1.5deg)",
+                  "translateX(-7px) rotate(-1deg)",
+                ],
+                3400,
+              );
+              const [mx, my] = level.mouth ? side(level.mouth) : [right, cy];
+              for (let k = 0; k < 4; k++) {
+                const bx = mx + (mx < cx ? -1 : 1) * (8 + 4 * k);
+                const bubble = svg(
+                  "circle",
+                  {
+                    cx: bx,
+                    cy: my,
+                    r: 2.4 + k * 0.6,
+                    fill: "none",
+                    stroke: teal,
+                    "stroke-width": 1.6,
+                    opacity: 0,
+                  },
+                  frontFX,
+                );
+                loop(
+                  bubble,
+                  [
+                    { opacity: 0, transform: "translateY(0px)" },
+                    { opacity: 0.85, offset: 0.25 },
+                    { opacity: 0, transform: "translate(5px,-32px)" },
+                  ],
+                  1600,
+                  k * 340,
+                );
+              }
+              break;
+            }
+            case "dancer": {
+              wave("arms", 8, 1300, 6);
+              sceneMotion(["rotate(-3deg)", "rotate(3deg)", "rotate(-3deg)"], 1600);
+              for (let j = 0; j < 3; j++) {
+                const note = svg(
+                  "text",
+                  {
+                    x: right - 4 + j * 12,
+                    y: cy + j * 5,
+                    fill: ink,
+                    "font-size": 17 + j * 2,
+                    opacity: 0,
+                  },
+                  frontFX,
+                );
+                note.textContent = j === 1 ? "♫" : "♪";
+                loop(
+                  note,
+                  [
+                    { opacity: 0, transform: "translateY(0px)" },
+                    { opacity: 0.8, offset: 0.3 },
+                    { opacity: 0, transform: "translate(6px,-34px)" },
+                  ],
+                  1950,
+                  j * 420,
+                );
+              }
+              break;
+            }
+            case "boat":
+            case "sailboat":
+              water(true);
+              sceneMotion(
+                [
+                  "rotate(-3deg) translateY(0px)",
+                  "rotate(3deg) translateY(2px)",
+                  "rotate(-3deg) translateY(0px)",
+                ],
+                2600,
+              );
+              break;
+            case "house": {
+              const slots = level.parts?.roof || [0];
+              for (const slot of Array.isArray(slots) ? slots : [slots]) {
+                const i = actual(slot);
+                if (i !== null)
+                  loop(
+                    nodes[i].lift,
+                    [
+                      { transform: "translateY(0px)" },
+                      { transform: "translateY(-8px)", offset: 0.35 },
+                      { transform: "translateY(0px)", offset: 0.6 },
+                      { transform: "translateY(0px)" },
+                    ],
+                    2200,
+                  );
+              }
+              const [wx, wy] = level.window ? side(level.window) : [cx + w * 0.05, bottom - h * 0.34];
+              const [chimneyX, chimneyY] = level.chimney
+                ? side(level.chimney)
+                : [right - w * 0.23, top + h * 0.11];
+              const size = unit * 0.33;
+              const windowPane = svg(
+                "rect",
+                {
+                  x: wx,
+                  y: wy,
+                  width: size,
+                  height: size,
+                  fill: "#fff0a6",
+                  stroke: ink,
+                  "stroke-width": 1.5,
+                },
+                frontFX,
+              );
+              line(
+                frontFX,
+                "M" +
+                  (wx + size / 2) +
+                  " " +
+                  wy +
+                  "v" +
+                  size +
+                  " M" +
+                  wx +
+                  " " +
+                  (wy + size / 2) +
+                  "h" +
+                  size,
+                ink,
+                1,
+              );
+              loop(windowPane, [{ fill: "#ffc914" }, { fill: "#fff7b2" }, { fill: "#ffc914" }], 2100);
+              for (let j = 0; j < 3; j++) {
+                const smoke = svg(
+                  "circle",
+                  { cx: chimneyX, cy: chimneyY, r: 3 + j * 0.7, fill: "#8c8287", opacity: 0 },
+                  backFX,
+                );
+                loop(
+                  smoke,
+                  [
+                    { opacity: 0, transform: "translateY(0px)" },
+                    { opacity: 0.55, offset: 0.25 },
+                    { opacity: 0, transform: "translate(10px,-30px)" },
+                  ],
+                  2000,
+                  j * 395,
+                );
+              }
+              break;
+            }
+            case "bird":
+            case "flying-bird":
+              wave("wings", 8, 890, 0);
+              sceneMotion(
+                [
+                  "translate(-9px,3px) rotate(-1deg)",
+                  "translate(15px,-8px) rotate(1deg)",
+                  "translate(-9px,3px) rotate(-1deg)",
+                ],
+                3100,
+              );
+              for (let j = 0; j < 3; j++) {
+                const speed = line(
+                  backFX,
+                  "M" + (left - 5 - j * 2) + " " + (cy + 6 * j) + "h-" + (12 + j * 4),
+                  ink,
+                  1.4,
+                );
+                loop(
+                  speed,
+                  [
+                    { opacity: 0, transform: "translateX(0px)" },
+                    { opacity: 0.65, offset: 0.3 },
+                    { opacity: 0, transform: "translateX(-13px)" },
+                  ],
+                  1050,
+                  j * 180,
+                );
+              }
+              break;
+          }
+        }
+        function win() {
+          tick();
+          won = true;
+          selected = -1;
+          handles.replaceChildren();
+          ghostLayer.replaceChildren();
+          nodes.forEach((n) => {
+            n.outer.setAttribute("tabindex", "-1");
+            n.outer.setAttribute("aria-pressed", "false");
+            animate(
+              n.base,
+              [
+                { stroke: "#fff9d9", strokeWidth: 0 },
+                { stroke: "#fff9d9", strokeWidth: 0.06, offset: 0.45 },
+                { stroke: "#fff9d9", strokeWidth: 0 },
+              ],
+              { duration: reduced.matches ? 220 : 520 },
+              true,
+            );
+          });
+          if (!earned.includes(level.id)) {
+            earned.push(level.id);
+            save("tangram-menagerie.stamps", earned);
+          }
+          const phrases = {
+            天鹅: "一只",
+            猫: "一只",
+            兔子: "一只",
+            鱼: "一条",
+            舞者: "一位",
+            帆船: "一艘",
+            房子: "一座",
+            飞鸟: "一只",
+          };
+          $("win-text").textContent =
+            "七块拼出" +
+            (phrases[level.name] || "") +
+            level.name +
+            " · " +
+            (seconds >= 60 ? Math.floor(seconds / 60) + " 分 " : "") +
+            (seconds % 60) +
+            " 秒";
+          $("status").textContent = $("win-text").textContent + "，已获得印章。";
+          updateChrome();
+          const stamp = $("stamp-list").querySelector('[data-stamp="' + levelIndex + '"]');
+          if (stamp)
+            animate(
+              stamp,
+              [
+                { transform: "scale(1.12) rotate(-5deg)", opacity: 0.65 },
+                { transform: "scale(.95) rotate(2deg)", offset: 0.64 },
+                { transform: "none", opacity: 1 },
+              ],
+              { duration: 400 },
+            );
+          goalLayer.style.opacity = 0;
+          chime(true);
+          if (!reduced.matches) celebrate();
+          $("next").focus({ preventScroll: true });
+        }
+        $("level-list").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-level]");
+          if (b && Number(b.dataset.level) !== levelIndex) begin(Number(b.dataset.level));
+        });
+        $("restart").addEventListener("click", () => begin(levelIndex, "restart"));
+        $("next").addEventListener("click", () => begin((levelIndex + 1) % G.levels.length));
+        compact.addEventListener("change", () => {
+          const oldOx = ox,
+            oldOy = oy,
+            oldUnit = unit,
+            wasWon = won;
+          const old = poses.map((p) => ({ ...p }));
+          const wasNear = old.map((p, i) =>
+            targets.some((poly) => {
+              const box = polygonBox(poly),
+                margin = oldUnit * 0.25;
+              return (
+                p.x >= box.left - margin &&
+                p.x <= box.right + margin &&
+                p.y >= box.top - margin &&
+                p.y <= box.bottom + margin
+              );
+            }),
+          );
+          clearEffects();
+          entering = false;
+          layout();
+          const fresh = scatter(false);
+          poses = old.map((p, i) =>
+            wasWon || wasNear[i]
+              ? bounded(i, {
+                  ...p,
+                  x: ox + ((p.x - oldOx) * unit) / oldUnit,
+                  y: oy + ((p.y - oldOy) * unit) / oldUnit,
+                })
+              : { ...fresh[i], angle: p.angle, flip: p.flip },
+          );
+          poses.forEach((p, i) => draw(i));
+          drawHandles();
+          if (wasWon) {
+            goalLayer.style.opacity = 0;
+            if (!reduced.matches) celebrate();
+          }
+        });
+        reduced.addEventListener("change", () => {
+          if (reduced.matches) {
+            clearEffects();
+            entering = false;
+            if (won) goalLayer.style.opacity = 0;
+            drawHandles();
+          } else if (won) celebrate();
+        });
+        begin(0, "intro");
+        window.ToyEmbed?.ready?.();
+      })();
+    </script>
+  </body>
+</html>

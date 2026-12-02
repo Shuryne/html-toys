@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tangram menagerie</title>
+<script>try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* VOICE  playful, warm, unhurried — a mid-century picture book you can play with
+   IDEA   a paper puzzle mat on a nursery table; seven cut-paper pieces from one square
+   PICTURE the mat itself: charcoal silhouette, flat paper pieces, a seal-stamp progress strip
+   COLOUR warm paper #F7F3E8, vermilion / turquoise / sun / leaf, three aubergine charcoals
+   TYPE   drawn geometric wordmark, Futura-ish UI, marker handwriting for the win line
+   LAYOUT levels down the left, mat centre, pieces around it; phones: strip, mat, tray */
+:root{
+  color-scheme:light;
+  --paper:#F7F3E8;--mat:#EFE6D1;--mat-edge:#E3D7BD;--ink:#2E282A;--ink2:#5A5257;--ink3:#8C8287;
+  --ver:#E4572E;--tq:#17BEBB;--sun:#FFC914;--leaf:#76B041;
+  --geo:Futura,"Futura PT","Century Gothic","Trebuchet MS","Avenir Next","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --hand:"ZCOOL KuaiLe","HanziPen SC","Hannotate SC","Kaiti SC",STKaiti,KaiTi,cursive;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--geo);overflow-x:clip;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit}
+.app{max-width:1280px;margin:0 auto;padding:14px clamp(12px,2.4vw,28px) 20px;display:grid;
+  grid-template-columns:168px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 22px;min-height:100%}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h1{margin:0;line-height:0;flex:1 1 300px}
+h1 svg{height:clamp(30px,4.6vw,50px);width:auto;max-width:100%;overflow:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stats{font:500 13px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink2);display:flex;gap:14px;align-items:center;letter-spacing:.02em}
+.stats b{font-weight:600;color:var(--ink)}
+.icon{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;display:grid;place-items:center;cursor:pointer}
+.icon svg{width:22px;height:22px}
+.icon[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.icon:focus-visible,.btn:focus-visible,.lvl:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+/* level list */
+.levels{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.lvl{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;width:100%;min-height:58px;padding:5px 10px 5px 6px;
+  border:0;border-radius:14px;background:transparent;cursor:pointer;text-align:left;font-size:15px;font-weight:600}
+.lvl:hover{background:rgba(46,40,42,.05)}
+.lvl.on{background:var(--ink);color:var(--paper)}
+.lvl .mini{width:52px;height:46px;display:grid;place-items:center}
+.lvl .mini svg{width:46px;height:46px;overflow:visible;transform-origin:50% 80%}
+.lvl .mini path{fill:currentColor;opacity:.82}
+.lvl:not(.on):hover .mini svg{animation:wig .6s ease-in-out}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
+.lvl .n{font:600 11px/1 var(--mono);opacity:.55}
+.lvl .done{width:18px;height:18px;border-radius:5px;background:var(--ver);transform:rotate(-8deg);opacity:0}
+.lvl.won .done{opacity:1}
+/* stage */
+.stage{display:flex;flex-direction:column;gap:10px;min-height:0}
+.board{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center}
+#play{display:block;width:100%;height:auto;max-height:calc(100vh - 210px);touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
+#play .piece{cursor:grab;outline:none}
+#play .piece.drag{cursor:grabbing}
+#play .lift{transform-box:fill-box;transform-origin:center;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+#play .piece.up .lift{transform:scale(1.04)}
+#play .piece:focus-visible .face{stroke:var(--tq);stroke-width:.07}
+#play .handle{cursor:pointer}
+#play .handle circle{fill:var(--paper);stroke:var(--ink);stroke-width:.045}
+#play .handle:hover circle,#play .handle:focus-visible circle{fill:var(--sun)}
+.bar{display:grid;grid-template-columns:1fr auto;gap:8px 18px;align-items:center}
+.msg{grid-column:1/-1;min-height:44px;text-align:center;font:clamp(22px,3.2vw,32px)/1.2 var(--hand);color:var(--ink);opacity:0;transform:translateY(6px) rotate(-1.5deg);transition:opacity .5s,transform .5s}
+.msg.show{opacity:1;transform:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:15px;cursor:pointer;letter-spacing:.04em}
+.btn:hover{background:rgba(46,40,42,.06)}
+.btn.go{background:var(--ver);border-color:var(--ver);color:#fff}
+.btn.go:hover{background:#cf4a23}
+.btn.go.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.btn:disabled{opacity:.35;cursor:default}
+.stamps{display:flex;gap:6px;justify-content:flex-end}
+.cell{width:34px;height:34px;border-radius:8px;border:1.5px dashed rgba(46,40,42,.3);display:grid;place-items:center}
+.seal{width:30px;height:30px;border-radius:6px;background:var(--ver);display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.seal svg{width:22px;height:22px}
+.seal path{fill:var(--paper)}
+.seal.new{animation:stamp .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-25deg);opacity:0}55%{transform:scale(.88) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r))}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);padding-top:10px}
+  header{gap:10px}
+  .levels{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;gap:4px}
+  .levels li{flex:none;scroll-snap-align:start}
+  .lvl{grid-template-columns:40px auto;min-height:52px;padding:4px 10px 4px 4px;font-size:14px}
+  .lvl .mini{width:40px}.lvl .mini svg{width:36px;height:36px}
+  .lvl .n,.lvl .done{display:none}
+  .levels{scrollbar-width:none}
+  #play{max-height:none}
+  .stage{gap:8px}
+  .bar{display:contents}
+  .msg{order:1;min-height:0}
+  .stamps{order:2;justify-content:center;gap:5px}
+  .cell{width:32px;height:32px}
+  .btns{order:3;justify-content:center;position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:14px 16px max(12px,env(safe-area-inset-bottom));
+    background:linear-gradient(rgba(247,243,232,0),var(--paper) 32%)}
+}
+@media (prefers-reduced-motion:reduce){
+  #play .lift,.msg{transition:none}
+  .lvl:not(.on):hover .mini svg,.btn.go.pulse{animation:none}
+  .seal.new{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><span class="sr">tangram menagerie · 七巧动物园</span><svg id="mark" aria-hidden="true"></svg></h1>
+    <div class="stats" aria-label="进度"><span>步数 <b id="moves">000</b></span><span>用时 <b id="clock">00:00</b></span></div>
+    <button class="icon" id="sound" aria-pressed="false" aria-label="声音" title="声音（默认关闭）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w1" d="M16.5 9.5a4 4 0 0 1 0 5"/><path class="w2" d="M19 7a7.5 7.5 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>
+    </button>
+  </header>
+  <nav aria-label="关卡"><ol class="levels" id="levels"></ol></nav>
+  <main class="stage">
+    <div class="board"><svg id="play" role="application" aria-label="七巧板拼图垫：用 Tab 选择拼片，方向键移动，R 旋转，F 翻面"></svg></div>
+    <div class="bar">
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="btns">
+        <button class="btn" id="hint">提示</button>
+        <button class="btn" id="reset">重新开始</button>
+        <button class="btn go" id="next">下一关</button>
+      </div>
+      <div class="stamps" id="stamps" aria-label="通关印章"></div>
+    </div>
+  </main>
+</div>
+<p class="sr" id="sr" aria-live="polite"></p>
+<script>
+{
+/* ---------- level data: unit = small-triangle leg; every piece on the classic grid ---------- */
+const S2 = Math.SQRT2, R2 = Math.SQRT1_2;
+const LEVELS = [
+  { key: 'swan', name: '天鹅', m: '一只', pieces: [
+    { t: 'LT', role: 'body1', p: [[-2, 0], [0, 0], [0, -2]] },
+    { t: 'LT', role: 'body2', p: [[0, 0], [2, -2], [0, -2]] },
+    { t: 'MT', role: 'wing', p: [[0, -2], [2, -2], [1, -3]] },
+    { t: 'ST', role: 'tail', p: [[2, -2], [2, -3], [1, -3]] },
+    { t: 'SQ', role: 'neck1', p: [[-R2, -2 + R2], [0, -2], [-R2, -2 - R2], [-S2, -2]] },
+    { t: 'PG', role: 'neck2', p: [[-S2, -2], [-R2, -2 - R2], [-R2, -2 - R2 - S2], [-S2, -2 - S2]] },
+    { t: 'ST', role: 'head', p: [[-S2, -2 - S2], [-R2, -2 - R2 - S2], [-S2 - R2, -2 - S2 - R2]] }],
+    deco: { eye: [-S2 + 0.02, -2 - S2 - 0.42], water: 0 } },
+  { key: 'cat', name: '猫', m: '一只', pieces: [
+    { t: 'LT', role: 'body1', p: [[-2, 0], [0, 0], [0, -2]] },
+    { t: 'LT', role: 'body2', p: [[0, 0], [2, 0], [0, -2]] },
+    { t: 'SQ', role: 'head', p: [[0, -2], [R2, -2 - R2], [S2, -2], [R2, -2 + R2]] },
+    { t: 'ST', role: 'ear1', p: [[0, -2], [R2, -2 - R2], [0, -2 - S2]] },
+    { t: 'ST', role: 'ear2', p: [[S2, -2], [R2, -2 - R2], [S2, -2 - S2]] },
+    { t: 'MT', role: 'tail', p: [[-2, 0], [-1, -1], [-3, -1]] },
+    { t: 'PG', role: 'paws', p: [[1, -1], [2, 0], [3, 0], [2, -1]] }],
+    deco: { eyes: [[R2 - 0.24, -2.04], [R2 + 0.24, -2.04]], tailPivot: [-1.5, -0.5] } },
+  { key: 'rabbit', name: '兔子', m: '一只', pieces: [
+    { t: 'LT', role: 'body1', p: [[0, 0], [0, -2 * S2], [-S2, -S2]] },
+    { t: 'LT', role: 'body2', p: [[0, 0], [-S2, -S2], [-2 * S2, 0]] },
+    { t: 'SQ', role: 'head', p: [[-S2, -2 * S2], [-R2, -2 * S2 - R2], [0, -2 * S2], [-R2, -2 * S2 + R2]] },
+    { t: 'PG', role: 'ear1', p: [[-S2, -2 * S2], [-R2, -2 * S2 - R2], [-R2, -3 * S2 - R2], [-S2, -3 * S2]] },
+    { t: 'ST', role: 'ear2', p: [[-R2, -2 * S2 - R2], [0, -2 * S2], [0, -3 * S2]] },
+    { t: 'MT', role: 'paws', p: [[0, 0], [S2, 0], [0, -S2]] },
+    { t: 'ST', role: 'tail', p: [[-2 * S2, 0], [-2 * S2 + 1, -1], [-2 * S2, -1]] }],
+    deco: { eye: [-R2 + 0.3, -2 * S2 - 0.06], ear1Pivot: [-1.5 * R2, -2 * S2 - R2 / 2], ear2Pivot: [-R2 / 2, -2 * S2 - R2 / 2] } },
+  { key: 'fish', name: '鱼', m: '一条', pieces: [
+    { t: 'LT', role: 'body1', p: [[0, -2], [2, 0], [0, 0]] },
+    { t: 'LT', role: 'body2', p: [[0, 0], [2, 0], [0, 2]] },
+    { t: 'SQ', role: 'rear1', p: [[-1, -1], [0, -1], [0, 0], [-1, 0]] },
+    { t: 'ST', role: 'rear2', p: [[-1, 0], [0, 0], [0, 1]] },
+    { t: 'ST', role: 'rear3', p: [[-1, 0], [-1, 1], [0, 1]] },
+    { t: 'MT', role: 'tail', p: [[-1, 0], [-2, -1], [-2, 1]] },
+    { t: 'PG', role: 'fin', p: [[-1, -1], [0, -1], [-1, -2], [-2, -2]] }],
+    deco: { eye: [1.05, -0.4], mouth: [2, 0], tailPivot: [-1, 0] } },
+  { key: 'dancer', name: '舞者', m: '一位', pieces: [
+    { t: 'LT', role: 'torso', p: [[-S2, -S2], [S2, -S2], [0, 0]] },
+    { t: 'LT', role: 'skirt', p: [[0, 0], [-S2, S2], [S2, S2]] },
+    { t: 'SQ', role: 'head', p: [[0, -2 * S2], [R2, -S2 - R2], [0, -S2], [-R2, -S2 - R2]] },
+    { t: 'MT', role: 'armL', p: [[-S2, -S2], [0, -S2], [-S2, -2 * S2]] },
+    { t: 'PG', role: 'armR', p: [[R2, -R2], [S2, -S2], [2 * S2, -S2], [R2 + S2, -R2]] },
+    { t: 'ST', role: 'legL', p: [[-1, S2], [0, S2], [-1, S2 + 1]] },
+    { t: 'ST', role: 'legR', p: [[0, S2], [1, S2], [1, S2 + 1]] }],
+    deco: { feet: [0, S2 + 1], armLPivot: [-S2, -S2], armRPivot: [(R2 + S2) / 2, -(R2 + S2) / 2] } },
+  { key: 'boat', name: '帆船', m: '一艘', pieces: [
+    { t: 'LT', role: 'sail1', p: [[0, 0], [0, -2 * S2], [-S2, -S2]] },
+    { t: 'LT', role: 'sail2', p: [[0, 0], [-S2, -S2], [-2 * S2, 0]] },
+    { t: 'MT', role: 'jib', p: [[0, 0], [0, -S2], [S2, 0]] },
+    { t: 'ST', role: 'hull1', p: [[-2, 0], [-1, 0], [-1, 1]] },
+    { t: 'SQ', role: 'hull2', p: [[-1, 0], [0, 0], [0, 1], [-1, 1]] },
+    { t: 'ST', role: 'hull3', p: [[0, 0], [1, 0], [0, 1]] },
+    { t: 'PG', role: 'hull4', p: [[1, 0], [2, 0], [1, 1], [0, 1]] }],
+    deco: { keel: [0, 1], waterY: 0.9 } },
+  { key: 'house', name: '房子', m: '一座', pieces: [
+    { t: 'LT', role: 'wall1', p: [[0, 0], [2, 0], [0, 2]] },
+    { t: 'LT', role: 'wall2', p: [[2, 0], [2, 2], [0, 2]] },
+    { t: 'PG', role: 'roof1', p: [[-1, 0], [0, 0], [1, -1], [0, -1]] },
+    { t: 'MT', role: 'roof2', p: [[0, 0], [2, 0], [1, -1]] },
+    { t: 'ST', role: 'roof3', p: [[2, 0], [2, -1], [1, -1]] },
+    { t: 'ST', role: 'roof4', p: [[2, 0], [3, 0], [2, -1]] },
+    { t: 'SQ', role: 'chimney', p: [[1, -2], [2, -2], [2, -1], [1, -1]] }],
+    deco: { hinge: [-1, 0], smoke: [1.5, -2], windows: [[0.25, 0.3, 0.6, 0.6], [1.15, 0.3, 0.6, 0.6]] } },
+  { key: 'bird', name: '飞鸟', m: '一只', turn: 2, pieces: [
+    { t: 'LT', role: 'wingL', p: [[-0.5, 0], [-0.5, 2], [-2.5, 2]] },
+    { t: 'LT', role: 'wingR', p: [[0.5, 0], [0.5, 2], [2.5, 2]] },
+    { t: 'SQ', role: 'body', p: [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]] },
+    { t: 'ST', role: 'body2', p: [[-0.5, 1], [0.5, 1], [-0.5, 2]] },
+    { t: 'ST', role: 'body3', p: [[0.5, 1], [0.5, 2], [-0.5, 2]] },
+    { t: 'MT', role: 'head', p: [[-1, 0], [1, 0], [0, -1]] },
+    { t: 'PG', role: 'tail', p: [[-0.5, 2], [0.5, 2], [1.5, 3], [0.5, 3]] }],
+    deco: { eye: [0, -0.42], wingLPivot: [-0.5, 1], wingRPivot: [0.5, 1], heading: [0, -1] } },
+];
+if (typeof module !== 'undefined') module.exports = { LEVELS, S2, R2 };
+/* ---------- geometry: canonical pieces, poses, outlines ---------- */
+const SHAPES = {
+  LT: [[0, 0], [2, 0], [0, 2]],
+  MT: [[0, 0], [S2, 0], [0, S2]],
+  ST: [[0, 0], [1, 0], [0, 1]],
+  SQ: [[0, 0], [1, 0], [1, 1], [0, 1]],
+  PG: [[0, 0], [1, 0], [2, 1], [1, 1]],
+};
+const COS = [1, R2, 0, -R2, -1, -R2, 0, R2], SIN = [0, R2, 1, R2, 0, -R2, -1, -R2];
+const LOCAL = {};
+for (const k in SHAPES) {
+  const v = SHAPES[k], cx = v.reduce((a, p) => a + p[0], 0) / v.length, cy = v.reduce((a, p) => a + p[1], 0) / v.length;
+  LOCAL[k] = v.map(([x, y]) => [x - cx, y - cy]);
+}
+const AREA = { LT: 2, MT: 1, ST: 0.5, SQ: 1, PG: 1 };
+
+function rotPt([x, y], k) { k = ((k % 8) + 8) % 8; return [x * COS[k] - y * SIN[k], x * SIN[k] + y * COS[k]]; }
+function xf(type, pose) {
+  return LOCAL[type].map(([x, y]) => { const q = rotPt([pose.flip ? -x : x, y], pose.rot); return [q[0] + pose.x, q[1] + pose.y]; });
+}
+function centroid(poly) { let x = 0, y = 0; for (const p of poly) { x += p[0]; y += p[1]; } return [x / poly.length, y / poly.length]; }
+function sameSet(a, b, eps) {
+  if (a.length !== b.length) return false;
+  return a.every(p => b.some(q => Math.abs(p[0] - q[0]) < eps && Math.abs(p[1] - q[1]) < eps));
+}
+function matchPose(type, poly) {
+  const [x, y] = centroid(poly);
+  for (const flip of (type === 'PG' ? [false, true] : [false]))
+    for (let rot = 0; rot < 8; rot++) {
+      const pose = { x, y, rot, flip };
+      if (sameSet(xf(type, pose), poly, 1e-6)) return pose;
+    }
+  return null;
+}
+function signedArea(poly) { let a = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+function inPoly(x, y, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+const pk = p => Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4);
+
+/* split every edge at every vertex lying on it; shared sub-edges cancel → outline, the cancelled ones are seams */
+function edgeSplit(polys) {
+  const verts = polys.flat(), map = new Map(), seams = [];
+  for (let poly of polys) {
+    if (signedArea(poly) < 0) poly = poly.slice().reverse();
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+      const cuts = [0, 1];
+      for (const v of verts) {
+        const t = ((v[0] - a[0]) * dx + (v[1] - a[1]) * dy) / L2;
+        if (t <= 1e-6 || t >= 1 - 1e-6) continue;
+        const ex = a[0] + t * dx - v[0], ey = a[1] + t * dy - v[1];
+        if (ex * ex + ey * ey < 1e-10) cuts.push(t);
+      }
+      cuts.sort((m, n) => m - n);
+      for (let j = 0; j < cuts.length - 1; j++) {
+        if (cuts[j + 1] - cuts[j] < 1e-6) continue;
+        const p = [a[0] + cuts[j] * dx, a[1] + cuts[j] * dy], q = [a[0] + cuts[j + 1] * dx, a[1] + cuts[j + 1] * dy];
+        const back = pk(q) + '|' + pk(p);
+        if (map.has(back)) { seams.push([map.get(back)[0], map.get(back)[1]]); map.delete(back); }
+        else map.set(pk(p) + '|' + pk(q), [p, q]);
+      }
+    }
+  }
+  return { outline: [...map.values()], seams };
+}
+function chainLoops(segs) {
+  const from = new Map();
+  for (const s of segs) { const k = pk(s[0]); if (!from.has(k)) from.set(k, []); from.get(k).push(s); }
+  const used = new Set(), loops = [];
+  for (const s0 of segs) {
+    if (used.has(s0)) continue;
+    const loop = [s0[0]]; let s = s0;
+    while (s && !used.has(s)) {
+      used.add(s); loop.push(s[1]);
+      s = (from.get(pk(s[1])) || []).find(n => !used.has(n));
+    }
+    loop.pop();
+    // drop collinear points
+    const out = loop.filter((p, i) => {
+      const a = loop[(i - 1 + loop.length) % loop.length], b = loop[(i + 1) % loop.length];
+      return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-7;
+    });
+    if (out.length > 2) loops.push(out);
+  }
+  return loops;
+}
+const loopsPath = (loops, f = 3) => loops.map(l => 'M' + l.map(p => p[0].toFixed(f) + ' ' + p[1].toFixed(f)).join('L') + 'Z').join('');
+
+function prepLevel(L) {
+  const k = L.turn || 0;
+  const tp = p => rotPt(p, k);
+  let polys = L.pieces.map(pc => pc.p.map(tp));
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  for (const p of polys.flat()) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, sh = p => [p[0] - cx, p[1] - cy];
+  polys = polys.map(poly => poly.map(sh));
+  const deco = {};
+  for (const [key, v] of Object.entries(L.deco || {})) {
+    if (key === 'heading') deco[key] = tp(v);
+    else if (typeof v === 'number') deco[key] = v - cy;
+    else if (typeof v[0] === 'number') deco[key] = sh(tp(v));
+    else deco[key] = v.map(q => q.length === 4 ? [q[0] - cx, q[1] - cy, q[2], q[3]] : sh(tp(q)));
+  }
+  const slots = L.pieces.map((pc, i) => ({ type: pc.t, role: pc.role, poly: polys[i], pose: matchPose(pc.t, polys[i]) }));
+  const split = edgeSplit(polys);
+  return { ...L, slots, deco, loops: chainLoops(split.outline), seams: split.seams,
+    w: maxX - minX, h: maxY - minY };
+}
+
+/* 2D affine matrices [a b c d e f] for the celebration animations */
+const M = {
+  id: () => [1, 0, 0, 1, 0, 0],
+  mul: (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]],
+  tr: (x, y) => [1, 0, 0, 1, x, y],
+  rot: (deg, px = 0, py = 0) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [c, s, -s, c, px - c * px + s * py, py - s * px - c * py]; },
+  scale: (sx, sy, px = 0, py = 0) => [sx, 0, 0, sy, px - sx * px, py - sy * py],
+  ap: (m, p) => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]],
+  str: m => 'matrix(' + m.map(v => +v.toFixed(5)).join(' ') + ')',
+};
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+if (typeof module !== 'undefined') Object.assign(module.exports, { SHAPES, LOCAL, AREA, xf, matchPose, prepLevel, signedArea, inPoly, edgeSplit, chainLoops, loopsPath, M, rotPt, centroid });
+/* ---------- board, pieces, layout, tweens ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const svg = $('play');
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => RM.matches;
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const PREP = LEVELS.map(prepLevel);
+const PIECES = [
+  { id: 'lt1', type: 'LT', color: '#E4572E', label: '朱红大三角形' },
+  { id: 'lt2', type: 'LT', color: '#17BEBB', label: '松石绿大三角形' },
+  { id: 'mt', type: 'MT', color: '#FFC914', label: '阳光黄中三角形' },
+  { id: 'sq', type: 'SQ', color: '#76B041', label: '叶绿正方形' },
+  { id: 'pg', type: 'PG', color: '#5A5257', label: '茄紫平行四边形' },
+  { id: 'st1', type: 'ST', color: '#8C8287', label: '浅灰小三角形' },
+  { id: 'st2', type: 'ST', color: '#2E282A', label: '炭黑小三角形' },
+];
+const G = { lvl: 0, layout: '', moves: 0, t0: 0, tEnd: 0, play: false, sel: null, party: false, restarts: 0, won: new Set() };
+try { JSON.parse(localStorage.getItem('tangram-won') || '[]').forEach(k => G.won.add(k)); } catch (e) {}
+const saveWon = () => { try { localStorage.setItem('tangram-won', JSON.stringify([...G.won])); } catch (e) {} };
+
+/* defs: paper fibres that turn with each piece, lift shadow, glow */
+const defs = el('defs', {}, svg);
+defs.innerHTML = `
+<pattern id="grain" width=".23" height=".23" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+  <path d="M0 .04H.23M0 .12H.09M.13 .12H.23M0 .19H.17" stroke="#fff" stroke-opacity=".16" stroke-width=".018"/>
+  <path d="M.03 .08H.15M.11 .16H.23" stroke="#000" stroke-opacity=".07" stroke-width=".014"/></pattern>
+<filter id="lift" x="-30%" y="-30%" width="160%" height="170%" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse">
+  <feDropShadow dx="0" dy=".13" stdDeviation=".09" flood-color="#2E282A" flood-opacity=".32"/></filter>
+<filter id="rest" x="-20%" y="-20%" width="140%" height="150%" primitiveUnits="userSpaceOnUse">
+  <feDropShadow dx="0" dy=".035" stdDeviation=".025" flood-color="#2E282A" flood-opacity=".18"/></filter>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%" primitiveUnits="userSpaceOnUse">
+  <feGaussianBlur stdDeviation=".07" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<mask id="hintMask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="40"><path id="hintReveal" fill="none" stroke="#fff" stroke-width=".3" stroke-linecap="round"/></mask>`;
+const world = el('g', {}, svg);
+const tray = el('rect', { rx: .45, fill: '#E9DFC8', opacity: 0 }, world);
+const mat = el('rect', { x: -3.6, y: -3.6, width: 7.2, height: 7.2, rx: .5, fill: '#EFE6D1', stroke: '#E1D4B8', 'stroke-width': .04 }, world);
+const target = el('g', { opacity: .18 }, world);
+const outline = el('path', { fill: 'none', stroke: '#2E282A', 'stroke-opacity': .42, 'stroke-width': .055, 'stroke-dasharray': '0 .15', 'stroke-linecap': 'round' }, world);
+const drawPen = el('path', { fill: 'none', stroke: '#2E282A', 'stroke-width': .045, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, world);
+const hintL = el('g', {}, world);
+const fig = el('g', {}, world);
+const piecesL = el('g', {}, fig);
+const seamsL = el('g', { opacity: 0, filter: 'url(#glow)' }, fig);
+const decoL = el('g', {}, fig);
+const fxL = el('g', {}, world);
+const handles = el('g', {}, world);
+
+/* pieces */
+const ANGS = r => r * 45;
+for (const P of PIECES) {
+  Object.assign(P, { x: 0, y: 0, rot: 0, flip: false, ang: 0, fs: 1 });
+  P.g = el('g', { class: 'piece', tabindex: 0, role: 'button', 'aria-label': P.label, 'data-id': P.id }, piecesL);
+  P.gA = el('g', {}, P.g);
+  P.gP = el('g', {}, P.gA);
+  P.gL = el('g', { class: 'lift' }, P.gP);
+  P.gR = el('g', {}, P.gL);
+  const pts = LOCAL[P.type].map(p => p.join(',')).join(' ');
+  P.face = el('polygon', { class: 'face', points: pts, fill: P.color, stroke: P.color, 'stroke-width': .012, 'stroke-linejoin': 'round' }, P.gR);
+  el('polygon', { points: pts, fill: 'url(#grain)', 'pointer-events': 'none' }, P.gR);
+  P.g.setAttribute('filter', 'url(#rest)');
+}
+const byId = id => PIECES.find(p => p.id === id);
+function render(P) {
+  P.gP.setAttribute('transform', `translate(${P.x.toFixed(4)} ${P.y.toFixed(4)})`);
+  P.gR.setAttribute('transform', `rotate(${P.ang.toFixed(3)}) scale(${P.fs.toFixed(3)} 1)`);
+}
+const poly = P => xf(P.type, P);
+function bboxOf(pts) {
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  for (const [x, y] of pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
+  return { x: a, y: b, w: c - a, h: d - b, cx: (a + c) / 2, cy: (b + d) / 2 };
+}
+
+/* layout: wide = mat with pieces around it; narrow = mat with a tray underneath */
+const LAY = {
+  wide: { vb: [-9.7, -4.6, 19.4, 9.2], regions: [[-9.4, -4.3, 5.5, 8.6], [3.9, -4.3, 5.5, 8.6]] },
+  narrow: { vb: [-3.75, -3.75, 7.5, 12.25], regions: [[-3.55, 3.85, 7.1, 4.2]] },
+};
+function chooseLayout() {
+  const w = svg.parentElement.clientWidth;
+  const lay = w < 620 ? 'narrow' : 'wide';
+  if (lay === G.layout) return false;
+  G.layout = lay;
+  const L = LAY[lay];
+  svg.setAttribute('viewBox', L.vb.join(' '));
+  if (lay === 'narrow') { tray.setAttribute('opacity', 1); ['x', 'y', 'width', 'height'].forEach((k, i) => tray.setAttribute(k, L.regions[0][i] - (i < 2 ? .1 : -.2))); }
+  else tray.setAttribute('opacity', 0);
+  return true;
+}
+/* scatter: a loose, seeded arrangement in the free regions */
+function scatterPlan(seed) {
+  const R = rng(seed), plan = {};
+  if (G.layout === 'narrow') {
+    const [rx, ry, rw] = LAY.narrow.regions[0];
+    const rows = [['lt1', 'lt2', 'mt'], ['sq', 'pg', 'st1', 'st2']];
+    const ROTS = { LT: [0, 2, 4, 6], MT: [1, 3, 5, 7], ST: [0, 2, 4, 6], SQ: [0, 1], PG: [0, 4] };
+    let y = ry + .2;
+    for (const row of rows) {
+      const items = row.map(id => { const P = byId(id), rot = ROTS[P.type][Math.floor(R() * ROTS[P.type].length)], flip = P.type === 'PG' && R() < .5;
+        return { id, rot, flip, b: bboxOf(xf(P.type, { x: 0, y: 0, rot, flip })) }; });
+      const tw = items.reduce((a, it) => a + it.b.w, 0), gap = (rw - tw) / (items.length + 1), hh = Math.max(...items.map(it => it.b.h));
+      let x = rx + gap;
+      for (const it of items) { plan[it.id] = { x: x - it.b.x, y: y + (hh - it.b.h) / 2 - it.b.y, rot: it.rot, flip: it.flip }; x += it.b.w + gap; }
+      y += hh + .35;
+    }
+    return plan;
+  }
+  const cols = [['lt1', 'mt', 'st1', 'sq'], ['lt2', 'pg', 'st2']];
+  LAY.wide.regions.forEach(([rx, ry, rw, rh], ci) => {
+    const items = cols[ci].map(id => { const P = byId(id), rot = Math.floor(R() * 8), flip = P.type === 'PG' && R() < .5;
+      return { id, rot, flip, b: bboxOf(xf(P.type, { x: 0, y: 0, rot, flip })) }; });
+    const th = items.reduce((a, it) => a + it.b.h, 0), gap = (rh - th) / (items.length + 1);
+    let y = ry + gap;
+    items.forEach((it, i) => {
+      const free = rw - it.b.w, side = (i + ci) % 2 ? .75 : .25;
+      const x = rx + free * Math.min(1, Math.max(0, side + (R() - .5) * .45));
+      plan[it.id] = { x: x - it.b.x, y: y - it.b.y + (R() - .5) * gap * .5, rot: it.rot, flip: it.flip };
+      y += it.b.h + gap;
+    });
+  });
+  return plan;
+}
+
+/* tweens (rAF) */
+const ease = {
+  out: t => 1 - (1 - t) ** 3,
+  back: t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2,
+  spring: t => 1 - Math.cos(t * 4.6 * Math.PI) * Math.exp(-6 * t),
+  inOut: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
+};
+const tw = new Map();
+let twRaf = 0;
+function tween(P, to, dur, fn = ease.out, delay = 0, arc = 0) {
+  return new Promise(res => {
+    const key = P.id + '|' + Object.keys(to).sort().join();
+    const old = tw.get(key); if (old) { tw.delete(key); old.res(); }
+    if (calm() || dur <= 0) { Object.assign(P, to); render(P); return res(); }
+    const from = {}; for (const k in to) from[k] = P[k];
+    tw.set(key, { P, from, to, t0: performance.now() + delay, dur, fn, res, arc });
+    if (!twRaf) twRaf = requestAnimationFrame(twTick);
+  });
+}
+function twTick(now) {
+  for (const [key, T] of tw) {
+    const P = T.P, k = Math.min(1, Math.max(0, (now - T.t0) / T.dur)), e = T.fn(k);
+    for (const q in T.to) P[q] = T.from[q] + (T.to[q] - T.from[q]) * e;
+    if (T.arc && 'y' in T.to) P.y -= T.arc * Math.sin(Math.PI * k);
+    render(P);
+    if (k >= 1) { Object.assign(P, T.to); render(P); tw.delete(key); T.res(); }
+  }
+  twRaf = tw.size ? requestAnimationFrame(twTick) : 0;
+  if (G.sel) placeHandles();
+}
+function setPose(P, pose) { P.x = pose.x; P.y = pose.y; P.rot = pose.rot; P.flip = !!pose.flip; P.ang = ANGS(pose.rot); P.fs = P.flip ? -1 : 1; render(P); }
+
+/* coordinates */
+function toWorld(e) { const m = svg.getScreenCTM().inverse(); return [m.a * e.clientX + m.c * e.clientY + m.e, m.b * e.clientX + m.d * e.clientY + m.f]; }
+const pxPerUnit = () => svg.getScreenCTM().a || 40;
+const vb = () => LAY[G.layout].vb;
+function clampIn(P) {
+  const b = bboxOf(poly(P)), [x0, y0, w, h] = vb(), m = .15;
+  let dx = 0, dy = 0;
+  if (b.x < x0 + m) dx = x0 + m - b.x; else if (b.x + b.w > x0 + w - m) dx = x0 + w - m - b.x - b.w;
+  if (b.y < y0 + m) dy = y0 + m - b.y; else if (b.y + b.h > y0 + h - m) dy = y0 + h - m - b.y - b.h;
+  P.x += dx; P.y += dy;
+}
+
+/* stats */
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+function fmtClock(ms) { const s = Math.floor(ms / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+function bumpMove() { G.moves++; $('moves').textContent = pad(G.moves, 3); if (!G.t0) G.t0 = performance.now(); }
+setInterval(() => { if (G.t0 && !G.tEnd) $('clock').textContent = fmtClock(performance.now() - G.t0); }, 250);
+const say = t => { $('sr').textContent = ''; setTimeout(() => $('sr').textContent = t, 30); };
+/* ---------- interaction: select, drag, rotate, flip, keys, snap, win, hint, restart ---------- */
+const nearAng = (cur, rot) => cur + ((((rot * 45 - cur) % 360) + 540) % 360) - 180;
+function fits(P, s) {
+  if (P.type !== s.type || Math.abs(P.x - s.pose.x) > 1e-3 || Math.abs(P.y - s.pose.y) > 1e-3) return false;
+  return sameSet(poly(P), s.poly, 1e-3);
+}
+
+/* handles: rotate for any selected piece, flip for the parallelogram */
+const hRot = el('g', { class: 'handle', role: 'button', 'aria-label': '旋转 45°' }, handles);
+el('circle', { r: .3 }, hRot);
+el('path', { d: 'M.13 -.1A.16 .16 0 1 0 .14 .08M.15 -.22V-.08H.01', fill: 'none', stroke: '#2E282A', 'stroke-width': .05, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, hRot);
+const hFlip = el('g', { class: 'handle', role: 'button', 'aria-label': '翻面' }, handles);
+el('circle', { r: .3 }, hFlip);
+el('path', { d: 'M0 -.17V.17M-.06 -.11L-.17 0L-.06 .11ZM.06 -.11L.17 0L.06 .11Z', fill: '#2E282A', stroke: '#2E282A', 'stroke-width': .035, 'stroke-linejoin': 'round' }, hFlip);
+handles.style.display = 'none';
+function placeHandles() {
+  const P = G.sel, show = P && G.play;
+  handles.style.display = show ? '' : 'none';
+  if (!show) return;
+  const b = bboxOf(poly(P)), [x0, y0, w, h] = vb();
+  let hx = b.x + b.w + .38, hy = b.y + .1;
+  if (hx > x0 + w - .35) hx = b.x - .38;
+  hx = Math.max(x0 + .35, Math.min(x0 + w - .35, hx)); hy = Math.max(y0 + .35, Math.min(y0 + h - 1.1, hy));
+  hRot.setAttribute('transform', `translate(${hx} ${hy})`);
+  hFlip.style.display = P.type === 'PG' ? '' : 'none';
+  hFlip.setAttribute('transform', `translate(${hx} ${hy + .72})`);
+}
+function select(P) {
+  G.sel = P;
+  placeHandles();
+}
+function lift(P, up) {
+  P.g.classList.toggle('up', up);
+  P.g.setAttribute('filter', up ? 'url(#lift)' : 'url(#rest)');
+}
+function rotateBy(P, d, quiet) {
+  P.rot = (P.rot + d + 8) % 8;
+  tween(P, { ang: nearAng(P.ang + d * 20, P.rot) }, 170, ease.back).then(() => { if (!drag || drag.P !== P) settle(P); });
+  if (!quiet) { bumpMove(); say(P.label + ' 旋转到 ' + P.rot * 45 + '°'); }
+}
+function flip(P) {
+  if (P.type !== 'PG') return;
+  P.flip = !P.flip;
+  tween(P, { fs: P.flip ? -1 : 1 }, 260, ease.inOut).then(() => { if (!drag || drag.P !== P) settle(P); });
+  bumpMove(); say('平行四边形已翻面');
+}
+hRot.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (G.sel && G.play) rotateBy(G.sel, 1); });
+hFlip.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (G.sel && G.play) flip(G.sel); });
+
+/* pointer drag with capture; a second finger twists */
+let drag = null, twist = null;
+svg.addEventListener('pointerdown', e => {
+  if (!G.play) return;
+  const g = e.target.closest('.piece');
+  if (drag && e.pointerId !== drag.id) {
+    const p1 = drag.last, p2 = toWorld(e);
+    twist = { id: e.pointerId, a0: Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), rot0: drag.P.rot, done: 0 };
+    return;
+  }
+  if (!g) { if (!e.target.closest('.handle')) select(null); return; }
+  e.preventDefault();
+  const P = byId(g.dataset.id);
+  try { g.setPointerCapture(e.pointerId); } catch (err) {}
+  piecesL.appendChild(P.g);
+  P.g.focus({ preventScroll: true });
+  select(P);
+  const [wx, wy] = toWorld(e);
+  drag = { P, id: e.pointerId, ox: wx - P.x, oy: wy - P.y, sx: wx, sy: wy, last: [wx, wy], moved: false };
+  lift(P, true);
+});
+svg.addEventListener('pointermove', e => {
+  if (twist && e.pointerId === twist.id) {
+    const p1 = drag.last, p2 = toWorld(e);
+    let d = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) - twist.a0;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const steps = Math.round(d / (Math.PI / 4));
+    if (steps !== twist.done) { rotateBy(drag.P, steps - twist.done); twist.done = steps; }
+    return;
+  }
+  if (!drag || e.pointerId !== drag.id) return;
+  const [wx, wy] = toWorld(e);
+  drag.last = [wx, wy];
+  if (!drag.moved && Math.hypot(wx - drag.sx, wy - drag.sy) * pxPerUnit() < 3) return;
+  drag.moved = true;
+  const P = drag.P;
+  P.x = wx - drag.ox; P.y = wy - drag.oy;
+  render(P); placeHandles();
+});
+function endPointer(e) {
+  if (twist && e.pointerId === twist.id) { twist = null; return; }
+  if (!drag || e.pointerId !== drag.id) return;
+  const { P, moved } = drag;
+  drag = null; twist = null;
+  lift(P, false);
+  if (moved) { bumpMove(); clampIn(P); render(P); settle(P); }
+}
+svg.addEventListener('pointerup', endPointer);
+svg.addEventListener('pointercancel', endPointer);
+let wheelAcc = 0;
+svg.addEventListener('wheel', e => {
+  const P = drag ? drag.P : (G.sel && e.target.closest('.piece') === G.sel.g ? G.sel : null);
+  if (!P || !G.play) return;
+  e.preventDefault();
+  wheelAcc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+  if (Math.abs(wheelAcc) >= 50) { rotateBy(P, wheelAcc > 0 ? 1 : -1); wheelAcc = 0; }
+}, { passive: false });
+
+/* keyboard: Tab cycles pieces in a fixed order, arrows move, R rotates, F flips */
+let kbTimer = 0;
+svg.addEventListener('focusin', e => { const g = e.target.closest('.piece'); if (g && G.play) select(byId(g.dataset.id)); });
+svg.addEventListener('keydown', e => {
+  const g = e.target.closest && e.target.closest('.piece');
+  if (!g || !G.play) return;
+  const P = byId(g.dataset.id), i = PIECES.indexOf(P);
+  if (e.key === 'Tab') {
+    const j = i + (e.shiftKey ? -1 : 1);
+    if (j >= 0 && j < PIECES.length) { e.preventDefault(); PIECES[j].g.focus(); }
+    return;
+  }
+  const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (mv) {
+    e.preventDefault();
+    const st = e.shiftKey ? .5 : .25;
+    P.x += mv[0] * st; P.y += mv[1] * st; clampIn(P); render(P); placeHandles();
+    clearTimeout(kbTimer); kbTimer = setTimeout(() => { bumpMove(); settle(P, true); }, 420);
+  } else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateBy(P, e.shiftKey ? -1 : 1); }
+  else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); flip(P); }
+});
+
+/* snapping: a valid slot first, then vertex→vertex, then vertex→edge */
+function snapTarget(P, kb) {
+  const L = PREP[G.lvl], u = pxPerUnit();
+  const tSlot = (kb ? 9 : 18) / u, tV = (kb ? 7 : 12) / u, tE = (kb ? 5 : 8) / u;
+  const pts = poly(P);
+  let best = null;
+  for (const s of L.slots) {
+    if (s.type !== P.type) continue;
+    const d = Math.hypot(s.pose.x - P.x, s.pose.y - P.y);
+    if (d > tSlot || (best && d >= best.d)) continue;
+    if (!sameSet(pts.map(([x, y]) => [x + s.pose.x - P.x, y + s.pose.y - P.y]), s.poly, 1e-3)) continue;
+    if (PIECES.some(q => q !== P && fits(q, s))) continue;
+    best = { d, x: s.pose.x, y: s.pose.y };
+  }
+  if (best) return best;
+  const others = PIECES.filter(q => q !== P).map(poly);
+  const vs = L.slots.flatMap(s => s.poly).concat(others.flat());
+  for (const v of pts) for (const w of vs) {
+    const d = Math.hypot(w[0] - v[0], w[1] - v[1]);
+    if (d < tV && (!best || d < best.d)) best = { d, x: P.x + w[0] - v[0], y: P.y + w[1] - v[1] };
+  }
+  if (best) return best;
+  const edges = L.loops.concat(others).flatMap(l => l.map((a, i) => [a, l[(i + 1) % l.length]]));
+  for (const v of pts) for (const [a, b] of edges) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((v[0] - a[0]) * dx + (v[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+    const px = a[0] + t * dx - v[0], py = a[1] + t * dy - v[1], d = Math.hypot(px, py);
+    if (d < tE && (!best || d < best.d)) best = { d, x: P.x + px, y: P.y + py };
+  }
+  return best;
+}
+function settle(P, kb) {
+  if (!G.play) return;
+  const ox = P.x, oy = P.y;
+  clampIn(P);
+  const nx = P.x, ny = P.y;
+  P.x = ox; P.y = oy;
+  if (Math.hypot(nx - ox, ny - oy) > 1e-6) { tween(P, { x: nx, y: ny }, 180, ease.out).then(() => { if (!drag || drag.P !== P) settle(P, kb); }); return; }
+  const s = snapTarget(P, kb);
+  if (s && s.d > 1e-6) {
+    sfx.knock();
+    tween(P, { x: s.x, y: s.y }, 150, ease.back).then(() => { if (G.play && (!drag || drag.P !== P)) { P.x = s.x; P.y = s.y; render(P); } checkWin(); });
+    if (!calm()) P.gL.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(.94,.97)' }, { transform: 'scale(1.01)' }, { transform: 'scale(1)' }], { duration: 260, delay: 90, easing: 'ease-out' });
+  } else checkWin();
+  placeHandles();
+}
+
+/* win check by area sampling: target samples must be covered, nothing may spill outside */
+let SAM = null;
+function samples() {
+  if (SAM && SAM.lvl === G.lvl) return SAM;
+  const L = PREP[G.lvl], h = .07, xs = [], inT = [];
+  for (let x = -3.6 + h / 2; x < 3.6; x += h) for (let y = -3.6 + h / 2; y < 3.6; y += h) { xs.push(x, y); inT.push(L.slots.some(s => inPoly(x, y, s.poly)) ? 1 : 0); }
+  return SAM = { lvl: G.lvl, xs, inT, nT: inT.reduce((a, b) => a + b, 0) };
+}
+function coverage() {
+  const S = samples(), ps = PIECES.map(P => { const p = poly(P); return { p, b: bboxOf(p) }; });
+  let miss = 0, extra = 0;
+  for (let i = 0; i < S.inT.length; i++) {
+    const x = S.xs[2 * i], y = S.xs[2 * i + 1];
+    let c = false;
+    for (const q of ps) if (x >= q.b.x && x <= q.b.x + q.b.w && y >= q.b.y && y <= q.b.y + q.b.h && inPoly(x, y, q.p)) { c = true; break; }
+    if (S.inT[i] && !c) miss++; else if (!S.inT[i] && c) extra++;
+  }
+  return { miss: miss / S.nT, extra: extra / S.nT };
+}
+function checkWin() {
+  if (!G.play || drag) return;
+  const c = coverage();
+  if (c.miss < .012 && c.extra < .012) win();
+}
+
+/* hint: a dotted outline that draws itself where an unplaced piece belongs */
+let hintT = 0;
+function hint() {
+  if (!G.play) return;
+  const L = PREP[G.lvl];
+  const open = L.slots.filter(s => !PIECES.some(P => fits(P, s)));
+  if (!open.length) return;
+  const s = open.sort((a, b) => AREA[b.type] - AREA[a.type])[0];
+  clearTimeout(hintT); hintL.innerHTML = '';
+  const d = 'M' + s.poly.map(p => p.map(v => v.toFixed(3)).join(' ')).join('L') + 'Z';
+  const rev = $('hintReveal'); rev.setAttribute('d', d);
+  el('path', { d, fill: 'none', stroke: '#E4572E', 'stroke-width': .075, 'stroke-dasharray': '0 .16', 'stroke-linecap': 'round', mask: 'url(#hintMask)' }, hintL);
+  const len = rev.getTotalLength();
+  rev.style.strokeDasharray = len; rev.style.strokeDashoffset = calm() ? 0 : len;
+  hintL.style.transition = 'none'; hintL.style.opacity = 1;
+  if (!calm()) rev.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });
+  hintT = setTimeout(() => { hintL.style.transition = 'opacity .35s'; hintL.style.opacity = 0; }, 2000);
+  say('提示：' + PIECES.find(P => P.type === s.type).label.replace(/^.{2,3}(?=[大中小正平])/, '') + ' 的位置已标出');
+}
+
+/* restart: pieces are tossed back out */
+async function scatter(toss) {
+  const plan = scatterPlan(G.lvl * 97 + G.restarts * 31 + 7);
+  await Promise.all(PIECES.map((P, i) => {
+    const to = plan[P.id]; P.rot = to.rot; P.flip = to.flip;
+    const spin = toss ? (i % 2 ? 360 : -360) : 0;
+    return tween(P, { x: to.x, y: to.y, ang: nearAng(P.ang, to.rot) + spin, fs: to.flip ? -1 : 1 }, toss ? 720 : 620, toss ? ease.out : ease.spring, i * 45, toss ? 1.6 : 0);
+  }));
+}
+/* ---------- wordmark: geometric lowercase, tiny triangles set into the counters ---------- */
+(function wordmark() {
+  const C = ['#E4572E', '#17BEBB', '#FFC914', '#76B041'];
+  const bowl = 'M4.5 30a15.5 15.5 0 1 0 31 0a15.5 15.5 0 1 0 -31 0';
+  const GL = {
+    t: { w: 24, d: 'M9 1V42q0 8 8 8h5M0 15H21' },
+    a: { w: 40, d: bowl + 'M35.5 10V50', hole: 'big' },
+    n: { w: 39, d: 'M4.5 50V10M4.5 27a15 15 0 0 1 30 0V50' },
+    g: { w: 40, d: bowl + 'M35.5 10V52a15.5 15.5 0 0 1 -30 6', hole: 'big' },
+    r: { w: 26, d: 'M4.5 50V10M4.5 29a17 17 0 0 1 20 -16' },
+    m: { w: 57, d: 'M4.5 50V10M4.5 25a12 12 0 0 1 24 0V50M28.5 25a12 12 0 0 1 24 0V50' },
+    e: { w: 40, d: 'M5 30H35.5A15.5 15.5 0 1 0 31.5 41', hole: 'roof' },
+    i: { w: 9, d: 'M4.5 50V15', dot: 1 },
+  };
+  let x = 0, out = '', ci = 0, rot = [0, 90, 225, 135, 45, 180, 270, 315];
+  for (const ch of 'tangram menagerie') {
+    if (ch === ' ') { x += 16; continue; }
+    const g = GL[ch];
+    out += `<path d="${g.d}" transform="translate(${x} 0)" fill="none" stroke="#2E282A" stroke-width="9"/>`;
+    if (g.hole === 'big') out += `<path d="M-6 4L6 4L-6 -8Z" fill="${C[ci % 4]}" transform="translate(${x + 20.5} ${31}) rotate(${rot[ci++ % 8]} 0 -1)"/>`;
+    if (g.hole === 'roof') out += `<path d="M15 25L25 25L20 20Z" fill="${C[ci++ % 4]}" transform="translate(${x} 0)"/>`;
+    if (g.dot) out += `<rect x="-4" y="-4" width="8" height="8" fill="#76B041" transform="translate(${x + 4.5} 3) rotate(45)"/>`;
+    x += g.w + 7;
+  }
+  const m = $('mark');
+  m.setAttribute('viewBox', `-2 -4 ${x - 3} 72`);
+  m.innerHTML = out;
+})();
+
+/* ---------- level list + stamp strip ---------- */
+const miniSvg = (L, cls = '') => {
+  const s = Math.max(L.w, L.h) + .5;
+  return `<svg class="${cls}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true"><path d="${loopsPath(L.loops, 2)}"/></svg>`;
+};
+$('levels').innerHTML = PREP.map((L, i) => `<li><button class="lvl" data-i="${i}"><span class="mini">${miniSvg(L)}</span><span>${L.name}<br><span class="n">${pad(i + 1)}</span></span><span class="done" aria-hidden="true"></span></button></li>`).join('');
+$('stamps').innerHTML = PREP.map((L, i) => `<div class="cell" data-i="${i}" title="${L.name}"></div>`).join('');
+function paintStamps(fresh) {
+  PREP.forEach((L, i) => {
+    const cell = $('stamps').children[i], has = G.won.has(L.key);
+    $('levels').children[i].firstChild.classList.toggle('won', has);
+    if (has && !cell.firstChild) {
+      cell.innerHTML = `<div class="seal${fresh === i ? ' new' : ''}" style="--r:${(i % 2 ? 1 : -1) * (4 + i % 3 * 2)}deg;transform:rotate(${(i % 2 ? 1 : -1) * (4 + i % 3 * 2)}deg)">${miniSvg(L)}</div>`;
+      cell.setAttribute('aria-label', L.name + ' 已完成');
+    }
+  });
+}
+function markLevel() {
+  [...$('levels').querySelectorAll('.lvl')].forEach((b, i) => { b.classList.toggle('on', i === G.lvl); b.setAttribute('aria-current', i === G.lvl ? 'true' : 'false'); });
+}
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lvl'); if (b && +b.dataset.i !== G.lvl) goLevel(+b.dataset.i); });
+
+/* ---------- sound: off by default; wood knock on snap, pentatonic tune on a win ---------- */
+const sfx = (() => {
+  let ctx = null, on = false;
+  const ac = () => {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); window.ToyEmbed?.trackAudio?.(ctx); }
+    return ctx;
+  };
+  function tone(f, t, dur, type = 'triangle', vol = .16) {
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  return {
+    toggle() { on = !on; if (on) try { ac().resume(); } catch (e) {} return on; },
+    knock() {
+      if (!on) return;
+      const c = ac(), t = c.currentTime, n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * .05, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4;
+      const f = c.createBiquadFilter(), g = c.createGain();
+      f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 3; g.gain.value = .5;
+      n.buffer = b; n.connect(f).connect(g).connect(c.destination); n.start(t);
+      tone(820 + Math.random() * 120, t, .09, 'sine', .22);
+    },
+    tune() {
+      if (!on) return;
+      const t = ac().currentTime + .05, P5 = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+      [2, 3, 4, 5, 4, 5, 6, 5].forEach((n, i) => tone(P5[n], t + i * .13, i === 7 ? .7 : .3));
+      tone(261.63, t, 1.2, 'sine', .08); tone(392, t + .52, 1, 'sine', .06);
+    },
+  };
+})();
+$('sound').addEventListener('click', () => {
+  const on = sfx.toggle(), b = $('sound');
+  b.setAttribute('aria-pressed', on);
+  b.querySelector('.x').style.display = on ? 'none' : '';
+  b.querySelectorAll('.w1,.w2').forEach(p => p.style.display = on ? '' : 'none');
+  if (on) sfx.knock();
+});
+$('sound').querySelectorAll('.w1,.w2').forEach(p => p.style.display = 'none');
+
+/* ---------- target drawing, intro, level switching ---------- */
+const wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
+function drawLevel(i) {
+  const L = PREP[i];
+  target.innerHTML = L.slots.map(s => `<polygon points="${s.poly.map(p => p.map(v => v.toFixed(4)).join(',')).join(' ')}" fill="#2E282A" stroke="#2E282A" stroke-width=".03" stroke-linejoin="round"/>`).join('');
+  const d = loopsPath(L.loops);
+  outline.setAttribute('d', d); drawPen.setAttribute('d', d);
+  target.removeAttribute('opacity');
+  SAM = null; markLevel();
+}
+async function revealTarget() {
+  target.style.transition = outline.style.transition = 'none';
+  if (calm()) { target.style.opacity = .18; outline.style.opacity = 1; drawPen.style.opacity = 0; return; }
+  target.style.opacity = 0; outline.style.opacity = 0;
+  const len = drawPen.getTotalLength();
+  drawPen.style.opacity = 1;
+  await drawPen.animate([{ strokeDasharray: `0 ${len}` }, { strokeDasharray: `${len} 0` }], { duration: 1200, easing: 'ease-in-out', fill: 'forwards' }).finished;
+  target.style.transition = 'opacity .45s'; outline.style.transition = 'opacity .45s';
+  target.style.opacity = .18; outline.style.opacity = 1; drawPen.style.transition = 'opacity .6s'; drawPen.style.opacity = 0;
+  await wait(300);
+}
+function resetStats() {
+  G.moves = 0; G.t0 = 0; G.tEnd = 0;
+  $('moves').textContent = '000'; $('clock').textContent = '00:00';
+  $('msg').classList.remove('show'); $('next').classList.remove('pulse');
+}
+const SQUARE = [['lt1', 'LT', [[0, 0], [4, 0], [2, 2]]], ['lt2', 'LT', [[0, 0], [2, 2], [0, 4]]], ['mt', 'MT', [[4, 2], [4, 4], [2, 4]]],
+  ['sq', 'SQ', [[2, 2], [3, 1], [4, 2], [3, 3]]], ['st1', 'ST', [[3, 1], [4, 0], [4, 2]]], ['st2', 'ST', [[2, 2], [3, 3], [1, 3]]], ['pg', 'PG', [[0, 4], [1, 3], [3, 3], [2, 4]]]]
+  .map(([id, t, p]) => [id, matchPose(t, p.map(([x, y]) => [(x - 2) * R2, (y - 2) * R2]))]);
+async function intro() {
+  chooseLayout(); drawLevel(G.lvl); paintStamps();
+  target.style.opacity = 0; outline.style.opacity = 0;
+  if (calm()) { const plan = scatterPlan(G.lvl * 97 + 7); PIECES.forEach(P => setPose(P, plan[P.id])); await revealTarget(); G.play = true; return; }
+  SQUARE.forEach(([id, pose]) => setPose(byId(id), pose));
+  await wait(650);
+  await scatter(false);
+  await revealTarget();
+  G.play = true;
+  say('第 1 关：' + PREP[G.lvl].name + '。拖动拼片填满剪影。');
+}
+let busy = false;
+async function goLevel(i) {
+  if (busy) return; busy = true;
+  stopParty(); G.play = false; select(null); clearTimeout(hintT); hintL.innerHTML = '';
+  resetStats();
+  target.style.transition = outline.style.transition = 'opacity .25s';
+  target.style.opacity = 0; outline.style.opacity = 0;
+  await wait(220);
+  G.lvl = i; G.restarts = 0; drawLevel(i); target.style.opacity = 0; outline.style.opacity = 0;
+  await scatter(false);
+  await revealTarget();
+  G.play = true; busy = false;
+  say('第 ' + (i + 1) + ' 关：' + PREP[i].name);
+}
+$('hint').addEventListener('click', hint);
+$('reset').addEventListener('click', async () => {
+  if (busy) return; busy = true;
+  stopParty(); G.play = false; select(null); resetStats(); G.restarts++;
+  target.style.opacity = .18; outline.style.opacity = 1;
+  await scatter(true);
+  G.play = true; busy = false;
+});
+$('next').addEventListener('click', () => goLevel((G.lvl + 1) % PREP.length));
+new ResizeObserver(() => {
+  if (!chooseLayout() || !G.play) return;
+  const plan = scatterPlan(G.lvl * 97 + G.restarts * 31 + 7), L = PREP[G.lvl];
+  PIECES.forEach(P => { if (!L.slots.some(s => fits(P, s))) { const b = bboxOf(poly(P)), [x0, y0, w, h] = vb(); if (b.x < x0 || b.y < y0 || b.x + b.w > x0 + w || b.y + b.h > y0 + h || G.layout === 'narrow') setPose(P, plan[P.id]); } });
+  placeHandles();
+}).observe(svg.parentElement);
+/* ---------- winning: glowing seams, the handwritten line, a stamp, then the figure comes alive ---------- */
+const fmtDur = ms => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? s + ' 秒' : Math.floor(s / 60) + ' 分 ' + (s % 60) + ' 秒'; };
+const VX = (L, role, i) => L.slots.find(s => s.role === role).poly[i];
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const wave = (t, f, ph = 0) => Math.sin(t * f + ph);
+let raf = 0, parts = [], spawnAt = {};
+function every(key, period, t) { if (spawnAt[key] === undefined) spawnAt[key] = t; if (t >= spawnAt[key]) { spawnAt[key] = t + period; return true; } return false; }
+function fx(tag, attrs, life, upd) { const e = el(tag, attrs, fxL); parts.push({ e, t0: performance.now(), life: life * 1000, upd }); }
+function win() {
+  G.play = false; G.tEnd = performance.now(); select(null); clearTimeout(hintT); hintL.innerHTML = '';
+  const L = PREP[G.lvl], roles = {}, used = new Set();
+  for (const s of L.slots) {
+    const P = PIECES.find(q => !used.has(q) && q.type === s.type && Math.hypot(q.x - s.pose.x, q.y - s.pose.y) < .08 && sameSet(poly(q).map(([x, y]) => [x + s.pose.x - q.x, y + s.pose.y - q.y]), s.poly, .01));
+    if (P) { used.add(P); roles[s.role] = P; P.x = s.pose.x; P.y = s.pose.y; render(P); }
+  }
+  for (const P of PIECES) if (!used.has(P)) {
+    const s = L.slots.find(s => !roles[s.role] && inPoly(P.x, P.y, s.poly)) || L.slots.find(s => !roles[s.role]);
+    if (s) { roles[s.role] = P; used.add(P); }
+  }
+  const first = !G.won.has(L.key);
+  G.won.add(L.key); saveWon(); paintStamps(first ? G.lvl : -1);
+  const line = `七块拼出${L.m}${L.name} · ${fmtDur(G.tEnd - (G.t0 || G.tEnd))}`;
+  $('msg').textContent = line; $('msg').classList.add('show'); $('next').classList.add('pulse');
+  say(line + '。按下一关继续。');
+  sfx.tune();
+  const seams = edgeSplit(PIECES.map(poly)).seams;
+  seamsL.innerHTML = seams.map(([a, b]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FFF6D2" stroke-width=".07" stroke-linecap="round"/>`).join('');
+  if (calm()) {
+    target.style.transition = 'none'; target.querySelectorAll('polygon').forEach(p => p.setAttribute('fill', '#FFC914'));
+    target.style.opacity = .55; seamsL.style.opacity = 1;
+    setTimeout(() => { target.querySelectorAll('polygon').forEach(p => p.setAttribute('fill', '#2E282A')); target.style.opacity = .18; seamsL.style.opacity = 0; }, 650);
+    return;
+  }
+  seamsL.animate([{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 0 }], { duration: 1100, easing: 'ease-in-out' });
+  setTimeout(() => { if (!G.play && !busy) startParty(L, roles); }, 1000);
+}
+function startParty(L, roles) {
+  stopParty(); G.party = true;
+  target.style.transition = outline.style.transition = 'opacity .8s';
+  target.style.opacity = .07; outline.style.opacity = .35;
+  const A = ANIM[L.key], st = A.init ? A.init(L) : {}, t0 = performance.now();
+  spawnAt = {};
+  const frame = now => {
+    if (!G.party) return;
+    const t = (now - t0) / 1000, o = A.step(t, L, st) || {};
+    fig.setAttribute('transform', M.str(o.fig || M.id()));
+    fig.style.opacity = o.op ?? 1;
+    for (const r in roles) roles[r].gA.setAttribute('transform', M.str((o.p && o.p[r]) || M.id()));
+    parts = parts.filter(p => { const k = (now - p.t0) / p.life; if (k >= 1) { p.e.remove(); return false; } p.upd(p.e, k); return true; });
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
+function stopParty() {
+  G.party = false; cancelAnimationFrame(raf);
+  fig.removeAttribute('transform'); fig.style.opacity = '';
+  PIECES.forEach(P => P.gA.removeAttribute('transform'));
+  decoL.innerHTML = ''; fxL.innerHTML = ''; seamsL.innerHTML = ''; parts = [];
+}
+const eyeAt = ([x, y], r = .085) => { const g = el('g', {}, decoL); el('circle', { cx: x, cy: y, r: r * 1.9, fill: '#F7F3E8' }, g); el('circle', { cx: x + r * .35, cy: y, r, fill: '#2E282A' }, g); return g; };
+const ripple = (cx, cy, col = '#17BEBB') => fx('ellipse', { cx, cy, rx: .2, ry: .04, fill: 'none', stroke: col, 'stroke-width': .045 }, 2.4, (e, k) => {
+  e.setAttribute('rx', .2 + k * 1.3); e.setAttribute('ry', .04 + k * .2); e.setAttribute('opacity', (1 - k) * .8); });
+const note = (x, y, col) => {
+  fx('path', { d: 'M0 0a.13 .1 -20 1 0 .01 0ZM.12 -.02V-.5Q.26 -.42 .3 -.28', fill: col, stroke: col, 'stroke-width': .05, 'stroke-linecap': 'round' }, 2.6, (e, k) => {
+    e.setAttribute('transform', `translate(${x + Math.sin(k * 7) * .18} ${y - k * 1.9}) scale(${1 + k * .3})`); e.setAttribute('opacity', k < .15 ? k / .15 : 1 - (k - .15) / .85); });
+};
+const ANIM = {
+  swan: {
+    init(L) {
+      const st = { p1: mid(VX(L, 'neck1', 0), VX(L, 'neck1', 1)), p2: mid(VX(L, 'neck2', 0), VX(L, 'neck2', 1)), p3: mid(VX(L, 'head', 0), VX(L, 'head', 1)) };
+      st.eye = eyeAt(L.deco.eye, .07); return st;
+    },
+    step(t, L, st) {
+      const fig = M.mul(M.tr(1.1 * wave(t, .5), .05 * wave(t, 2.1)), M.id());
+      const n1 = M.rot(4 * wave(t, 1.7), ...st.p1), n2 = M.mul(n1, M.rot(-7 * wave(t, 1.7, -.8), ...st.p2)), hd = M.mul(n2, M.rot(9 * wave(t, 1.7, -1.6), ...st.p3));
+      st.eye.setAttribute('transform', M.str(hd));
+      if (every('r', .8, t)) { const p = M.ap(fig, [(Math.random() - .5) * 3, L.deco.water + .05]); ripple(p[0], p[1]); }
+      return { fig, p: { neck1: n1, neck2: n2, head: hd } };
+    },
+  },
+  cat: {
+    init(L) { return { eyes: L.deco.eyes.map(p => { const g = el('g', {}, decoL); el('ellipse', { cx: p[0], cy: p[1], rx: .1, ry: .13, fill: '#2E282A' }, g); el('circle', { cx: p[0] + .03, cy: p[1] - .04, r: .03, fill: '#F7F3E8' }, g); return { g, p }; }) }; },
+    step(t, L, st) {
+      const c = t % 3.4, blink = c < .18 ? Math.max(.08, Math.abs(c - .09) / .09) : 1;
+      st.eyes.forEach(({ g, p }) => g.setAttribute('transform', M.str(M.scale(1, blink, p[0], p[1]))));
+      const sw = 16 * Math.sin(t * 3) * (.6 + .4 * Math.sin(t * .9));
+      return { fig: M.scale(1, 1 + .012 * wave(t, 2), 0, L.h / 2), p: { tail: M.rot(sw, ...L.deco.tailPivot) } };
+    },
+  },
+  rabbit: {
+    init(L) { return { eye: eyeAt(L.deco.eye, .075), ground: L.h / 2 }; },
+    step(t, L, st) {
+      const per = 1.25, p = (t % per) / per;
+      const h = p < .55 ? Math.sin(Math.PI * p / .55) * .9 : 0, sq = p >= .55 && p < .72 ? Math.sin(Math.PI * (p - .55) / .17) : 0;
+      const fig = M.mul(M.tr(0, -h), M.scale(1 + .06 * sq, 1 - .09 * sq, 0, st.ground));
+      const ear = p < .55 ? -10 * Math.sin(Math.PI * p / .55) : 14 * Math.exp(-(p - .55) * 9) * Math.sin((p - .55) * 30);
+      st.eye.setAttribute('transform', (t % 2.9) < .14 ? M.str(M.scale(1, .1, ...L.deco.eye)) : '');
+      return { fig, p: { ear1: M.rot(ear, ...L.deco.ear1Pivot), ear2: M.rot(ear * 1.3 + 3, ...L.deco.ear2Pivot) } };
+    },
+  },
+  fish: {
+    init(L) { return { eye: eyeAt(L.deco.eye, .08) }; },
+    step(t, L) {
+      const v = Math.cos(t * .45), sx = Math.tanh(v * 4);
+      const fig = M.mul(M.tr(1.3 * Math.sin(t * .45), .14 * wave(t, 1.3)), M.scale(sx, 1));
+      if (every('b', .55, t)) {
+        const m = M.ap(fig, [L.deco.mouth[0] + .1, L.deco.mouth[1] - .15]), r = .05 + Math.random() * .07, x0 = m[0];
+        fx('circle', { cx: m[0], cy: m[1], r, fill: 'none', stroke: '#17BEBB', 'stroke-width': .035 }, 2.2, (e, k) => {
+          e.setAttribute('cy', m[1] - k * 2.2); e.setAttribute('cx', x0 + Math.sin(k * 9) * .12); e.setAttribute('opacity', 1 - k * k); });
+      }
+      return { fig, p: { tail: M.rot(20 * wave(t, 7), ...L.deco.tailPivot) } };
+    },
+  },
+  dancer: {
+    step(t, L) {
+      const fig = M.mul(M.tr(0, -.08 * Math.abs(wave(t, 2.2))), M.rot(6 * wave(t, 2.2), ...L.deco.feet));
+      if (every('n', .55, t)) { const s = Math.random() < .5 ? -1 : 1, p = M.ap(fig, [s * (1.2 + Math.random() * .9), -1.4 - Math.random()]); note(p[0], p[1], ['#E4572E', '#17BEBB', '#FFC914', '#76B041'][Math.floor(t * 3) % 4]); }
+      const sk = VX(L, 'skirt', 0);
+      return { fig, p: { armL: M.rot(-20 * wave(t, 4.4), ...L.deco.armLPivot), armR: M.rot(18 * wave(t, 4.4, 1.2), ...L.deco.armRPivot), skirt: M.scale(1 + .06 * wave(t, 4.4), 1, sk[0], sk[1]) } };
+    },
+  },
+  boat: {
+    init(L) { return { w1: el('path', { fill: 'none', stroke: '#17BEBB', 'stroke-width': .08, 'stroke-linecap': 'round' }, fxL), w2: el('path', { fill: 'none', stroke: '#17BEBB', 'stroke-width': .06, 'stroke-linecap': 'round', opacity: .5 }, fxL) }; },
+    step(t, L, st) {
+      const y = L.deco.waterY, mk = (y0, a, f, ph) => { let d = ''; for (let x = -3.4; x <= 3.41; x += .1) d += (d ? 'L' : 'M') + x.toFixed(2) + ' ' + (y0 + a * Math.sin(x * f - t * 2.4 + ph)).toFixed(3); return d; };
+      st.w1.setAttribute('d', mk(y + .05, .09, 2.3, 0)); st.w2.setAttribute('d', mk(y + .32, .07, 2.9, 2));
+      return { fig: M.mul(M.tr(.25 * wave(t, .6), .07 * wave(t, 1.4, 1)), M.rot(5 * wave(t, 1.4), ...L.deco.keel)) };
+    },
+  },
+  house: {
+    init(L) { return { win: L.deco.windows.map(([x, y, w, h]) => el('rect', { x, y, width: w, height: h, rx: .06, fill: '#F7F3E8', stroke: '#2E282A', 'stroke-width': .04 }, decoL)), lit: false }; },
+    step(t, L, st) {
+      const p = (t % 3.2) / 3.2;
+      const a = p < .55 ? -32 * Math.sin(Math.PI * p / .55) ** 1.4 : p < .68 ? 4 * Math.sin(Math.PI * (p - .55) / .13) : 0;
+      if (p > .12 && !st.lit) { st.lit = true; st.win.forEach(r => { r.setAttribute('fill', '#FFC914'); r.setAttribute('filter', 'url(#glow)'); }); }
+      const lid = M.rot(a, ...L.deco.hinge);
+      if (every('s', .45, t)) {
+        const c = M.ap(lid, L.deco.smoke), dx = (Math.random() - .5) * .3;
+        fx('circle', { cx: c[0], cy: c[1], r: .12, fill: '#8C8287' }, 2.2, (e, k) => {
+          e.setAttribute('cy', c[1] - .25 - k * 1.7); e.setAttribute('cx', c[0] + dx + k * .5); e.setAttribute('r', .12 + k * .32); e.setAttribute('opacity', .55 * (1 - k)); });
+      }
+      return { p: { roof1: lid, roof2: lid, roof3: lid, roof4: lid, chimney: lid } };
+    },
+  },
+  bird: {
+    init(L) {
+      const h = L.deco.heading, st = { phi: Math.atan2(h[1], h[0]) * 180 / Math.PI + 90, eye: eyeAt(L.deco.eye, .07), lines: [] };
+      for (let i = 0; i < 4; i++) st.lines.push(el('line', { stroke: '#2E282A', 'stroke-width': .05, 'stroke-linecap': 'round', opacity: .55, 'stroke-dasharray': '.5 .35' }, decoL));
+      return st;
+    },
+    step(t, L, st) {
+      const h = L.deco.heading, u = ((t * .9 + 4.4) % 8.8) - 4.4, op = 1 - Math.min(1, Math.max(0, (Math.abs(u) - 3.4) / 1));
+      const fig = M.tr(h[0] * u + .2 * wave(t, 1.1) * h[1], h[1] * u + .2 * wave(t, 1.1));
+      const s = .58 + .42 * Math.cos(t * 7.5);
+      const flap = c => M.mul(M.rot(st.phi, ...c), M.mul(M.scale(s, 1, ...c), M.rot(-st.phi, ...c)));
+      const back = [-h[0], -h[1]], side = [-h[1], h[0]];
+      st.lines.forEach((ln, i) => {
+        const o = (i - 1.5) * .55, x0 = back[0] * 2.3 + side[0] * o, y0 = back[1] * 2.3 + side[1] * o, len = 1 + .4 * Math.sin(t * 9 + i);
+        ln.setAttribute('x1', x0); ln.setAttribute('y1', y0); ln.setAttribute('x2', x0 + back[0] * len); ln.setAttribute('y2', y0 + back[1] * len);
+        ln.setAttribute('stroke-dashoffset', -t * 3);
+      });
+      return { fig, op, p: { wingL: flap(L.deco.wingLPivot), wingR: flap(L.deco.wingRPivot) } };
+    },
+  },
+};
+
+intro();
+window.ToyEmbed?.ready?.();
+}
+</script>
+</body>
+</html>
