@@ -80,7 +80,7 @@ function renderGallery() {
     return { p, runs };
   }).filter(({ runs }) => runs.length);
   hoverCell = focusCell = null;
-  stopPreview();
+  stopPreview({ clearCache: true });
   coverObserver.disconnect();
   groups.classList.toggle('is-filtered', filtered);
   groups.style.setProperty('--columns', columns);
@@ -124,7 +124,11 @@ gallery.addEventListener('click', e => {
 
 /* A sustained hover or keyboard focus can mount one passive work. */
 const canHover = matchMedia('(hover: hover) and (pointer: fine)');
-let timer = 0, hoverCell = null, focusCell = null, wanted = null, livePreview = null;
+const MAX_PREVIEW_CACHE = 3;
+const prefetched = new Set();
+const previewCache = new Map();
+const supportsPrefetch = document.createElement('link').relList?.supports?.('prefetch');
+let timer = 0, hoverCell = null, focusCell = null, wanted = null, liveCell = null, livePreview = null;
 const allowAutoplay = () => !Home.reducedMotion && !navigator.connection?.saveData;
 const playable = target => target?.closest?.('.work-link') ?? null;
 const previewResize = new ResizeObserver(([entry]) => {
@@ -138,28 +142,78 @@ const previewViewport = new IntersectionObserver(entries => {
     stopPreview();
   }
 });
-function stopPreview() {
+function prefetchWork(href) {
+  if (!href || prefetched.has(href) || location.protocol === 'file:') return;
+  prefetched.add(href);
+  if (supportsPrefetch) {
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = href;
+    document.head.append(link);
+  } else {
+    fetch(href, { priority: 'low', credentials: 'same-origin' }).catch(() => prefetched.delete(href));
+  }
+}
+function stopPreview({ clearCache = false } = {}) {
   clearTimeout(timer);
   wanted = null;
   previewViewport.disconnect();
-  if (!livePreview) return;
-  previewResize.disconnect();
-  Home.removeLive(livePreview);
-  livePreview = null;
+  if (livePreview) {
+    previewResize.disconnect();
+    if (!clearCache && livePreview.ready && liveCell?.isConnected) {
+      Home.activateLive(livePreview, false);
+      livePreview.frame.classList.add('is-resting');
+      previewCache.delete(liveCell);
+      previewCache.set(liveCell, livePreview);
+      while (previewCache.size > MAX_PREVIEW_CACHE) {
+        const [oldCell, oldLive] = previewCache.entries().next().value;
+        previewCache.delete(oldCell);
+        Home.removeLive(oldLive);
+      }
+    } else {
+      previewCache.delete(liveCell);
+      Home.removeLive(livePreview);
+    }
+    livePreview = null;
+    liveCell = null;
+  }
+  if (clearCache) {
+    for (const live of previewCache.values()) Home.removeLive(live);
+    previewCache.clear();
+  }
 }
 function updatePreview() {
   const allowed = !openId && !document.hidden && allowAutoplay();
   const next = allowed ? hoverCell || focusCell : null;
   if (wanted === next) return;
-  stopPreview();
+  stopPreview({ clearCache: !allowAutoplay() });
   if (!next) return;
   wanted = next;
   previewViewport.observe(next);
+  if (previewCache.has(next)) {
+    timer = setTimeout(() => {
+      const cached = previewCache.get(next);
+      if (!cached) return;
+      previewCache.delete(next);
+      previewCache.set(next, cached);
+      const host = next.querySelector('.work-media');
+      liveCell = next;
+      livePreview = cached;
+      Home.sizeLive(cached, host.clientWidth);
+      cached.frame.classList.remove('is-resting');
+      Home.activateLive(cached, true);
+      previewResize.observe(host);
+    }, 60);
+    return;
+  }
+  prefetchWork(next.href);
   timer = setTimeout(() => {
     const host = next.querySelector('.work-media');
+    liveCell = next;
     livePreview = Home.mountLive(host, next.href, next.innerText);
     previewResize.observe(host);
-  }, 380);
+  }, 150);
 }
 gallery.addEventListener('pointerover', e => {
   if (!canHover.matches || e.pointerType === 'touch') return;
@@ -287,7 +341,7 @@ function show(id) {
   if (opening) {
     lastFocus = document.activeElement;
     hoverCell = focusCell = null;
-    stopPreview();
+    stopPreview({ clearCache: true });
     loupe.hidden = false;
     page.inert = true; document.body.style.overflow = 'hidden';
   }
