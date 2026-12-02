@@ -15,6 +15,36 @@ window.MODELS = [
 
 window.PROMPTS = [
   {
+    id: 'win95-os',
+    brief: { zh: 'Windows 95 复古桌面系统', en: 'Windows 95 retro OS' },
+    runs: {
+      'opus-5.5-max': {
+        title: { zh: 'Halcyon 95', en: 'Halcyon 95' },
+        medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
+        blurb: {
+          zh: '从 BIOS 自检到经典蓝绿桌面，内置文件管理器、终端、像素画板、扫雷、贪吃蛇、磁盘扫描与任务管理器。',
+          en: 'From BIOS POST to a classic teal desktop, with File Explorer, Terminal, Pixel Paint, Mines, Snake, ScanDisk, and Task Manager.',
+        },
+      },
+      'gpt-6.2-astra-max': {
+        title: { zh: 'RetroDesk 95', en: 'RetroDesk 95' },
+        medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
+        blurb: {
+          zh: '单文件复古像素桌面，配备虚拟磁盘、多级开始菜单、系统监视器、记事本、像素画板、扫雷与贪吃蛇。',
+          en: 'A single-file pixel desktop featuring a persistent virtual drive, cascading Start Menu, System Monitor, Notepad, Pixel Paint, Minesweeper, and Snake.',
+        },
+      },
+      'gemini-4-carbon-high': {
+        title: { zh: 'Gemini 95', en: 'Gemini 95' },
+        medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
+        blurb: {
+          zh: '怀旧 BIOS 启动进入 Windows 95 桌面，共享虚拟文件系统，畅玩 MS-DOS 终端、像素画板、扫雷与贪吃蛇 95。',
+          en: 'Boots from a retro BIOS into a Windows 95 desktop with a shared virtual filesystem, MS-DOS Prompt, Pixel Paint, Minesweeper, and Snake 95.',
+        },
+      },
+    },
+  },
+  {
     id: 'tangram-menagerie',
     brief: { zh: '七巧板拼图', en: 'Tangram puzzle' },
     runs: {

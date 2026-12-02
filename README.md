@@ -21,6 +21,7 @@ An open-source gallery of single-file interactive HTML toys created by **Claude*
 
 | Prompt ID | Topic | Works |
 | --- | --- | --- |
+| `win95-os` | Windows 95 retro OS | 3 |
 | `tangram-menagerie` | Tangram puzzle | 3 |
 | `sky-brick-isles` | Brick-built sky world | 3 |
 | `lighthouse-painting` | Lighthouse oil painting | 3 |
