@@ -13,6 +13,24 @@ window.MODELS = [
   { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon High', short: 'Carbon 4', vendor: 'Google', color: '#3d8b5a' },
 ];
 
+// The page and scripts/prepare-gallery.mjs share these sizes so the preloads
+// and the rendered cards select the same cover. Keep gaps in sync with index.html.
+window.GALLERY_GRID = (() => {
+  const columns = Math.min(window.MODELS.length, 4);
+  const compactColumns = Math.min(columns, 2);
+  const gaps = (columns - 1) * 20;
+  const compactGaps = (compactColumns - 1) * 20;
+  const mobileGaps = (compactColumns - 1) * 12;
+  const wide = `min(calc(${92 / columns}vw - ${gaps / columns}px), ${(1440 - gaps) / columns}px)`;
+  const tablet = `(max-width: 1100px) calc(${92 / compactColumns}vw - ${compactGaps / compactColumns}px)`;
+  const mobile = `calc(${100 / compactColumns}vw - ${(32 + mobileGaps) / compactColumns}px)`;
+  return {
+    columns, compactColumns,
+    sizes: `(max-width: 760px) ${mobile}, ${tablet}, ${wide}`,
+    comparisonSizes: `(max-width: 760px) calc(100vw - 32px), ${tablet}, ${wide}`,
+  };
+})();
+
 window.PROMPTS = [
   {
     id: 'win95-os',

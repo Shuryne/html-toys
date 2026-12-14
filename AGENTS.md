@@ -14,6 +14,7 @@ See [README.md](README.md) for repository layout, local preview (`sh scripts/dev
 - Keep works self-contained so they run standalone; any external font or asset should degrade gracefully offline.
 - Call `try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}` in `<head>` before any animation starts so `public/assets/home.js` can pause/resume `requestAnimationFrame` and scale the preview iframe.
 - Call `window.ToyEmbed?.ready?.()` once the first frame is painted so the live preview replaces the cover.
+- If rendering cannot start (e.g. WebGL is unavailable), call `window.ToyEmbed?.unavailable?.()` to keep the cover visible and let other comparisons start.
 - Size Canvas/WebGL buffers with `window.ToyEmbed?.pixelRatio ?? (window.devicePixelRatio || 1)`.
 - Register any `AudioContext` via `window.ToyEmbed?.trackAudio?.(ctx)` so audio suspends automatically when the preview is inactive.
 - Optional embed state: `window.ToyEmbed?.active`, `window.ToyEmbed?.autoplay`, and the `toyvisibilitychange` window event.

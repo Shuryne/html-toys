@@ -175,6 +175,11 @@
         notifyPrepared(live);
         if (live.active) reveal();
       },
+      unavailable() {
+        // Leave the cover visible without holding up the other works.
+        live.frame.hidden = true;
+        notifyPrepared(live);
+      },
       trackAudio(context) { audio.add(context); },
     };
     live.resize = () => win.dispatchEvent(new win.Event('resize'));

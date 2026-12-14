@@ -46,11 +46,9 @@ function coverImage(id, model, sizes, { deferred = false, priority = 'auto' } = 
   return `<img ${prefix}src="${src}" ${prefix}srcset="${sources}" sizes="${sizes}" fetchpriority="${priority}" alt="" decoding="async" width="1200" height="750">`;
 }
 
-function coverSizes(columns, mobileColumns) {
-  const gaps = (columns - 1) * 20;
-  const mobileGaps = (mobileColumns - 1) * 12;
-  return `(max-width: 760px) calc(${100 / mobileColumns}vw - ${(32 + mobileGaps) / mobileColumns}px), min(calc(${92 / columns}vw - ${gaps / columns}px), ${(1440 - gaps) / columns}px)`;
-}
+const { columns, compactColumns, sizes, comparisonSizes } = window.GALLERY_GRID;
+document.documentElement.style.setProperty('--columns', columns);
+document.documentElement.style.setProperty('--compact-columns', compactColumns);
 
 let selectedModel = '';
 const gallery = document.getElementById('gallery');
@@ -72,8 +70,6 @@ function renderModelFilter() {
 }
 
 function renderGallery() {
-  const columns = Math.min(Home.models().length, 3), mobileColumns = Math.min(columns, 2);
-  const sizes = coverSizes(columns, mobileColumns);
   const filtered = Boolean(selectedModel);
   const workGroups = Home.prompts().map(p => {
     const runs = Home.runs(p.id).filter(({ model, run }) => !filtered || (model.id === selectedModel && run));
@@ -83,8 +79,6 @@ function renderGallery() {
   stopPreview({ clearCache: true });
   coverObserver.disconnect();
   groups.classList.toggle('is-filtered', filtered);
-  groups.style.setProperty('--columns', columns);
-  groups.style.setProperty('--mobile-columns', mobileColumns);
 
   const firstRow = filtered ? columns : 1;
   groups.innerHTML = workGroups.map(({ p, runs }, ri) => {
@@ -302,19 +296,16 @@ Home.motion.addEventListener('change', updatePreview);
 
 function fillLoupe(play = Boolean(comparison)) {
   const p = Home.find(openId), runs = Home.runs(openId), all = Home.prompts(), i = all.indexOf(p);
-  const columns = Math.min(runs.length, 3);
-  const sizes = coverSizes(columns, 1);
   stopComparison();
   document.getElementById('lt').textContent = L(p.brief);
   document.getElementById('lprev').disabled = i === 0;
   document.getElementById('lnext').disabled = i === all.length - 1;
-  spread.style.setProperty('--columns', columns);
   spread.innerHTML = runs.map(({ model: m, run: r }) => {
     if (!r) return `<article><div class="work-media empty">${Home.t('notYet')}</div>
       <div class="note"><h3 class="work-title">${esc(m.name)}</h3></div></article>`;
     const name = workName(r, m), href = Home.href(p.id, m.id);
     return `<article>
-      <div class="work-media">${coverImage(p.id, m.id, sizes)}</div>
+      <div class="work-media">${coverImage(p.id, m.id, comparisonSizes)}</div>
       <div class="note">
         <div class="note-heading">
           <div><h3 class="work-title">${esc(L(r.title))}</h3>
