@@ -10,6 +10,7 @@
 window.MODELS = [
   { id: 'opus-5.5-max', name: 'Claude Opus 5.5 Max', short: 'Opus 5.5', vendor: 'Anthropic', color: '#c8553d' },
   { id: 'gpt-6.2-astra-max', name: 'GPT 6.2 Astra Max', short: 'Astra 6.2', vendor: '', color: '#2f6fb3' },
+  { id: 'gpt-6.3-astra-ultra', name: 'GPT 6.3 Astra Ultra', short: 'Astra 6.3', vendor: '', color: '#8054b1' },
   { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon High', short: 'Carbon 4', vendor: 'Google', color: '#3d8b5a' },
 ];
 
@@ -52,6 +53,14 @@ window.PROMPTS = [
           en: 'A single-file pixel desktop featuring a persistent virtual drive, cascading Start Menu, System Monitor, Notepad, Pixel Paint, Minesweeper, and Snake.',
         },
       },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: 'Retro 95', en: 'Retro 95' },
+        medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
+        blurb: {
+          zh: '在像素画板里给落日添几颗星，存进虚拟磁盘，再到终端里找出刚改过的文件。',
+          en: 'Paint a few stars over the sunset in Pixel Paint, save it to the virtual disk, then find your file in the terminal.',
+        },
+      },
       'gemini-4-carbon-high': {
         title: { zh: 'Gemini 95', en: 'Gemini 95' },
         medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
@@ -80,6 +89,14 @@ window.PROMPTS = [
         blurb: {
           zh: '绘本风拼图垫配底部印章册，拖动、旋转、翻面拼满八幅剪影，收集每一关的动物印章。',
           en: 'A picture-book puzzle mat with a stamp booklet below. Drag, rotate, and flip the seven tans to solve all eight silhouettes.',
+        },
+      },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '七巧动物园', en: 'Tangram Menagerie' },
+        medium: { zh: 'SVG 与合成音效', en: 'SVG, synthesized sound' },
+        blurb: {
+          zh: '从天鹅到飞鸟，八幅剪影里还藏着舞者、帆船和小屋。每拼好一幅，就能在下方集到一枚印章。',
+          en: 'Fit seven pieces into eight silhouettes, from a swan to a dancer and a sailboat. Each puzzle earns a stamp.',
         },
       },
       'gemini-4-carbon-high': {
@@ -112,6 +129,14 @@ window.PROMPTS = [
           en: 'A little steam train runs between three brick islands, the windmill, the post office and the lighthouse, while a balloon drifts through the clouds.',
         },
       },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '云上邮车', en: 'Sky Mail Express' },
+        medium: { zh: 'Three.js（WebGL2）', en: 'Three.js (WebGL2)' },
+        blurb: {
+          zh: '小火车驶出钟楼车站，沿着云间铁桥开往风车和灯塔。拖动环看三座积木岛，双击回到跟拍镜头。',
+          en: 'Follow a mail train from the clock tower across cloud bridges to a windmill and a lighthouse. Drag to orbit the islands and double-click to rejoin the ride.',
+        },
+      },
       'gemini-4-carbon-high': {
         title: { zh: '穿云号', en: 'Cloudpiercer Railway' },
         medium: { zh: 'Three.js（WebGL）', en: 'Three.js (WebGL)' },
@@ -140,6 +165,14 @@ window.PROMPTS = [
         blurb: {
           zh: '二十五秒里，一幅风暴中的灯塔油画从底稿一路画到完成，灯塔的光束扫过翻涌的海面。',
           en: 'In twenty-five seconds a storm-lit lighthouse is painted from underdrawing to finish, its beam sweeping across the heaving sea.',
+        },
+      },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '风暴中的灯塔', en: 'Lighthouse in a Storm' },
+        medium: { zh: 'Canvas 2D', en: 'Canvas 2D' },
+        blurb: {
+          zh: '从炭笔起稿到最后一束灯光，二十五秒画出暗礁、碎浪与逆风的帆船。暂停后可逐笔细看。',
+          en: 'In twenty-five seconds, charcoal lines give way to breaking waves, a lone sail and a beam of light. Pause to step through each brushstroke.',
         },
       },
       'gemini-4-carbon-high': {
@@ -172,6 +205,14 @@ window.PROMPTS = [
           en: 'A pen plotter draws a mountain landscape in blue ballpoint while a ledger on the right tallies strokes and distance, layer by layer.',
         },
       },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '2号绘图仪', en: 'Plotter No. 2' },
+        medium: { zh: 'Canvas 2D、SVG 与合成音效', en: 'Canvas 2D, SVG, synthesized sound' },
+        blurb: {
+          zh: '转动旋钮，听步进电机换挡，蓝色圆珠笔沿着山脊排线。点一下纸面，笔头会折回来补一只飞鸟。',
+          en: 'Turn the speed dial and listen to the motors as a blue ballpoint shades the ridges. Tap the paper and the pen doubles back to add a bird.',
+        },
+      },
       'gemini-4-carbon-high': {
         title: { zh: '2号绘图仪', en: 'Plotter No. 2' },
         medium: { zh: 'Canvas 2D 与合成音效', en: 'Canvas 2D, synthesized sound' },
@@ -200,6 +241,14 @@ window.PROMPTS = [
         blurb: {
           zh: '一台新拟态唱机和一份五首曲目的播放队列，没有声音，频谱却随节拍起伏。',
           en: 'A neumorphic turntable with a five-track queue. There is no sound, yet the spectrum moves with the beat.',
+        },
+      },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '索芙维尔播放器', en: 'Softwell Player' },
+        medium: { zh: 'CSS、SVG 与 Canvas 2D', en: 'CSS, SVG, Canvas 2D' },
+        blurb: {
+          zh: '五张插画封面对应五种节拍。切换曲目，唱片标签和频谱跟着变色，整台唱机始终无声。',
+          en: 'Five illustrated covers, five rhythms. Pick a track to change the record label and the pulse of the visualizer on this silent turntable.',
         },
       },
       'gemini-4-carbon-high': {
@@ -232,6 +281,14 @@ window.PROMPTS = [
           en: 'A harbour that breathes with the tide. Dawn, afternoon and night are three pre-painted layers, with boats, an airship and people moving across them.',
         },
       },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '风栖湾', en: 'Helio Bay' },
+        medium: { zh: 'Canvas 2D 像素画', en: 'Canvas 2D pixel art' },
+        blurb: {
+          zh: '树荫下，一位旅人和猫望向海湾。列车穿过花园城市的拱桥，飞艇从高处缓缓飞过。',
+          en: 'A traveler and a cat watch the bay from the shade. A train crosses the arches of a garden city as an airship drifts overhead.',
+        },
+      },
       'gemini-4-carbon-high': {
         title: { zh: '翠曦港城', en: 'Heliosia' },
         medium: { zh: 'Canvas 2D 像素画', en: 'Canvas 2D pixel art' },
@@ -262,6 +319,14 @@ window.PROMPTS = [
           en: 'Orbis Drawing Plate No. 7: a graduated ring, a parameter card you can type into, and rosettes layered in several inks.',
         },
       },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '万花尺工作室', en: 'Spirograph Studio' },
+        medium: { zh: 'Canvas 2D 与 SVG', en: 'Canvas 2D, SVG' },
+        blurb: {
+          zh: '朱红与普鲁士蓝的花纹在 Orbis 第 7 号绘图盘上交叠。调节齿数和笔孔，叠画新图层，再隐藏齿轮看成稿。',
+          en: 'Vermilion and Prussian blue overlap on Orbis Drawing Plate No. 7. Change the teeth and pen position, add a layer, then hide the gears to see the print.',
+        },
+      },
       'gemini-4-carbon-high': {
         title: { zh: '万花尺工作室', en: 'Spirograph Studio' },
         medium: { zh: 'Canvas 2D', en: 'Canvas 2D' },
@@ -290,6 +355,14 @@ window.PROMPTS = [
         blurb: {
           zh: '苔石、枫叶和瀑布围着一池清水，锦鲤在睡莲间游动。点「投喂锦鲤」，看它们聚拢过来。',
           en: 'Mossy rocks, maples and a waterfall frame a clear pond where koi drift among lilies. Press Feed and they gather round.',
+        },
+      },
+      'gpt-6.3-astra-ultra': {
+        title: { zh: '锦鲤池 · 听泉', en: 'Koi Pond · Listening to the Spring' },
+        medium: { zh: 'Three.js（WebGL2）与合成水声', en: 'Three.js (WebGL2), synthesized water sounds' },
+        blurb: {
+          zh: '沿着睡莲和苔石环看池塘，打开水声听瀑布落下。撒一把鱼食，看锦鲤游到水面。',
+          en: 'Orbit a pond edged with lilies and mossy stones. Turn on the waterfall sounds and scatter food to bring the koi to the surface.',
         },
       },
       'gemini-4-carbon-high': {

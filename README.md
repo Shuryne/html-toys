@@ -11,7 +11,7 @@ An open-source gallery of single-file interactive HTML toys created by **Claude*
 
 ## Features
 
-- **Same prompt, multiple models** — Compare how Claude Opus 5.5 Max, GPT 6.2 Astra Max, and Gemini 4 Carbon High interpret each creative brief.
+- **Same prompt, multiple models** — Compare how Claude Opus 5.5 Max, GPT 6.2 Astra Max, GPT 6.3 Astra Ultra, and Gemini 4 Carbon High interpret each creative brief.
 - **Self-contained works** — Every toy lives in a single standalone HTML file using SVG, Canvas 2D, WebGL/Three.js, CSS, and Web Audio.
 - **Live gallery previews** — Hover over cards to preview live embedded works, or open any piece full-screen.
 - **Bilingual UI & prompts** — Switch seamlessly between Chinese and English, including full original prompts for every topic.
@@ -21,15 +21,15 @@ An open-source gallery of single-file interactive HTML toys created by **Claude*
 
 | Prompt ID | Topic | Works |
 | --- | --- | --- |
-| `win95-os` | Windows 95 retro OS | 3 |
-| `tangram-menagerie` | Tangram puzzle | 3 |
-| `sky-brick-isles` | Brick-built sky world | 3 |
-| `lighthouse-painting` | Lighthouse oil painting | 3 |
-| `plotter-2` | Pen plotter | 3 |
-| `softwell-player` | Neumorphic music player | 3 |
-| `solarpunk-city` | Solarpunk city | 3 |
-| `spirograph-studio` | Geared spirograph | 3 |
-| `koi-pond` | Koi pond | 3 |
+| `win95-os` | Windows 95 retro OS | 4 |
+| `tangram-menagerie` | Tangram puzzle | 4 |
+| `sky-brick-isles` | Brick-built sky world | 4 |
+| `lighthouse-painting` | Lighthouse oil painting | 4 |
+| `plotter-2` | Pen plotter | 4 |
+| `softwell-player` | Neumorphic music player | 4 |
+| `solarpunk-city` | Solarpunk city | 4 |
+| `spirograph-studio` | Geared spirograph | 4 |
+| `koi-pond` | Koi pond | 4 |
 
 ## Local Preview
 
@@ -65,11 +65,12 @@ Then open <http://localhost:8787>. The script updates gallery media metadata in 
 ## Contributing a Prompt or Work
 
 1. Add matching prompts at `prompts/zh/<prompt-id>.md` and `prompts/en/<prompt-id>.md` (if adding a new topic).
-2. Place each standalone HTML work at `public/works/<prompt-id>/<model-id>.html`.
+2. Place each standalone HTML work at `public/works/<prompt-id>/<model-id>.html`. Add the [ToyEmbed hooks](AGENTS.md#works--toyembed-integration) to enable live previews and synchronized playback.
 3. Add a 1200px-wide 16:10 WebP cover at `public/covers/<prompt-id>/<model-id>.webp` (plus optional `-384.webp`, `-576.webp`, and `-864.webp` variants).
-4. Register the prompt/run in `public/assets/toys.js` and run:
+4. Register any new model in `MODELS` and add the bilingual run to each matching prompt in `public/assets/toys.js`. Regenerate and check the gallery metadata.
    ```sh
    node scripts/prepare-gallery.mjs
+   node scripts/prepare-gallery.mjs --check
    ```
 
 See [AGENTS.md](AGENTS.md) for embed hooks (`ToyEmbed`), naming conventions, and maintenance details.
