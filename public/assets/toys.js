@@ -17,18 +17,27 @@ window.MODELS = [
 // The page and scripts/prepare-gallery.mjs share these sizes so the preloads
 // and the rendered cards select the same cover. Keep gaps in sync with index.html.
 window.GALLERY_GRID = (() => {
+  const isRail = window.MODELS.length > 4;
   const columns = Math.min(window.MODELS.length, 4);
   const compactColumns = Math.min(columns, 2);
   const gaps = (columns - 1) * 20;
   const compactGaps = (compactColumns - 1) * 20;
   const mobileGaps = (compactColumns - 1) * 12;
-  const wide = `min(calc(${92 / columns}vw - ${gaps / columns}px), ${(1440 - gaps) / columns}px)`;
-  const tablet = `(max-width: 1100px) calc(${92 / compactColumns}vw - ${compactGaps / compactColumns}px)`;
-  const mobile = `calc(${100 / compactColumns}vw - ${(32 + mobileGaps) / compactColumns}px)`;
+  const wide = isRail
+    ? 'clamp(285px, calc((92vw - 80px) / 4.2), 332px)'
+    : `min(calc(${92 / columns}vw - ${gaps / columns}px), ${(1440 - gaps) / columns}px)`;
+  const tablet = isRail
+    ? '(max-width: 1100px) calc((92vw - 40px) / 2.25)'
+    : `(max-width: 1100px) calc(${92 / compactColumns}vw - ${compactGaps / compactColumns}px)`;
+  const mobile = isRail
+    ? 'calc((100vw - 44px) / 1.28)'
+    : `calc(${100 / compactColumns}vw - ${(32 + mobileGaps) / compactColumns}px)`;
+  const loupeWide = 'min(calc(30.67vw - 13.33px), 467px)';
+  const loupeTablet = '(max-width: 1100px) calc(46vw - 10px)';
   return {
-    columns, compactColumns,
+    isRail, columns, compactColumns,
     sizes: `(max-width: 760px) ${mobile}, ${tablet}, ${wide}`,
-    comparisonSizes: `(max-width: 760px) calc(100vw - 32px), ${tablet}, ${wide}`,
+    comparisonSizes: `(max-width: 760px) calc(100vw - 32px), ${loupeTablet}, ${loupeWide}`,
   };
 })();
 
