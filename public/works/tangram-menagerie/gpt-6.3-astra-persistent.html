@@ -1,0 +1,3657 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3E8">
+<title>tangram menagerie · 七巧动物园</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23E4572E' d='M3 3H45L24 24Z'/%3E%3Cpath fill='%2317BEBB' d='M3 3V45L24 24Z'/%3E%3Cpath fill='%23FFC914' d='M3 45H45V3Z'/%3E%3Cpath fill='%232E282A' d='M24 24L34.5 13.5V34.5Z'/%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #f7f3e8;
+  --ivory: #fffdf6;
+  --ink: #2e282a;
+  --red: #e4572e;
+  --teal: #17bebb;
+  --sun: #ffc914;
+  --leaf: #76b041;
+  --line: #d5cdbb;
+  --mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --round: 'Trebuchet MS', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --side: clamp(136px, 12vw, 195px);
+  --gap: clamp(18px, 2.25vw, 39px);
+  --circle: clamp(39px, 3.12vw, 50px);
+  --bar: clamp(40px, 4.9vh, 49px);
+  --pad: clamp(15px, 2.25vh, 27px);
+  --rail: 0;
+  --grain: none;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--round);
+  font-weight: 600;
+  -webkit-text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: var(--grain);
+  background-size: 235px;
+  opacity: 0.54;
+  mix-blend-mode: multiply;
+}
+button {
+  font: inherit;
+  line-height: 1;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  display: inline-flex;
+  position: relative;
+}
+button:focus-visible {
+  outline: 3px solid #008986;
+  outline-offset: 4px;
+}
+button:disabled {
+  pointer-events: none;
+}
+svg {
+  display: block;
+  overflow: visible;
+}
+.library {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.icon {
+  color: inherit;
+  width: 1.3em;
+  height: 1.3em;
+  stroke: currentColor;
+  stroke-width: 2.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#game {
+  height: 100%;
+  height: 100dvh;
+  width: min(92.6%, 1600px, max(1040px, 169vh));
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 45px);
+  padding: clamp(15px, 3.35vh, 45px) 2px clamp(15px, 2.8vh, 34px);
+}
+h1 {
+  margin: 0 auto 0 0;
+  flex: 1;
+  min-width: 0;
+  max-width: min(42vw, 630px, 67vh);
+}
+.brand {
+  width: 100%;
+  color: var(--ink);
+  height: auto;
+}
+.passport,
+.tools,
+#stamps,
+.fraction {
+  display: flex;
+  align-items: center;
+}
+.passport {
+  gap: clamp(10px, 1.18vw, 21px);
+}
+.tools {
+  gap: clamp(10px, 1.03vw, 17px);
+}
+#stamps {
+  gap: clamp(5px, 0.61vw, 11px);
+}
+.stamp {
+  position: relative;
+  width: clamp(24px, 2.45vw, 41px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.7px dashed #b1a895;
+}
+.stamp svg {
+  width: 76%;
+  height: 76%;
+  opacity: 0;
+  fill: currentColor;
+}
+.stamp.earned {
+  border: 2px solid currentColor;
+  transform: rotate(var(--tilt));
+  box-shadow:
+    inset 0 0 0 1px var(--paper),
+    inset 0 0 0 1.8px currentColor;
+}
+.earned svg {
+  opacity: 1;
+}
+.stamp.imprint {
+  animation: stampIn 0.54s cubic-bezier(0.2, 0.8, 0.33, 1);
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(2.3) rotate(-25deg);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(var(--tilt)) scale(0.82);
+  }
+  70% {
+    transform: rotate(var(--tilt)) scale(1.1);
+  }
+  100% {
+    transform: rotate(var(--tilt)) scale(1);
+  }
+}
+.fraction {
+  font: 700 clamp(15px, 1.22vw, 20px) var(--mono);
+  gap: 0.2em;
+}
+.fraction span {
+  font-weight: 500;
+  color: #8c8287;
+}
+.circle,
+.pill,
+.handle {
+  background-color: var(--ivory);
+  border: 1.8px solid var(--ink);
+  border-radius: 99px;
+  transition:
+    background-color 0.15s,
+    transform 0.16s,
+    box-shadow 0.16s;
+}
+.circle {
+  width: var(--circle);
+  height: var(--circle);
+  font-size: calc(var(--circle) * 0.4);
+  background: transparent;
+}
+.tools .icon {
+  stroke-width: 2.2;
+}
+#sound[aria-pressed='true'] {
+  background: #95e5db;
+}
+main {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  column-gap: var(--gap);
+  min-height: 0;
+}
+#levels {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  row-gap: clamp(2px, 0.68vh, 9px);
+  padding: 1px 0;
+}
+.level {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 44% auto;
+  justify-content: normal;
+  column-gap: 6%;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  line-height: 1.25;
+  text-align: left;
+  font-size: clamp(16px, 1.32vw, 22px);
+  letter-spacing: 0.04em;
+}
+.level::before {
+  content: '';
+  background: transparent;
+  position: absolute;
+  z-index: -1;
+  inset: 2% 0;
+  border-radius: 22px;
+  transition: background 0.15s;
+}
+.level[aria-current='true']::before {
+  background: var(--sun);
+  transform: rotate(-1.35deg);
+  border-radius: 20px 23px 19px 22px/21px 19px 23px 19px;
+  box-shadow: 0 2px 0 #e6ab12;
+}
+.level .thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.sil {
+  width: 32%;
+  position: absolute;
+  left: 7%;
+  height: 68%;
+  max-height: 56px;
+  fill: currentColor;
+}
+.level .name {
+  grid-column: 2;
+  font-weight: 750;
+}
+.level .check {
+  display: none;
+}
+.level.done .check {
+  display: block;
+  color: #3a7735;
+  position: absolute;
+  right: 6%;
+  font-size: 0.8em;
+}
+.level[aria-current='true'].done .check {
+  color: var(--ink);
+}
+@keyframes wag {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-9deg) translateY(-3%);
+  }
+  53% {
+    transform: rotate(7deg) translateY(-5%);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+.mat {
+  isolation: isolate;
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--ivory);
+  box-shadow:
+    0 4px 0 #e1dac8,
+    0 7px 15px #664b2010;
+  border: 1.6px solid #d7cfbe;
+  overflow: hidden;
+  border-radius: clamp(22px, 2.32vw, 39px);
+  position: relative;
+  min-height: 0;
+}
+#field {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: default;
+  overflow: hidden;
+  outline: 0;
+}
+#field [data-piece] {
+  cursor: grab;
+}
+#field.dragging,
+#field.dragging * {
+  cursor: grabbing;
+}
+#field.busy [data-piece],
+#field.won [data-piece] {
+  cursor: default;
+}
+#field g:not([data-piece]),
+#field path {
+  pointer-events: none;
+}
+#field [data-piece] .face {
+  pointer-events: visiblePainted;
+}
+#field .pieceLine,
+#memory .pieceLine {
+  stroke-linejoin: round;
+  stroke-width: 1.15;
+  stroke: #fffdf6;
+  stroke-opacity: 0.84;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+#field .selectLine {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2.1;
+  opacity: 0;
+}
+#field .selected .selectLine {
+  opacity: 1;
+}
+#field .selected .pieceLine {
+  stroke-width: 5;
+  stroke-opacity: 0.95;
+}
+#field.dragging .selected .selectLine {
+  opacity: 0;
+}
+#field.dragging .selected .pieceLine {
+  stroke-width: 1.2;
+  stroke-opacity: 0.32;
+}
+#field .selected.byKey .selectLine {
+  stroke-dasharray: 5 3;
+  stroke-width: 2.7;
+}
+#field .lifting {
+  filter: url(#lift);
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: absolute;
+  top: var(--pad);
+  left: clamp(21px, 2.45vw, 45px);
+  right: clamp(16px, 1.86vw, 33px);
+  pointer-events: none;
+}
+.metrics,
+.metrics > span,
+.actions {
+  display: flex;
+  align-items: center;
+}
+.metrics {
+  gap: clamp(19px, 2.05vw, 37px);
+  font-size: clamp(15px, 1.23vw, 21px);
+  color: var(--ink);
+}
+.metrics > span {
+  gap: 0.45em;
+}
+.metrics .icon {
+  width: 1.18em;
+  height: 1.18em;
+}
+.metrics b,
+.metrics time {
+  font: 700 1em var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.metrics small {
+  font-size: 0.84em;
+  margin-left: -0.29em;
+}
+.actions {
+  gap: clamp(10px, 1.05vw, 18px);
+}
+.actions button {
+  pointer-events: auto;
+}
+.pill {
+  padding: 0 1.12em;
+  height: var(--bar);
+  font-size: clamp(14px, 1.13vw, 18px);
+  font-weight: 750;
+  gap: 0.45em;
+  box-shadow: 0 2px 0 var(--ink);
+}
+#hint,
+#gotIt {
+  background: var(--sun);
+}
+.pill .icon {
+  stroke-width: 2.2;
+}
+#handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.handle {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  height: 38px;
+  width: 38px;
+  margin: -19px 0 0 -19px;
+  box-shadow: 0 2px 0 var(--ink);
+  font-size: 17px;
+}
+.handle .icon {
+  stroke-width: 2.35;
+}
+#flip {
+  background: #e1f3bb;
+}
+#next {
+  background: var(--sun);
+  height: 46px;
+  font-size: 17px;
+}
+@media (hover: hover) {
+  .level:not([aria-current='true']):hover .sil {
+    animation: wag 0.48s ease-in-out;
+  }
+  .level:not([aria-current='true']):hover::before {
+    background: #efe9d7;
+  }
+  .circle:hover,
+  .handle:hover,
+  .pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .circle:hover,
+  .handle:hover {
+    background-color: #fffefa;
+  }
+  #field:not(.busy, .won, .dragging) [data-piece]:not(.selected):hover .face {
+    filter: brightness(1.04);
+  }
+}
+.pill:active,
+.circle:active,
+.handle:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.tray {
+  position: absolute;
+  inset: auto 0 0;
+  background: #f4efde80;
+  border-top: 1.5px dashed #cfc6af;
+  pointer-events: none;
+}
+.foliage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.foliage svg {
+  position: absolute;
+  bottom: -2px;
+  width: min(15%, 23vh);
+  height: auto;
+}
+.foliage .left {
+  left: -2px;
+}
+.foliage .right {
+  right: -2px;
+  width: min(13%, 20vh);
+}
+.finish {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  white-space: nowrap;
+  animation: finishIn 0.45s both;
+}
+@keyframes finishIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 13px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.caption {
+  position: relative;
+  transform: rotate(-1deg);
+  font:
+    700 clamp(18px, 1.68vw, 26px)/1.5 'Bradley Hand',
+    'Kaiti SC',
+    'STKaiti',
+    'KaiTi',
+    'Chalkboard SE',
+    cursive;
+  letter-spacing: 0.01em;
+}
+.caption svg {
+  position: absolute;
+  left: -1%;
+  bottom: -0.12em;
+  width: 102%;
+  height: 0.44em;
+  z-index: -1;
+}
+footer {
+  padding: clamp(19px, 3.05vh, 41px) 0 clamp(15px, 2.55vh, 31px) calc(var(--side) + var(--gap));
+  color: #625c59;
+  font-size: clamp(13px, 1vw, 16px);
+}
+footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 52px);
+}
+footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  white-space: nowrap;
+}
+footer .icon {
+  width: 1.48em;
+  height: 1.48em;
+}
+kbd {
+  font: 700 0.98em/1.15 var(--mono);
+  border-radius: 6px;
+  min-width: 1.85em;
+  padding: 0.22em 0.42em 0.14em;
+  display: inline-block;
+  text-align: center;
+  border: 1.25px solid #b3ad9e;
+  border-bottom-width: 2.5px;
+  background-color: #fffdf363;
+}
+.arrows {
+  font-family: system-ui, sans-serif;
+  padding: 0.09em 0.35em 0.24em;
+}
+.touch-keys {
+  display: none;
+}
+dialog {
+  max-width: min(92vw, 464px);
+  width: 100%;
+  max-height: 93dvh;
+  overflow: auto;
+  padding: 0;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 29px;
+  box-shadow: 0 5px 0 var(--ink);
+  background: var(--ivory);
+  text-align: center;
+}
+dialog::backdrop {
+  background: rgba(48, 40, 36, 0.32);
+}
+.guide-sheet {
+  padding: 30px 34px 32px;
+  background-image: var(--grain);
+  background-size: 320px;
+}
+#close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+#miniSquare {
+  width: 70px;
+  margin: 0 auto;
+  transform: rotate(-7deg);
+}
+h2 {
+  font-size: 26px;
+  margin: 12px 0 9px;
+}
+dialog p {
+  margin: 0;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: left;
+}
+.lessons {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 26px;
+}
+.lessons > div {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+}
+.lessons .icon {
+  position: relative;
+  top: 5px;
+}
+.lessons b {
+  font-weight: 800;
+}
+#gotIt {
+  width: 60%;
+}
+@media (max-width: 1080px) {
+  :root {
+    --side: 127px;
+    --gap: 15px;
+  }
+  #game {
+    width: 95%;
+  }
+  .level {
+    font-size: 16px;
+  }
+  .level[aria-current='true']::before,
+  .level::before {
+    border-radius: 17px;
+  }
+  .passport {
+    gap: 10px;
+  }
+  .stamp {
+    width: clamp(21px, 2.4vw, 28px);
+  }
+  header {
+    gap: 2vw;
+  }
+  footer > div {
+    gap: 2.45vw;
+  }
+  .foliage svg {
+    width: 14%;
+  }
+}
+@media (max-width: 760px), (max-width: 1050px) and (max-aspect-ratio: 10/11) {
+  :root {
+    --side: clamp(49px, 13.5vw, 90px);
+    --gap: clamp(7px, 2vw, 14px);
+    --circle: clamp(33px, 8.55vw, 42px);
+    --bar: clamp(33px, 5vh, 42px);
+    --pad: clamp(11px, 1.85vh, 18px);
+    --rail: 1;
+  }
+  #game {
+    width: 95.4%;
+    max-width: 850px;
+  }
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(9px, 1.85vh, 22px) 15px;
+    padding: clamp(11px, 2.3vh, 25px) 2px clamp(11px, 1.8vh, 24px);
+  }
+  h1 {
+    width: 100%;
+    max-width: 450px;
+  }
+  .tools {
+    justify-self: end;
+    gap: clamp(7px, 2vw, 15px);
+  }
+  .circle {
+    font-size: calc(var(--circle) * 0.44);
+  }
+  .passport {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: center;
+    gap: 4vw;
+  }
+  #stamps {
+    gap: clamp(6px, 2.72vw, 22px);
+  }
+  .stamp {
+    width: clamp(20px, 6.35vw, 35px);
+    border-width: 1.4px;
+  }
+  .fraction {
+    font-size: 14px;
+  }
+  #levels {
+    gap: clamp(2px, 0.4vh, 7px);
+  }
+  .level {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    font-size: clamp(12px, 3.18vw, 16px);
+    letter-spacing: 0;
+  }
+  .level::before,
+  .level[aria-current='true']::before {
+    border-radius: 15px;
+  }
+  .level .thumb {
+    position: relative;
+    height: 48%;
+    min-height: 0;
+  }
+  .sil {
+    width: 68%;
+    height: 100%;
+    left: 16%;
+  }
+  .level.done .check {
+    right: 3%;
+    top: 5%;
+    font-size: 10px;
+    background: var(--paper);
+    border-radius: 50%;
+  }
+  .level.done[aria-current='true'] .check {
+    background: var(--sun);
+  }
+  .mat {
+    border-radius: 21px;
+  }
+  .toolbar {
+    left: clamp(10px, 3.5vw, 21px);
+    right: clamp(10px, 3.2vw, 22px);
+  }
+  .metrics {
+    gap: clamp(10px, 2.7vw, 21px);
+    font-size: clamp(12px, 3.45vw, 17px);
+  }
+  .metrics > span {
+    gap: 4px;
+  }
+  .metrics small {
+    font-size: 0.84em;
+    margin: 0;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .pill {
+    font-size: clamp(12px, 3.4vw, 15px);
+    padding: 0 0.83em;
+    gap: 0.3em;
+  }
+  #hint .icon {
+    width: 1.26em;
+  }
+  .handle {
+    height: 39px;
+    width: 39px;
+    margin: -19.5px 0 0 -19.5px;
+  }
+  .foliage {
+    bottom: var(--tray-h);
+  }
+  .foliage svg {
+    width: min(21%, 12vh);
+  }
+  .foliage .right {
+    width: min(18%, 10vh);
+  }
+  footer {
+    padding: clamp(14px, 2.4vh, 25px) 0 clamp(9px, 1.65vh, 22px);
+    font-size: clamp(11px, 3.08vw, 16px);
+  }
+  .keyboard {
+    display: none;
+  }
+  .touch-keys {
+    display: flex;
+    gap: clamp(12px, 4.5vw, 30px);
+  }
+  footer span {
+    gap: 0.35em;
+  }
+  .finish {
+    height: var(--tray-h);
+    bottom: 0;
+    width: 100%;
+    flex-direction: column;
+    gap: clamp(15px, 2.5vh, 38px);
+  }
+  .caption {
+    font-size: clamp(16px, 4.2vw, 22px);
+  }
+  #next {
+    font-size: 16px;
+    padding: 0 1.3em;
+    gap: 10px;
+    height: 42px;
+  }
+  .guide-sheet {
+    padding: 25px;
+  }
+}
+@media (max-width: 486px) {
+  #reset span {
+    display: none;
+  }
+  #reset {
+    padding: 0;
+    width: var(--bar);
+  }
+  #reset .icon {
+    width: 1.4em;
+    height: 1.4em;
+  }
+}
+@media (max-width: 350px) {
+  #hint span {
+    display: none;
+  }
+  #hint {
+    width: var(--bar);
+    padding: 0;
+  }
+  .metrics {
+    gap: 7px;
+  }
+  .caption {
+    font-size: 14px;
+  }
+  .touch-keys {
+    gap: 10px;
+  }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 11/10) {
+  :root {
+    --circle: 32px;
+    --side: clamp(76px, 14vw, 111px);
+    --gap: 12px;
+    --bar: 31px;
+    --pad: 10px;
+    --rail: 0;
+  }
+  #game {
+    width: 96%;
+    max-width: 1100px;
+  }
+  header {
+    display: flex;
+    gap: 1.7vw;
+    padding: 9px 2px 10px;
+  }
+  h1 {
+    max-width: min(39vw, 58vh);
+  }
+  .passport {
+    gap: 8px;
+  }
+  #stamps {
+    gap: 0.59vw;
+  }
+  .stamp {
+    width: clamp(15px, 2.4vw, 25px);
+  }
+  .fraction {
+    font-size: 12px;
+  }
+  .level {
+    display: grid;
+    justify-content: normal;
+    font-size: clamp(11px, 2.24vh, 15px);
+    grid-template-columns: 45% 1fr;
+    gap: 4%;
+    border-radius: 12px;
+  }
+  .level .thumb {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+  }
+  .sil {
+    width: 31%;
+    left: 6%;
+    height: 73%;
+  }
+  .level::before,
+  .level[aria-current='true']::before {
+    border-radius: 10px;
+  }
+  #levels {
+    gap: 2px;
+  }
+  .toolbar {
+    left: 16px;
+    right: 14px;
+  }
+  .metrics {
+    font-size: 12px;
+    gap: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .pill {
+    font-size: 12px;
+    padding: 0 0.8em;
+  }
+  .mat {
+    border-radius: 17px;
+  }
+  .finish {
+    height: auto;
+    bottom: 5%;
+    flex-direction: row;
+    gap: 18px;
+  }
+  .caption {
+    font-size: 16px;
+  }
+  #next {
+    height: 32px;
+    font-size: 13px;
+  }
+  footer {
+    padding: 12px 0 8px calc(var(--side) + var(--gap));
+    font-size: 11px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  #game {
+    padding-bottom: max(11px, env(safe-area-inset-bottom));
+  }
+  footer {
+    display: none;
+  }
+  header {
+    padding: 6px 0 7px;
+  }
+  .handle {
+    width: 31px;
+    height: 31px;
+    margin: -15.5px 0 0 -15.5px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.mat.lit {
+  background-color: #fff2b5;
+}
+
+@media (max-height: 735px) {
+  .guide-sheet {
+    padding: 19px 23px 22px;
+  }
+  #miniSquare {
+    width: 48px;
+  }
+  h2 {
+    font-size: 22px;
+    margin: 7px 0;
+  }
+  dialog p {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .lessons {
+    gap: 10px;
+    margin: 14px 0 17px;
+  }
+  .lessons > div {
+    gap: 10px;
+  }
+  .lessons .icon {
+    width: 18px;
+    height: 18px;
+    top: 3px;
+  }
+}
+@media (max-width: 375px) and (max-height: 635px) {
+  .guide-sheet {
+    padding: 14px 17px 18px;
+  }
+  #miniSquare {
+    width: 40px;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 5px 0;
+  }
+  dialog p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .lessons {
+    gap: 7px;
+    margin: 10px 0 12px;
+  }
+  .lessons > div {
+    gap: 8px;
+  }
+  #close {
+    width: 31px;
+    height: 31px;
+    top: 11px;
+    right: 11px;
+  }
+}
+@media (min-width: 560px) and (max-height: 520px) {
+  dialog {
+    max-width: min(94vw, 680px);
+    border-radius: 22px;
+  }
+  .guide-sheet {
+    padding: 14px 22px 18px;
+  }
+  #miniSquare {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    width: 41px;
+  }
+  #close {
+    width: 30px;
+    height: 30px;
+    top: 12px;
+    right: 15px;
+  }
+  h2 {
+    margin: 0 0 5px;
+    font-size: 21px;
+  }
+  .guide-sheet > p {
+    text-align: center;
+  }
+  .lessons {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 22px;
+    margin: 16px 0;
+  }
+  dialog p {
+    font-size: 13px;
+    line-height: 1.53;
+  }
+  #gotIt {
+    width: 35%;
+  }
+}
+
+@media (pointer: coarse) {
+  .keyboard {
+    display: none;
+  }
+  .touch-keys {
+    display: flex;
+  }
+}
+@media (pointer: coarse) and (max-width: 960px) and (max-height: 560px) and (min-aspect-ratio: 11/10) {
+  :root {
+    --rail: 2;
+  }
+  .foliage {
+    bottom: var(--tray-h);
+  }
+  .foliage .left {
+    width: min(11%, 18vh);
+  }
+  .foliage .right {
+    width: min(10%, 15vh);
+  }
+  .finish {
+    height: var(--tray-h);
+    width: 100%;
+    bottom: 0;
+    gap: 18px;
+    flex-direction: row;
+  }
+  .caption {
+    font-size: clamp(13px, 2.34vw, 18px);
+  }
+  .handle {
+    width: 35px;
+    height: 35px;
+    margin: -17.5px 0 0 -17.5px;
+    font-size: 14px;
+  }
+  #next {
+    height: 34px;
+    padding: 0 1em;
+    font-size: 14px;
+  }
+  #game {
+    width: min(96%, calc(100vw - 18px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+}
+
+.stamp:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .stamp.earned:not(:disabled):hover {
+    transform: rotate(0deg) scale(1.13);
+  }
+}
+#album {
+  max-width: min(540px, 92vw);
+}
+.postcard {
+  padding: 21px 21px 25px;
+  background-image: var(--grain);
+  background-size: 290px;
+}
+.album-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.album-head .circle {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+.seal {
+  width: 42px;
+  height: 42px;
+  transform: rotate(-9deg);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 0 0 2px var(--ivory),
+    inset 0 0 0 3px currentColor;
+}
+.seal svg {
+  fill: currentColor;
+  width: 67%;
+  height: 67%;
+}
+#replaySteps {
+  font: 600 14px var(--mono);
+}
+#album .caption {
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  font-size: clamp(15px, 4.05vw, 22px);
+}
+#memory {
+  width: 100%;
+  height: clamp(170px, 43vh, 332px);
+  margin: 1px auto 13px;
+  overflow: hidden;
+}
+#albumBack {
+  margin-top: 26px;
+  background: var(--sun);
+  min-width: 128px;
+}
+@media (max-height: 520px) {
+  #album {
+    max-width: min(500px, 90vw);
+  }
+  .postcard {
+    padding: 10px 12px 15px;
+  }
+  .album-head {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    top: 12px;
+  }
+  #memory {
+    width: 80%;
+    height: 49vh;
+    min-height: 123px;
+  }
+  .seal {
+    width: 32px;
+    height: 32px;
+  }
+  #album .caption {
+    font-size: 16px;
+  }
+  #albumBack {
+    margin-top: 15px;
+  }
+}
+</style>
+<script>try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}</script>
+</head>
+<body>
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="i-mute" viewBox="0 0 24 24">
+   <path d="M11.8 4.3 6.3 9H3v6h3.3l5.5 4.7zM16.3 9.5l5 5m0-5-5 5"/>
+  </symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24">
+   <path d="M11.8 4.3 6.3 9H3v6h3.3l5.5 4.7zM16 8.6q3.5 3.4 0 6.8m2.8-9.8q6.3 6.4 0 12.8"/>
+  </symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M7.8 8.1c0-5.4 8.5-5.4 8.5-.4 0 3.5-4.3 3.6-4.3 6.1" stroke-width="2.7"/><circle cx="12" cy="18.6" r="1.65" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24">
+   <path d="M12 2v20M8.8 5.2 12 2l3.2 3.2m-6.4 13.6L12 22l3.2-3.2M2 12h20M5.2 8.8 2 12l3.2 3.2m13.6-6.4L22 12l-3.2 3.2"/>
+  </symbol>
+  <symbol id="i-time" viewBox="0 0 24 24">
+   <circle cx="12" cy="12" r="9.6"/><path d="M12 6.6v5.6l3.4 2.1"/>
+  </symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+   <path d="M9.4 17c-.1-3-3.7-3.5-3.7-8.1a6.3 6.3 0 0 1 12.6 0c0 4.5-3.4 5-3.7 8.1ZM10 20.5h4"/>
+   <path d="M9.2 8.4c.2-1.3 1.2-2.3 2.4-2.5" stroke-width="1.65"/>
+  </symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24">
+   <path d="M3.6 10A8.7 8.7 0 1 1 5 17M3.6 4.5V10h5.6"/>
+  </symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24">
+   <path d="M20.4 10A8.7 8.7 0 1 0 19 17m1.4-12.5V10h-5.6"/>
+  </symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24">
+   <path d="M8.6 5 2 18h6.6zM15.4 5 22 18h-6.6z" stroke-width="1.7"/><path d="M12 2v20" stroke-dasharray="2 3" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24">
+   <path d="M8.3 13V4.5a1.6 1.6 0 0 1 3.2 0v6m0-2.4c.2-2.2 3.2-2.1 3.2.2v2.4m0-1.5c0-2.2 3.2-2.2 3.2.2v2.1m0-1c.3-2.1 3.2-2.1 3.2.4v2.8c0 5.3-2.7 8.1-7.2 8.1-2.7 0-4.3-.6-6.6-3.3l-4.2-5.1c-1.3-1.7.6-3.4 2.2-2.2L8.3 14" stroke-width="1.7"/>
+  </symbol>
+ </defs>
+</svg>
+<div id="game">
+ <header>
+  <h1>
+   <span class="sr">tangram menagerie · 七巧动物园</span>
+   <svg class="brand" viewBox="0 0 610 76" aria-hidden="true">
+    <g transform="translate(0 1)">
+     <path fill="#E4572E" d="M1 12h44v44Z"/>
+     <path fill="#FFC914" d="M45 12v44l22-22Z"/>
+     <path fill="#2E282A" d="M45 12 56 1l11 11-11 11Z"/>
+     <path fill="#E4572E" d="M67 12H56l11 11 11-11Z" transform="translate(0 -1)"/>
+     <circle cx="57.5" cy="8.8" r="2.5" fill="#fffdf7"/>
+     <path d="M32 51v14h6M45 51v14h6" fill="none" stroke="#2E282A" stroke-width="3.7" stroke-linejoin="round"/>
+     <path fill="#17BEBB" d="M1 56h44L23 34Z"/>
+    </g>
+    <g transform="translate(93 9) scale(0.865336)" fill="currentColor" fill-rule="evenodd">
+     <path transform="translate(0 0)" d="M5 2H16V12H24V21H16V33Q16 38 22 37L24 36.5V45.5C14 48 5 45 5 35V21H0V12H5Z"/>
+     <path transform="translate(24 0)" d="M25 12H36V46H25V42C18 51 0 46 0 29C0 12 17 6 25 16ZM25.5 29A7.3 7.7 0 1 0 10.9 29A7.3 7.7 0 1 0 25.5 29Z"/>
+     <path transform="translate(24 0)" fill="#E4572E" d="M13 32.8 18.2 23.7 23.5 32.8Z"/>
+     <path transform="translate(62.8 0)" d="M1 12H12V16C19 7 34 10 34 24V46H23V26Q23 20.5 18 20.5Q12 20.5 12 27V46H1Z"/>
+     <path transform="translate(99.5 0)" d="M25 12H36V43C36 58 19 66 3 55L7 47Q24 56 25 42V41C17 49 0 44 0 28C0 12 18 6 25 16ZM25.5 28.5A7.4 7.5 0 1 0 10.7 28.5A7.4 7.5 0 1 0 25.5 28.5Z"/>
+     <path transform="translate(138.5 0)" d="M1 12H12V18Q15.3 11 23 11.5V22.7C16 21.7 12 24 12 31V46H1Z"/>
+     <path transform="translate(162.0 0)" d="M25 12H36V46H25V42C18 51 0 46 0 29C0 12 17 6 25 16ZM25.5 29A7.3 7.7 0 1 0 10.9 29A7.3 7.7 0 1 0 25.5 29Z"/>
+     <path transform="translate(201.0 0)" d="M1 12H12V16C15 10 26 8.4 31 16.5C37 7.5 54.5 9 54.5 23V46H43.5V26Q43.5 20.5 38.6 20.5Q33 20.5 33 26.6V46H22V26Q22 20.5 17.4 20.5Q12 20.5 12 26.7V46H1Z"/>
+     <path transform="translate(275.0 0)" d="M1 12H12V16C15 10 26 8.4 31 16.5C37 7.5 54.5 9 54.5 23V46H43.5V26Q43.5 20.5 38.6 20.5Q33 20.5 33 26.6V46H22V26Q22 20.5 17.4 20.5Q12 20.5 12 26.7V46H1Z"/>
+     <path transform="translate(332.3 0)" d="M35 32H10.8C11.7 39 21 40.9 26 34.7L34.5 38.4C26 53.4 0 48 0 29C0 5 37 4.3 35 32ZM10.9 25.4H24.4C23 17.5 12.6 17.4 10.9 25.4Z"/>
+     <path transform="translate(369.8 0)" d="M1 12H12V16C19 7 34 10 34 24V46H23V26Q23 20.5 18 20.5Q12 20.5 12 27V46H1Z"/>
+     <path transform="translate(406.4 0)" d="M25 12H36V46H25V42C18 51 0 46 0 29C0 12 17 6 25 16ZM25.5 29A7.3 7.7 0 1 0 10.9 29A7.3 7.7 0 1 0 25.5 29Z"/>
+     <path transform="translate(406.4 0)" fill="#17BEBB" d="M13 32.8 18.2 23.7 23.5 32.8Z"/>
+     <path transform="translate(445.2 0)" d="M25 12H36V43C36 58 19 66 3 55L7 47Q24 56 25 42V41C17 49 0 44 0 28C0 12 18 6 25 16ZM25.5 28.5A7.4 7.5 0 1 0 10.7 28.5A7.4 7.5 0 1 0 25.5 28.5Z"/>
+     <path transform="translate(484.0 0)" d="M35 32H10.8C11.7 39 21 40.9 26 34.7L34.5 38.4C26 53.4 0 48 0 29C0 5 37 4.3 35 32ZM10.9 25.4H24.4C23 17.5 12.6 17.4 10.9 25.4Z"/>
+     <path transform="translate(521.3 0)" d="M1 12H12V18Q15.3 11 23 11.5V22.7C16 21.7 12 24 12 31V46H1Z"/>
+     <path transform="translate(546.3 0)" d="M.5 12H11.5V46H.5Z"/>
+     <path transform="translate(546.3 0)" fill="#E4572E" d="M-.8 8.2 6 -3 12.8 8.2Z"/>
+     <path transform="translate(561.3 0)" d="M35 32H10.8C11.7 39 21 40.9 26 34.7L34.5 38.4C26 53.4 0 48 0 29C0 5 37 4.3 35 32ZM10.9 25.4H24.4C23 17.5 12.6 17.4 10.9 25.4Z"/>
+    </g>
+   </svg>
+  </h1>
+  <div class="passport" role="group" aria-label="已盖章 0 关，共 8 关">
+   <div id="stamps"></div>
+   <span class="fraction"><b id="total">0</b><span>/</span>8</span>
+  </div>
+  <div class="tools">
+   <button class="circle" id="sound" type="button" aria-label="开启声音" title="开启声音" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg></button>
+   <button class="circle" id="help" type="button" aria-label="游戏说明" title="游戏说明" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
+  </div>
+ </header>
+ <main>
+  <section class="mat" aria-label="七巧板拼图垫">
+   <div class="tray" aria-hidden="true"></div>
+   <div class="foliage" aria-hidden="true"><svg class="left" viewBox="0 0 164 142">
+ <g fill="none" stroke="#524737" stroke-linecap="round">
+  <path d="M25 150Q38 102 30 44M64 152Q81 119 82 69" stroke-width="2.2"/>
+  <path d="M30 47 27.5 26M82 71l2-22" stroke-width="10" stroke="#b3653d"/>
+  <path d="M27.5 29 26 18M84 49l1-8" stroke-width="2"/>
+ </g>
+ <path fill="#8dbb49" d="M62 152C61 107 23 86 44 49 66 73 68 108 62 152Z"/>
+ <path fill="#169d92" d="M-3 144V58Q37 85 43 146Z"/>
+ <path fill="#85b644" d="M43 147Q52 82 112 79Q96 129 43 147Z"/>
+ <path fill="#315f4e" d="M-6 146V97Q50 101 60 146Z"/>
+ <path d="M2 110Q26 120 44 141M44 144Q64 114 92 97M64 144Q49 106 51 69" fill="none" stroke="#354d38" stroke-width="1.6" stroke-linecap="round"/>
+ <path fill="#29b9a6" d="M46 147Q76 111 138 118Q113 148 46 147Z"/>
+ <path fill="none" stroke="#326457" d="M56 144Q88 127 118 124" stroke-width="1.6" stroke-linecap="round"/>
+ <path fill="#e4572e" d="M112 107q2-10 10-8-3 8-10 8m-5-2q-6-4-1-11 5 6 1 11"/>
+</svg>
+<svg class="right" viewBox="0 0 152 120">
+ <path fill="#8abb44" d="M114 126C98 97 112 50 151 39Q159 86 114 126"/>
+ <path d="M117 121Q121 86 144 55M96 129Q78 105 71 80" stroke="#365541" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+ <g transform="translate(70 77) rotate(-12)" fill="#E4572E">
+  <path d="M-4-1C-22-6-9-16-2-5Q-8-24 4-17C9-13 3-6 3-5 18-18 19-2 7-2 24 4 10 14 5 4 9 23-7 17-2 6-12 20-20 6-6 3-22 5-19-10-4-1Z"/>
+  <circle r="4" fill="#ffc914"/>
+ </g>
+ <path fill="#14978a" d="M145 132Q72 130 90 69Q132 85 145 132"/>
+ <path fill="#2f6253" d="M152 75Q100 78 108 128H152Z"/>
+ <path fill="#94b944" d="M126 125Q93 93 29 102Q46 123 126 125Z"/>
+ <path fill="none" stroke="#375943" d="M53 108q43 5 63 14M124 115 99 83" stroke-linecap="round" stroke-width="1.6"/>
+ <g fill="#45887d"><ellipse rx="3" ry="6" cx="42" cy="87" transform="rotate(-38 42 87)"/><circle cx="30" cy="93" r="2.5"/></g>
+</svg>
+</div>
+   <svg id="field" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="拖动拼片填满剪影" aria-describedby="keys">
+    <defs>
+     <pattern id="fibres" x="0" y="0" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
+      <image id="fibreTile" width="3.5" height="3.5" preserveAspectRatio="none"/>
+     </pattern>
+     <filter id="lift" x="-75%" y="-75%" width="250%" height="270%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0.012" dy="0.14" stdDeviation="0.092" flood-color="#36221b" flood-opacity=".26"/>
+     </filter>
+     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur result="blurry" stdDeviation=".062"/>
+      <feMerge><feMergeNode in="blurry"/><feMergeNode in="blurry"/><feMergeNode in="SourceGraphic"/></feMerge>
+     </filter>
+     <mask id="tracing" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60">
+      <path id="pen" stroke="white" stroke-width=".4" stroke-linejoin="round" pathLength="1" fill="none" stroke-dasharray="1"/>
+     </mask>
+     <mask id="showHint" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60">
+      <path id="hintPen" stroke="white" stroke-width=".5" stroke-linejoin="round" pathLength="1" fill="none" stroke-dasharray="1"/>
+     </mask>
+    </defs>
+    <g id="world">
+     <g id="target">
+      <path id="silhouette" fill="#2E282A" fill-opacity=".18"/>
+      <path id="outline" fill="none" stroke="#756963" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <g id="habitat"></g>
+     </g>
+     <g id="effectsBack"></g>
+     <path id="magnet" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+     <g id="animal">
+      <g id="underDrawing"></g>
+      <g id="tiles"></g>
+      <g id="overDrawing"></g>
+      <path id="seams" stroke="#fffcce" filter="url(#glow)" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+     </g>
+     <g id="effectsFront"></g>
+     <g id="hintShape">
+      <path id="hintRim" stroke="#fffdf6" stroke-opacity=".92" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" mask="url(#showHint)"/>
+      <path id="hintPath" stroke="#2e282a" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" mask="url(#showHint)"/>
+     </g>
+    </g>
+   </svg>
+   <div id="pieceKeys" class="sr" role="group" aria-label="七块拼片"></div>
+   <div class="toolbar">
+    <div class="metrics">
+     <span><svg class="icon" aria-hidden="true"><use href="#i-steps"/></svg><b id="moves">0</b><small>步</small></span>
+     <span><svg class="icon" aria-hidden="true"><use href="#i-time"/></svg><time id="time" aria-label="用时">00:00</time></span>
+    </div>
+    <div class="actions">
+     <button id="hint" type="button" class="pill" title="提示" aria-label="提示"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg><span>提示</span></button>
+     <button id="reset" type="button" class="pill" title="重新开始" aria-label="重新开始"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span>重新开始</span></button>
+    </div>
+   </div>
+   <div id="handles" hidden>
+    <button id="turn" class="handle" type="button" aria-label="顺时针旋转 45 度" title="旋转 45° (R)" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-turn"/></svg></button>
+    <button id="flip" class="handle" type="button" aria-label="翻转平行四边形" title="翻面 (F)" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg></button>
+   </div>
+   <div class="finish" hidden>
+    <div class="caption"><span id="message"></span><svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M3 5Q101-2 299 5L207 7l58 4Q190 6 3 11Z" fill="#FFC914"/></svg></div>
+    <button class="pill" id="next" type="button">下一关<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+   </div>
+  </section>
+  <nav id="levels" aria-label="选择关卡"></nav>
+ </main>
+ <footer id="keys">
+  <div class="keyboard">
+   <span><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg>拖动拼片</span>
+   <span><kbd>R</kbd>旋转 45°</span>
+   <span><kbd>F</kbd>翻面</span>
+   <span><kbd>Tab</kbd>切换拼片</span>
+   <span><kbd class="arrows">↑ ↓ ← →</kbd>移动</span>
+  </div>
+  <div class="touch-keys"><span><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg>轻触选中</span><span><svg class="icon" aria-hidden="true"><use href="#i-turn"/></svg>双指旋转</span><span><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>平行四边形翻面</span></div>
+ </footer>
+</div>
+<div class="sr" role="status" id="live" aria-live="polite"></div>
+<dialog id="album" aria-labelledby="replayText">
+ <div class="postcard">
+  <div class="album-head">
+   <span class="seal" aria-hidden="true"></span>
+   <span id="replaySteps"></span>
+   <button id="albumClose" class="circle" type="button" aria-label="关闭回看"> <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <svg id="memory" aria-hidden="true"></svg>
+  <div class="caption"><span id="replayText"></span><svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M3 5Q101-2 299 5L207 7l58 4Q190 6 3 11Z" fill="#FFC914"/></svg></div>
+  <button class="pill" type="button" id="albumBack">回到拼图</button>
+ </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="guide-sheet">
+  <button type="button" id="close" aria-label="关闭说明" class="circle"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  <svg id="miniSquare" viewBox="-.15 -.15 4.3 4.3" aria-hidden="true"></svg>
+  <h2 id="guideTitle">七巧动物园</h2>
+  <p>把七块拼片拖进剪影。拼好后，图案就会动起来！点击印章可以回看你的拼法。</p>
+  <div class="lessons">
+   <div><svg class="icon" aria-hidden="true"><use href="#i-turn"/></svg><p><b>旋转</b>　点把手或按 <kbd>R</kbd> 旋转 45°，按 Shift + R 逆转。拖动时也能用滚轮或双指扭转。</p></div>
+   <div><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg><p><b>翻面</b>　选中平行四边形，点翻面把手或按 <kbd>F</kbd>，就能切换它的朝向。</p></div>
+   <div><svg class="icon" aria-hidden="true"><use href="#i-steps"/></svg><p><b>移动</b>　用 <kbd>Tab</kbd> 切换拼片，用方向键移动。按住 Shift 加快，按住 Alt 微调。</p></div>
+   <div><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg><p><b>提示</b>　查看一块拼片的位置，也可以先选中想看的形状。</p></div>
+  </div>
+  <button class="pill" type="button" id="gotIt">开始拼图</button>
+ </div>
+</dialog>
+<script>
+'use strict';
+(() => {
+  // 原正方形边长为 4，面积为 16。拼片、目标、吸附和动画共享同一套几何坐标，画面单独缩放。
+  const $ = s => document.querySelector(s),
+    $$ = s => [...document.querySelectorAll(s)];
+  const sq = Math.SQRT2,
+    EPS = 1e-7,
+    PI = Math.PI,
+    TAU = 2 * PI;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mix = (a, b, f) => a + (b - a) * f;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const dx2 = ([x, y], [u, v]) => (x - u) ** 2 + (y - v) ** 2;
+  const add = ([a, b], [x, y]) => [a + x, b + y],
+    sub = ([a, b], [x, y]) => [a - x, b - y];
+  const dot = ([a, b], [x, y]) => a * x + b * y;
+  const side = ([x, y], [u, v], [a, b]) => (u - x) * (b - y) - (v - y) * (a - x);
+  const dist = (a, b) => Math.sqrt(dx2(a, b));
+  const center = poly => poly.reduce(([x, y], [u, v]) => [x + u / poly.length, y + v / poly.length], [0, 0]);
+  const xy = (p, x, y) => p.map(([u, v]) => [u + x, v + y]);
+  const bounds = p => {
+    const xs = p.map(a => a[0]),
+      ys = p.map(a => a[1]);
+    const l = Math.min(...xs),
+      t = Math.min(...ys),
+      r = Math.max(...xs),
+      b = Math.max(...ys);
+    return { l, t, r, b, w: r - l, h: b - t, cx: (l + r) / 2, cy: (t + b) / 2 };
+  };
+  const area = p =>
+    p.reduce((a, [x, y], i) => {
+      const [u, v] = p[(i + 1) % p.length];
+      return a + x * v - y * u;
+    }, 0) / 2;
+  const positive = p => (area(p) < 0 ? p.slice().reverse() : p);
+  const path = p => 'M' + p.map(v => v.join(' ')).join('L') + 'Z';
+  const pairs = (...c) => Array.from({ length: c.length / 2 }, (_, i) => [c[2 * i], c[2 * i + 1]]);
+  const units = (...c) => pairs(...c.map(x => x * sq));
+  const canonical = [
+    pairs(0, 0, 4, 0, 2, 2),
+    pairs(0, 0, 2, 2, 0, 4),
+    pairs(2, 4, 4, 2, 4, 4),
+    pairs(4, 0, 4, 2, 3, 3, 3, 1),
+    pairs(1, 3, 2, 2, 3, 3, 2, 4),
+    pairs(0, 4, 1, 3, 2, 4),
+    pairs(2, 2, 3, 1, 3, 3)
+  ].map(positive);
+  const inks = ['#E4572E', '#17BEBB', '#FFC914', '#76B041', '#8C8287', '#2E282A', '#5A5257'];
+  const labels = [
+    '朱红大三角形',
+    '松石绿大三角形',
+    '阳光黄中三角形',
+    '叶绿平行四边形',
+    '灰紫正方形',
+    '炭黑小三角形',
+    '深紫小三角形'
+  ];
+  const kinds = [0, 0, 1, 2, 3, 4, 4];
+  const molds = canonical.map((p, id) => {
+    const [cx, cy] = center(p);
+    return { id, cx, cy, kind: kinds[id], color: inks[id], surface: area(p), local: xy(p, -cx, -cy) };
+  });
+  function rotate(points, angle, flip = 1) {
+    const a = (angle * PI) / 180,
+      c = Math.cos(a),
+      s = Math.sin(a);
+    return points.map(([u, v]) => [u * flip * c - v * s, u * flip * s + v * c]);
+  }
+  const shapeAt = (id, angle, flip) => positive(rotate(molds[id].local, angle, flip));
+  const polygon = p => xy(shapeAt(p.id, p.angle, p.flip), p.x, p.y);
+  function sameShape(a, b, tol = EPS) {
+    return a.length === b.length && a.every(v => b.some(u => dx2(u, v) < tol * tol));
+  }
+  function poseFor(id, poly) {
+    const [x, y] = center(poly),
+      q = xy(poly, -x, -y);
+    for (const flip of id === 3 ? [1, -1] : [1]) {
+      for (let angle = 0; angle < 360; angle += 45) {
+        if (sameShape(shapeAt(id, angle, flip), q)) return { id, x, y, angle, flip };
+      }
+    }
+    throw Error('拼片与原正方形不全等 ' + id);
+  }
+  // 每关按两大、中、平行四边形、正方形、两小的次序列出七个多边形。units() 使用旋转网格的边长 √2。
+  const levels = [
+    {
+      name: '天鹅',
+      noun: '一只天鹅',
+      tiles: [
+        pairs(0, 6, 4, 6, 2, 4),
+        pairs(2, 4, 6, 4, 4, 6),
+        pairs(2, 4, 4, 2, 4, 4),
+        pairs(-1, 3, 0, 2, 0, 4, -1, 5),
+        pairs(0, 4, 1, 5, 0, 6, -1, 5),
+        pairs(-1 - sq, 1 + sq, -1, 1, -1, 1 + sq),
+        pairs(-1, 1, 0, 2, -1, 3)
+      ]
+    },
+    {
+      name: '猫',
+      noun: '一只猫',
+      tiles: [
+        pairs(-1, 5, 3, 5, 1, 3),
+        pairs(-1, 1, -1, 5, 1, 3),
+        pairs(3, 4, 5, 4, 5, 2),
+        pairs(2, 4, 3, 5, 5, 5, 4, 4),
+        pairs(0, 0, 1, 1, 0, 2, -1, 1),
+        pairs(-1, -1, -1, 1, 0, 0),
+        pairs(1, -1, 0, 0, 1, 1)
+      ]
+    },
+    {
+      name: '兔子',
+      noun: '一只兔子',
+      tiles: [
+        pairs(0, 4, 4, 4, 2, 2),
+        pairs(0, 0, 0, 4, 2, 2),
+        pairs(-2, 2, 0, 2, 0, 0),
+        pairs(-1, 1, 0, 0, 0, -2, -1, -1),
+        pairs(4, 2, 5, 3, 4, 4, 3, 3),
+        pairs(0, 0, 1, 1, 1, -1),
+        pairs(0, 4, -sq, 4, 0, 4 - sq)
+      ]
+    },
+    {
+      name: '鱼',
+      noun: '一条鱼',
+      tiles: [
+        pairs(6, 0, 6, 4, 4, 2),
+        pairs(5, 1, 3, 3, 1, 1),
+        pairs(2, 2, 4, 4, 2, 4),
+        pairs(4, 0, 2, 0, 1, 1, 3, 1),
+        pairs(0, 2, 1, 1, 2, 2, 1, 3),
+        pairs(2, 4, 1, 3, 2, 2),
+        pairs(4, 2, 5, 3, 3, 3)
+      ]
+    },
+    {
+      name: '舞者',
+      noun: '一位舞者',
+      tiles: [
+        units(0, 0, 0, 2, -2, 2),
+        units(0, 0, 0, 2, 2, 2),
+        units(-1, -1, 1, -1, 0, 0),
+        units(0.5, 2, -0.5, 2, -1.5, 3, -0.5, 3),
+        units(-0.5, -2, 0.5, -2, 0.5, -1, -0.5, -1),
+        units(-0.75, -1, -1.75, -1, -1.75, -2),
+        units(0.75, -1, 1.75, -1, 1.75, -2)
+      ]
+    },
+    {
+      name: '帆船',
+      noun: '一艘帆船',
+      tiles: [
+        pairs(3.5, 0, 3.5, -4, 1.5, -2),
+        pairs(3.5, 0, 1.5, -2, -0.5, 0),
+        pairs(4, -2, 6, 0, 4, 0),
+        units(3, 0, 4, 0, 3, 1, 2, 1),
+        units(1, 0, 2, 0, 2, 1, 1, 1),
+        units(0, 0, 1, 0, 1, 1),
+        units(2, 0, 3, 0, 2, 1)
+      ]
+    },
+    {
+      name: '房子',
+      noun: '一座房子',
+      tiles: [
+        units(0, 0, 2, -2, 2, 0),
+        units(2, -2, 4, 0, 2, 0),
+        units(3, 0, 3, 2, 2, 1),
+        units(3, 0, 2, 1, 1, 1, 2, 0),
+        units(1, 2, 1, 1, 2, 1, 2, 2),
+        units(1, 1, 1, 0, 2, 0),
+        units(2, 2, 2, 1, 3, 2)
+      ]
+    },
+    {
+      name: '飞鸟',
+      noun: '一只飞鸟',
+      tiles: [
+        pairs(1, 2, 3, 0, 5, 2),
+        pairs(1, 2, 3, 0, 1, -2),
+        pairs(3, 2, 5, 2, 5, 4),
+        pairs(0, 3, 1, 2, 3, 2, 2, 3),
+        pairs(0, 1, 1, 2, 0, 3, -1, 2),
+        pairs(-2, 3, -1, 2, 0, 3),
+        pairs(3, 2, 2, 3, 4, 3)
+      ]
+    }
+  ];
+
+  // 按落在边上的所有顶点分段，抵消方向相反的公共边，保留外轮廓和用于通关发光的接缝。
+  function edges(poly) {
+    return poly.map((a, i) => [a, poly[(i + 1) % poly.length]]);
+  }
+  function boundary(polys) {
+    const key = ([x, y]) => Math.round(x * 1e6) + ',' + Math.round(y * 1e6);
+    const points = [...new Map(polys.flat().map(p => [key(p), p])).values()];
+    const rim = new Map(),
+      seams = [];
+    for (const [a, b] of polys.flatMap(edges)) {
+      const dir = sub(b, a);
+      const split = points.filter(p => Math.abs(side(a, b, p)) < EPS && dot(sub(p, a), sub(p, b)) <= EPS);
+      split.sort((u, v) => dot(sub(u, v), dir));
+      for (let i = 1; i < split.length; i++) {
+        const p = split[i - 1],
+          q = split[i],
+          k = key(p),
+          j = key(q);
+        if (rim.delete(j + ' ' + k)) seams.push([p, q]);
+        else rim.set(k + ' ' + j, [p, q]);
+      }
+    }
+    const loops = [];
+    while (rim.size) {
+      const first = rim.values().next().value;
+      const loop = [first[0]];
+      let [a, b] = first;
+      while (rim.size) {
+        rim.delete(key(a) + ' ' + key(b));
+        if (key(b) === key(loop[0])) break;
+        loop.push(b);
+        const next = [...rim.values()].filter(([p]) => key(p) === key(b));
+        if (!next.length) break;
+        if (next.length > 1) {
+          const turn = ([, q]) => Math.atan2(side(a, b, q), dot(sub(b, a), sub(q, b)));
+          next.sort((u, v) => turn(v) - turn(u));
+        }
+        [a, b] = next[0];
+      }
+      loops.push(loop);
+    }
+    return {
+      points,
+      loops,
+      d: loops.map(path).join(''),
+      seams: seams.map(([p, q]) => 'M' + p + 'L' + q).join('')
+    };
+  }
+
+  // Sutherland–Hodgman intersection for convex tiles. Input winding is normalized.
+  function clip(subject, windowPoly) {
+    let list = subject;
+    for (let i = 0; i < windowPoly.length; i++) {
+      if (list.length < 3) return [];
+      const a = windowPoly[i],
+        b = windowPoly[(i + 1) % windowPoly.length],
+        result = [];
+      let prev = list[list.length - 1],
+        pd = side(a, b, prev);
+      for (const cur of list) {
+        const cd = side(a, b, cur);
+        if (pd < -EPS !== cd < -EPS) {
+          const k = pd / (pd - cd);
+          result.push([mix(prev[0], cur[0], k), mix(prev[1], cur[1], k)]);
+        }
+        if (cd >= -EPS) result.push(cur);
+        prev = cur;
+        pd = cd;
+      }
+      list = result;
+    }
+    return list;
+  }
+  const overlap = (a, b) => Math.abs(area(clip(a, b)));
+  const inside = (p, poly) => poly.every((v, i) => side(v, poly[(i + 1) % poly.length], p) >= -EPS);
+  function nearest(p, a, b) {
+    const dir = sub(b, a);
+    const t = clamp(dot(sub(p, a), dir) / dot(dir, dir), 0, 1);
+    return [a[0] + t * dir[0], a[1] + t * dir[1]];
+  }
+  // 逐块裁剪到目标区域，用容斥法扣除重复覆盖。通关仅取决于并集的实际覆盖率。
+  function coverage(polys, target) {
+    function unionIn(cell, first) {
+      let total = 0;
+      for (let i = first; i < polys.length; i++) {
+        const section = clip(cell, polys[i]),
+          a = Math.abs(area(section));
+        if (a > EPS) total += a - unionIn(section, i + 1);
+      }
+      return total;
+    }
+    return target.reduce((sum, cell) => sum + unionIn(cell, 0), 0) / 16;
+  }
+  for (const [index, level] of levels.entries()) {
+    level.tiles = level.tiles.map(positive);
+    const border = boundary(level.tiles);
+    const box = bounds(border.points);
+    const solutions = [level.tiles];
+    // Reflection in the fish's horizontal axis gives a second helpful set of magnets.
+    if (index === 3) solutions.push(level.tiles.map(poly => positive(poly.map(([x, y]) => [x, 4 - y]))));
+    const schemes = solutions.map(solution => solution.map((p, id) => poseFor(id, p)));
+    const magnets = solutions.flat(2);
+    const lines = solutions.flatMap(solution => solution.flatMap(edges));
+    Object.assign(level, { border, box, solutions, schemes, magnets, lines });
+    if (coverage(level.tiles, level.tiles) < 0.999999) throw Error('关卡有重叠 ' + level.name);
+  }
+
+  const field = $('#field'),
+    world = $('#world'),
+    tileLayer = $('#tiles'),
+    hintShape = $('#hintShape');
+  const target = $('#target'),
+    mat = $('.mat'),
+    finish = $('.finish'),
+    handles = $('#handles');
+  const guide = $('#guide'),
+    album = $('#album'),
+    live = $('#live');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const attr = (node, obj) => {
+    for (const k in obj) node.setAttribute(k, obj[k]);
+  };
+  const tr = (node, t) => node.setAttribute('transform', t);
+  const opacity = (node, n) => node.setAttribute('opacity', clamp(n, 0, 1));
+  const shift = (x, y) => `translate(${x} ${y})`;
+  const spin = (a, x = 0, y = 0) => `rotate(${a} ${x} ${y})`;
+  const size = (x, y = x) => `scale(${x} ${y})`;
+  const pose = p => ({ x: p.x, y: p.y, angle: p.angle, flip: p.flip });
+  const change = (p, o) => {
+    p.x = o.x;
+    p.y = o.y;
+    p.angle = o.angle;
+    p.flip = o.flip;
+  };
+  const now = () => performance.now();
+  const hide = n => (n.style.display = 'none'),
+    show = n => (n.style.display = '');
+  const instrument = (id, viewClass = 'icon') =>
+    `<svg class="${viewClass}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const storageKey = 'tangram-menagerie/stamps/v1';
+  let saved = [];
+  try {
+    const record = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(record)) saved = record.slice(0, 8);
+  } catch {}
+  let index = 0,
+    level = levels[0],
+    view,
+    state = 'new',
+    selected = -1,
+    fromKeys = false,
+    scatter = 0;
+  let wonAt = 0,
+    winMotion = false,
+    manualPause = 0;
+  let drag = null,
+    hint = null,
+    hintOffset = 0,
+    moves = 0,
+    accumulated = 0,
+    started = null,
+    running = false;
+  const tiles = molds.map(m => ({ id: m.id, x: 0, y: 0, angle: 0, flip: 1, home: true, anim: {} }));
+  let pile = tiles.map(p => p.id);
+
+  // Seeded, locally generated fibers are drawn in each tile's own coordinate system.
+  function papers() {
+    let seed = 251205;
+    const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    function make(piece) {
+      const len = piece ? 420 : 470,
+        cvs = document.createElement('canvas');
+      cvs.width = cvs.height = len;
+      const c = cvs.getContext('2d'),
+        pixels = c.createImageData(len, len);
+      const d = pixels.data;
+      for (let k = 0; k < d.length; k += 4) {
+        const v = rand();
+        if (piece) {
+          const a = v > 0.51 ? 255 : 56;
+          d[k] = a;
+          d[k + 1] = a === 255 ? 249 : 32;
+          d[k + 2] = a === 255 ? 219 : 30;
+          d[k + 3] = rand() ** 2 * (v > 0.51 ? 45 : 33);
+        } else {
+          d[k] = 102;
+          d[k + 1] = 75;
+          d[k + 2] = 43;
+          d[k + 3] = v ** 4 * 43;
+        }
+      }
+      c.putImageData(pixels, 0, 0);
+      for (let n = 0; n < (piece ? 3300 : 1600); n++) {
+        const x = rand() * len,
+          y = rand() * len;
+        const dir = piece ? -0.58 + (rand() - 0.5) * 0.23 : rand() * TAU;
+        const l = piece ? 1 + rand() ** 3 * 25 : 1 + rand() ** 4 * 9;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + Math.cos(dir) * l, y + Math.sin(dir) * l);
+        c.strokeStyle = piece && rand() < 0.65 ? '#fff9db' : '#714930';
+        c.globalAlpha = (0.15 + 0.85 * rand()) * (piece ? 0.145 : 0.09);
+        c.lineWidth = rand() * 1.35 + 0.5;
+        c.stroke();
+      }
+      return cvs.toDataURL();
+    }
+    document.documentElement.style.setProperty('--grain', 'url(' + make(false) + ')');
+    $('#fibreTile').setAttribute('href', make(true));
+  }
+  function miniature(l, cls) {
+    const { l: x, t: y, w, h } = l.box;
+    return `<svg class="${cls}" viewBox="${x - 0.08} ${y - 0.08} ${w + 0.16} ${h + 0.16}" aria-hidden="true"><path d="${l.border.d}"/></svg>`;
+  }
+  function mount() {
+    const colors = ['#048b89', '#d54928', '#578c35', '#177b93', '#cd4a55', '#16797b', '#be6621', '#74526b'];
+    $('#stamps').innerHTML = levels
+      .map(
+        (l, i) =>
+          `<button class="stamp" type="button" disabled aria-haspopup="dialog" style="color:${colors[i]};--tilt:${[-9, 8, 4, -11, 10, -5, 8, -4][i]}deg">${miniature(l, 'print')}</button>`
+      )
+      .join('');
+    $$('.stamp').forEach((b, i) => b.addEventListener('click', () => replay(i)));
+    $('#levels').innerHTML = levels
+      .map(
+        (l, i) =>
+          `<button class="level" type="button" data-level="${i}" aria-label="第 ${i + 1} 关，${l.name}"><span class="thumb">${miniature(l, 'sil')}</span><span class="name">${l.name}</span>${instrument('check', 'icon check')}</button>`
+      )
+      .join('');
+    $$('.level').forEach((b, i) => b.addEventListener('click', () => goTo(i)));
+    $('#miniSquare').innerHTML = canonical
+      .map((p, id) => `<path d="${path(p)}" fill="${inks[id]}" stroke="#fffdf6" stroke-width=".027"/>`)
+      .join('');
+    $('#pieceKeys').innerHTML = labels
+      .map((label, i) => `<button data-key="${i}" type="button">${label}</button>`)
+      .join('');
+    tileLayer.innerHTML = molds
+      .map(m => {
+        const outline = path(m.local);
+        return `<g data-piece="${m.id}" aria-hidden="true"><g class="pieceBody">
+      <path class="face" fill="${m.color}" d="${outline}"/>
+      <path fill="url(#fibres)" d="${outline}"/>
+      <path class="pieceLine" d="${outline}"/>
+      <path class="selectLine" d="${outline}"/>
+    </g></g>`;
+      })
+      .join('');
+    tiles.forEach(p => {
+      p.g = $('[data-piece="' + p.id + '"]');
+      p.body = p.g.firstElementChild;
+      p.key = $('[data-key="' + p.id + '"]');
+      p.key.addEventListener('focus', () => {
+        if (state === 'play' && !drag) select(p.id, true);
+      });
+      p.key.addEventListener('click', () => {
+        if (state === 'play' && !drag) select(p.id, true);
+      });
+    });
+    updateStamps();
+    hide(hintShape);
+    hide($('#magnet'));
+    hide($('#seams'));
+  }
+  function updateStamps(newStamp = -1) {
+    let total = 0;
+    $$('.stamp').forEach((el, i) => {
+      const has = !!saved[i];
+      if (has) total++;
+      el.classList.toggle('earned', has);
+      el.classList.remove('imprint');
+      if (i === newStamp) {
+        void el.offsetWidth;
+        el.classList.add('imprint');
+      }
+      const b = $('[data-level="' + i + '"]');
+      b.classList.toggle('done', has);
+      const record = saved[i];
+      el.disabled = !readLayout(i);
+      el.setAttribute('aria-label', el.disabled ? levels[i].name + '印章' : '回看' + levels[i].name);
+      let label = `第 ${i + 1} 关，${levels[i].name}`;
+      if (has) {
+        label += '，已盖章';
+        if (Number.isFinite(record.seconds) && Number.isFinite(record.moves)) {
+          const best = record.best || record;
+          el.title = `回看${levels[i].name} · ${timeName(record.seconds)} · ${record.moves} 步`;
+          b.title = `最快 ${timeName(best.seconds)} · ${best.moves} 步`;
+          label += '，' + b.title;
+        }
+      }
+      b.setAttribute('aria-label', label);
+    });
+    $('#total').textContent = total;
+    $('.passport').setAttribute('aria-label', total === 8 ? '八枚印章全部集齐！' : `已盖章 ${total} 关，共 8 关`);
+  }
+  function measure() {
+    const w = field.clientWidth,
+      h = field.clientHeight;
+    const top = $('.toolbar').offsetTop + $('.toolbar').offsetHeight + 9;
+    const rail = Number(getComputedStyle(document.documentElement).getPropertyValue('--rail'));
+    const pocket = rail > 0,
+      strip = rail === 2;
+    const b = level.box,
+      free = h - top - 12;
+    let u,
+      tray = 0;
+    if (strip) {
+      u = Math.min((w - 12) / 19.3, (free - 7) / (b.h + 5.15));
+      tray = u * 3.44 + 8;
+    } else if (pocket) {
+      u = Math.min((w - 18) / 9.42, (h - top - 23) / (Math.max(b.h, 5.2) + 8.55));
+      tray = u * 5.94 + 11;
+    } else {
+      u = Math.min(w / Math.max(b.w + 10.1, 17.2), free / Math.max(b.h + (index === 4 ? 4.45 : 3.2), 9.6));
+    }
+    u = Math.max(1, u);
+    const arena = free - tray;
+    const ox = w / 2 - b.cx * u,
+      oy = top + arena * (index === 4 && !pocket ? 0.515 : 0.485) - b.cy * u;
+    return { w, h, top, free, arena, ox, oy, u, pocket, tray, strip };
+  }
+  function frameBoard() {
+    attr(field, { viewBox: `0 0 ${view.w} ${view.h}` });
+    mat.style.setProperty('--tray-h', view.tray + 'px');
+    $('.tray').style.height = view.tray + 'px';
+    $('.tray').hidden = !view.pocket;
+    tr(world, shift(view.ox, view.oy) + size(view.u));
+    const sw = clamp(view.u * 0.036, 1.32, 2.35);
+    attr($('#outline'), { 'stroke-width': sw, 'stroke-dasharray': `${sw * 0.95} ${sw * 2.75}` });
+    attr($('#hintRim'), { 'stroke-width': sw * 2.6, 'stroke-dasharray': `${sw * 1.5} ${sw * 2.6}` });
+    attr($('#hintPath'), { 'stroke-width': sw * 1.4, 'stroke-dasharray': `${sw * 1.5} ${sw * 2.6}` });
+    $('#magnet').setAttribute('stroke-width', sw * 1.6);
+    $('#seams').setAttribute('stroke-width', clamp(3.2 / view.u, 0.04, 0.12));
+  }
+  function toWorld(x, y) {
+    return [(x - view.ox) / view.u, (y - view.oy) / view.u];
+  }
+  function toScreen(x, y) {
+    return [x * view.u + view.ox, y * view.u + view.oy];
+  }
+  function locate(e) {
+    const rect = field.getBoundingClientRect();
+    return toWorld(
+      ((e.clientX - rect.left) * view.w) / rect.width,
+      ((e.clientY - rect.top) * view.h) / rect.height
+    );
+  }
+  function keepInView(p) {
+    const b = bounds(shapeAt(p.id, p.angle, p.flip));
+    const [x0, y0] = toWorld(5, view.top - 4),
+      [x1, y1] = toWorld(view.w - 5, view.h - 5);
+    p.x = clamp(p.x, x0 - b.l, x1 - b.r);
+    p.y = clamp(p.y, y0 - b.t, y1 - b.b);
+    return p;
+  }
+  function slot(id, angle, flip, cx, cy) {
+    const dims = bounds(shapeAt(id, angle, flip)),
+      [x, y] = toWorld(cx, cy);
+    return keepInView({ id, angle, flip, x: x - dims.cx, y: y - dims.cy });
+  }
+  function roundOf(array, k) {
+    return array[mod(k, array.length)];
+  }
+  // Keep a little clear paper between each puzzle, its scenery, and the loose tiles.
+  function reservedSpaces() {
+    const boxes = [
+      [[-0.8, 6.28, 4.71, 6.76]],
+      [[4.2, 0.88, 5.64, 1.8]],
+      [
+        [-2.34, 3.6, -1.69, 4.1],
+        [4.38, 3.85, 5.04, 4.3]
+      ],
+      [[-1.03, 0.24, -0.12, 1.79]],
+      [
+        [-3.3, -0.82, -2.6, 0.06],
+        [2.89, -1.54, 3.68, -0.62]
+      ],
+      [[0.18, 1.63, 5.65, 2.17]],
+      [
+        [0.4, 2.41, 1.03, 2.84],
+        [4.6, 2.41, 5.25, 2.84]
+      ],
+      [[4, 0.02, 6.2, 1]]
+    ][index];
+    const art = boxes.map(([l, t, r, b]) => ({ l, t, r, b }));
+    const { w, h } = view;
+    const rect = (x1, y1, x2, y2) => bounds([toWorld(x1, y1), toWorld(x2, y2)]);
+    art.push(rect(0, h * 0.87, w * 0.125, h), rect(0, h * 0.78, w * 0.081, h), rect(w * 0.89, h * 0.89, w, h));
+    return art;
+  }
+  const offsets = Array.from({ length: 37 * 25 }, (_, k) => {
+    const dx = ((k % 37) - 18) * 0.21,
+      dy = (Math.floor(k / 37) - 12) * 0.21;
+    return [dx, dy, dx * dx + dy * dy];
+  }).sort((a, b) => a[2] - b[2]);
+  function slots() {
+    const { w, h, top, arena, u, tray, pocket, strip } = view;
+    const n = scatter + index;
+    const split = mod(n, 2);
+    const order = split ? [1, 0, 2, 3, 4, 6, 5] : [0, 1, 2, 3, 4, 5, 6];
+    const out = [];
+    const face = n === 0 ? 1 : roundOf([1, -1, 1, 1, -1], n);
+    if (pocket) {
+      const rows = [
+        [
+          [order[0], 45 + 90 * mod(n, 4)],
+          [4, 45 + 90 * mod(n, 2)],
+          [order[1], 45 + 90 * mod(n, 4)]
+        ],
+        [
+          [order[5], 135 + 90 * mod(n, 4)],
+          [3, 45],
+          [2, 90 * mod(n, 4)],
+          [order[6], 45 + 90 * mod(n, 4)]
+        ]
+      ];
+      // A shallow landscape screen has room for all seven pieces on one line.
+      if (strip) {
+        const [a, q, b] = rows[0],
+          [s, p, m, t] = rows[1];
+        rows.splice(0, 2, [a, s, p, q, m, t, b]);
+      }
+      rows.forEach((row, j) => {
+        const widths = row.map(([i, a]) => bounds(shapeAt(i, a, i === 3 ? face : 1)).w * u);
+        const gap = (w - widths.reduce((a, b) => a + b, 0)) / (row.length + 1);
+        let left = gap;
+        row.forEach(([id, a], k) => {
+          out[id] = slot(
+            id,
+            a,
+            id === 3 ? face : 1,
+            left + widths[k] * 0.5,
+            strip ? h - tray * 0.5 : h - tray + u * (j === 0 ? 1.83 : 4.65) + 5
+          );
+          left += widths[k] + gap;
+        });
+      });
+    } else {
+      // Centers are the centers of the bounding boxes, not the mathematical centroids.
+      const plan = [
+        [0.163, 0.222, [180, 45, 135, 0, 315, 225]],
+        [0.832, 0.229, [45, 270, 225, 90, 135, 315]],
+        [0.842, 0.644, [270, 225, 90, 315, 180, 0]],
+        [0.238, 0.805, [45, 90, 45, 225, 270]],
+        [0.516, 0.13, index === 4 ? [45, 135] : [0, 45, 90, 135]],
+        [0.144, 0.56, [135, 90, 180, 45, 0]],
+        [0.687, 0.866, [90, 45, 0, 270, 135]]
+      ];
+      const occupied = [],
+        quiet = reservedSpaces();
+      // Broad, quiet margins between loose pieces and each silhouette.
+      for (const pos of [0, 1, 3, 2, 4, 5, 6]) {
+        const id = order[pos],
+          [rx, ry, angles] = plan[pos];
+        const rotation = roundOf(angles, n),
+          flip = id === 3 ? face : 1;
+        let best = null,
+          minCost = Infinity;
+        const dims = bounds(shapeAt(id, rotation, flip));
+        const [xl, yt] = toWorld(0, top),
+          [xr, yb] = toWorld(w, h);
+        const [ax, ay] = toWorld(w * rx, top + arena * ry);
+        const boxes = level.tiles.map(bounds);
+        for (const [dx, dy, base] of offsets) {
+          if (base >= minCost) break;
+          const x = clamp(ax + dx, xl + 0.47 + dims.w / 2, xr - 0.47 - dims.w / 2);
+          const y = clamp(ay + dy, yt + 0.27 + dims.h / 2, yb - 0.6 - dims.h / 2);
+          const l = x - dims.w / 2,
+            r = x + dims.w / 2,
+            t = y - dims.h / 2,
+            b = y + dims.h / 2;
+          const gap = q => Math.max(l - q.r, q.l - r, t - q.b, q.t - b);
+          let cost = base;
+          for (const q of occupied) cost += Math.max(0, 0.65 - gap(q)) ** 2 * 72;
+          for (const q of boxes) cost += Math.max(0, 0.53 - gap(q)) ** 2 * 92;
+          for (const q of quiet) cost += Math.max(0, 0.34 - gap(q)) ** 2 * 35;
+          if (cost < minCost) {
+            minCost = cost;
+            best = { id, angle: rotation, flip, x: x - dims.cx, y: y - dims.cy };
+          }
+        }
+        out[id] = best;
+        occupied.push(bounds(polygon(best)));
+      }
+    }
+    return out;
+  }
+  function setLevel(i) {
+    index = i;
+    level = levels[i];
+    hintOffset = 0;
+    $$('.level').forEach((el, j) => el.setAttribute('aria-current', String(i === j)));
+    attr(field, { 'aria-label': `第 ${i + 1} 关，${level.name}。拖动七块拼片填满剪影` });
+    for (const node of [$('#silhouette'), $('#outline'), $('#pen')]) node.setAttribute('d', level.border.d);
+    $('#habitat').innerHTML = habitat(i);
+    view = measure();
+    frameBoard();
+  }
+  function draw(p, x = p.x, y = p.y, angle = p.angle, flip = p.flip, zoom = 1) {
+    tr(p.body, shift(x, y) + spin(angle) + size(zoom * flip, zoom));
+  }
+  function front(p) {
+    if (tileLayer.lastElementChild !== p.g) tileLayer.append(p.g);
+    pile = pile.filter(id => id !== p.id);
+    pile.push(p.id);
+  }
+  function placeHandles() {
+    const p = tiles[selected];
+    if (!p || state !== 'play' || drag?.moved) {
+      handles.hidden = true;
+      return;
+    }
+    const b = bounds(polygon(p));
+    const [left, top] = toScreen(b.l, b.t),
+      [right, bottom] = toScreen(b.r, b.b);
+    const two = p.id === 3;
+    handles.hidden = false;
+    $('#flip').hidden = !two;
+    const d = $('#turn').offsetWidth,
+      r = d / 2,
+      margin = r + 6;
+    const x = (left + right) / 2,
+      y = (top + bottom) / 2;
+    const half = two ? (d + 7) / 2 : 0;
+    const options = [
+      [x, top - r - 10, half, 0],
+      [x, bottom + r + 10, half, 0],
+      [right + r + 10, y, 0, half],
+      [left - r - 10, y, 0, half]
+    ];
+    if (view.pocket && y > view.h - view.tray) {
+      // Give pieces in the bottom row handles on the tray's open lip.
+      options.unshift([x, view.h - view.tray - r - 2, half, 0]);
+    }
+    let best,
+      low = Infinity;
+    for (let [cx, cy, hx, hy] of options) {
+      let ax = clamp(cx, margin + hx, view.w - margin - hx);
+      let ay = clamp(cy, view.top + margin + hy - 8, view.h - margin - hy);
+      let cost = Math.hypot(ax - cx, ay - cy) * 4;
+      for (const sign of two ? [-1, 1] : [-1]) {
+        const point = toWorld(ax + hx * sign, ay + hy * sign);
+        for (const q of tiles) {
+          const poly = polygon(q);
+          if (
+            inside(point, poly) ||
+            edges(poly).some(([a, b]) => dist(point, nearest(point, a, b)) * view.u < r + 3)
+          )
+            cost += q === p ? 400 : 130;
+        }
+      }
+      if (cost < low) {
+        low = cost;
+        best = [ax, ay, hx, hy];
+      }
+    }
+    const [cx, cy, hx, hy] = best;
+    for (const [node, sign] of [
+      [$('#turn'), -1],
+      [$('#flip'), 1]
+    ]) {
+      node.style.left = cx + sign * hx + 'px';
+      node.style.top = cy + sign * hy + 'px';
+    }
+  }
+  function select(id, keyboard = false) {
+    if (id < 0 && document.activeElement?.dataset.key !== undefined) document.activeElement.blur();
+    selected = id;
+    fromKeys = keyboard;
+    for (const p of tiles) {
+      p.g.classList.toggle('selected', id === p.id);
+      p.g.classList.toggle('byKey', keyboard);
+      p.key.setAttribute('aria-pressed', id === p.id ? 'true' : 'false');
+    }
+    if (id >= 0) front(tiles[id]);
+    placeHandles();
+  }
+  function resizeBoard() {
+    const prior = view;
+    if (!prior) return;
+    const next = measure();
+    if (
+      next.w === prior.w &&
+      next.h === prior.h &&
+      next.pocket === prior.pocket &&
+      next.strip === prior.strip &&
+      next.top === prior.top
+    )
+      return;
+    if (drag) endDrag(null, true);
+    if (transition) endTransition();
+    view = measure();
+    frameBoard();
+    const plan = slots();
+    for (const p of tiles) {
+      p.anim = {};
+      if (p.home) change(p, plan[p.id]);
+      else if (state !== 'won') keepInView(p);
+      draw(p);
+    }
+    placeHandles();
+  }
+
+  function elapsed() {
+    return accumulated + (started === null ? 0 : now() - started);
+  }
+  function updateTimer() {
+    const total = Math.floor(elapsed() / 1000);
+    const str = String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    if ($('#time').textContent !== str) $('#time').textContent = str;
+  }
+  function pauseTime() {
+    accumulated = elapsed();
+    started = null;
+    updateTimer();
+  }
+  function resumeTime() {
+    if (running && started === null && !document.hidden && !guide.open && !album.open && state === 'play')
+      started = now();
+  }
+  function begin() {
+    running = true;
+    resumeTime();
+  }
+  function step() {
+    begin();
+    $('#moves').textContent = ++moves;
+  }
+  function clearTime() {
+    running = false;
+    accumulated = 0;
+    started = null;
+    moves = 0;
+    $('#moves').textContent = '0';
+    updateTimer();
+  }
+  setInterval(() => {
+    if (started !== null) updateTimer();
+  }, 200);
+
+  // A hand-sized wooden block. A filtered impact excites three rapidly decaying modes.
+  let soundOn = false,
+    context = null,
+    volume = null,
+    clickBuffer = null;
+  function initSound() {
+    if (!soundOn) return;
+    if (!context) {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      context = new Audio();
+      window.ToyEmbed?.trackAudio?.(context);
+      volume = context.createGain();
+      volume.gain.value = 0.48;
+      volume.connect(context.destination);
+      clickBuffer = context.createBuffer(1, Math.ceil(context.sampleRate * 0.024), context.sampleRate);
+      const x = clickBuffer.getChannelData(0);
+      for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.exp((-5 * i) / x.length);
+    }
+    if (context.state === 'suspended') context.resume().catch(() => {});
+  }
+  function tone(hz, time, level, duration, shift = 1) {
+    const osc = context.createOscillator(),
+      gain = context.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(hz, time);
+    osc.frequency.exponentialRampToValueAtTime(hz * shift, time + duration * 0.6);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(level, time + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    osc.connect(gain);
+    gain.connect(volume);
+    osc.start(time);
+    osc.stop(time + duration + 0.01);
+  }
+  function knock(id) {
+    if (!soundOn || !context) return;
+    const time = context.currentTime;
+    const pitch = (520 - molds[id].surface * 46) * (1 + 0.06 * Math.random());
+    tone(pitch, time, 0.27, 0.135, 0.91);
+    tone(pitch * 1.67, time, 0.17, 0.085, 0.97);
+    tone(pitch * 3.23, time, 0.08, 0.055);
+    const noise = context.createBufferSource(),
+      band = context.createBiquadFilter(),
+      g = context.createGain();
+    noise.buffer = clickBuffer;
+    band.type = 'bandpass';
+    band.frequency.value = 1380;
+    band.Q.value = 0.75;
+    g.gain.value = 0.38;
+    noise.connect(band);
+    band.connect(g);
+    g.connect(volume);
+    noise.start(time);
+  }
+  function melody() {
+    if (!soundOn || !context) return;
+    const start = context.currentTime + 0.12;
+    [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach((hz, i) => {
+      const t = start + [0, 0.115, 0.23, 0.38, 0.52, 0.74][i];
+      tone(hz, t, 0.15, i === 5 ? 0.94 : 0.52);
+      tone(hz * 2.01, t, 0.036, 0.25);
+      tone(hz * 0.5, t, 0.045, 0.49);
+    });
+  }
+  function toggleSound() {
+    soundOn = !soundOn;
+    try {
+      initSound();
+    } catch {
+      soundOn = false;
+    }
+    if (!context) {
+      soundOn = false;
+      live.textContent = '当前浏览器不支持声音';
+    }
+    if (context) volume.gain.setTargetAtTime(soundOn ? 0.48 : 0, context.currentTime, 0.012);
+    const label = soundOn ? '关闭声音' : '开启声音';
+    attr($('#sound'), { 'aria-label': label, title: label, 'aria-pressed': String(soundOn) });
+    attr($('#sound use'), { href: soundOn ? '#i-sound' : '#i-mute' });
+    if (soundOn) knock(3);
+  }
+
+  // A magnet can line up a congruent tile, a pair of vertices, or parallel edges.
+  // All radii are specified in screen pixels, independent of puzzle scale.
+  function snapTo(p, coarse = false) {
+    const u = view.u,
+      tol = Math.min((coarse ? 15 : 11) / u, 0.43);
+    const shape = polygon(p),
+      local = xy(shape, -p.x, -p.y);
+    const others = tiles.filter(q => q.id !== p.id).map(polygon);
+    const near = (a, b, r) => dx2(a, b) <= r * r;
+    const candidates = new Map();
+    function consider(delta, rank) {
+      const [dx, dy] = delta,
+        len = Math.hypot(dx, dy);
+      const k = Math.round(dx * 1e5) + ',' + Math.round(dy * 1e5);
+      let s = candidates.get(k);
+      if (s) {
+        s.rank = Math.max(s.rank, rank);
+        s.votes++;
+      } else candidates.set(k, { dx, dy, len, rank, votes: 1 });
+    }
+    for (const solution of level.solutions)
+      for (let i = 0; i < 7; i++) {
+        if (kinds[i] !== kinds[p.id]) continue;
+        const slot = solution[i],
+          [x, y] = center(slot);
+        if (near([x, y], [p.x, p.y], tol) && sameShape(local, xy(slot, -x, -y))) consider([x - p.x, y - p.y], 4);
+      }
+    const targets = level.magnets;
+    for (const a of shape) {
+      for (const v of targets) if (near(a, v, tol * 0.82)) consider(sub(v, a), 3);
+      for (const poly of others) for (const b of poly) if (near(a, b, tol * 0.72)) consider(sub(b, a), 2);
+    }
+    const cut = tol * 0.52;
+    for (const [a, b] of edges(shape)) {
+      const line = sub(b, a);
+      for (const [c, d] of level.lines) {
+        if (Math.abs(side([0, 0], line, sub(d, c))) > EPS) continue;
+        const len2 = dot(line, line),
+          m = dot(sub(c, a), line) / len2,
+          n = dot(sub(d, a), line) / len2;
+        if (Math.min(1, Math.max(m, n)) - Math.max(0, Math.min(m, n)) < 0.18) continue;
+        const delta = sub(sub(c, a), [line[0] * m, line[1] * m]);
+        if (dot(delta, delta) < cut * cut) consider(delta, 1);
+      }
+      for (const v of targets) {
+        const pt = nearest(v, a, b);
+        if (near(v, pt, cut)) consider(sub(v, pt), 1);
+      }
+    }
+    const cross = poly => others.reduce((a, q) => a + overlap(poly, q), 0);
+    const onGoal = poly => level.tiles.reduce((a, q) => a + overlap(poly, q), 0);
+    const beforeOverlap = cross(shape),
+      beforeCover = onGoal(shape);
+    let best = null,
+      score = -Infinity;
+    for (const c of candidates.values()) {
+      const q = xy(shape, c.dx, c.dy),
+        bad = cross(q),
+        cover = onGoal(q);
+      const { l, r, t, b } = bounds(q),
+        [x0, y0] = toScreen(l, t),
+        [x1, y1] = toScreen(r, b);
+      if (x0 < 0 || y0 < view.top - 6 || x1 > view.w || y1 > view.h) continue;
+      if (bad > Math.max(0.006, beforeOverlap + 0.01)) continue;
+      if (bad > molds[p.id].surface * 0.8) continue;
+      if (c.rank < 3 && cover < beforeCover - 0.04) continue;
+      if (c.rank === 1 && cover < 0.03) continue;
+      let weight = 2 * c.rank - c.len / tol + Math.min(c.votes, 5) * 0.14;
+      weight += 5 * (cover - beforeCover) + 9 * (beforeOverlap - bad);
+      if (Math.abs(cover - molds[p.id].surface) < EPS && bad < EPS) weight += 4;
+      if (weight > score) {
+        best = { x: p.x + c.dx, y: p.y + c.dy, rank: c.rank };
+        score = weight;
+      }
+    }
+    return best;
+  }
+  function ghost(p) {
+    const s = snapTo(p, drag?.coarse);
+    const node = $('#magnet');
+    if (!s || s.rank === 1) {
+      hide(node);
+      return;
+    }
+    attr(node, { d: path(polygon({ ...p, x: s.x, y: s.y })), stroke: inks[p.id], opacity: '.72' });
+    show(node);
+  }
+  function clearHint() {
+    hint = null;
+    hide(hintShape);
+  }
+  function solutionLoss(solution, shapes) {
+    return solution.reduce((loss, q, i) => {
+      const best = Math.max(...shapes.map((p, j) => (kinds[j] === kinds[i] ? overlap(q, p) : 0)));
+      return loss + Math.max(0, molds[i].surface - best);
+    }, 0);
+  }
+  function nearestSolution(shapes, puzzle = level) {
+    return [...puzzle.solutions].sort((a, b) => solutionLoss(a, shapes) - solutionLoss(b, shapes))[0];
+  }
+  function requestHint() {
+    if (transition) endTransition();
+    if (state !== 'play' || drag) return;
+    begin();
+    const shapes = tiles.map(polygon),
+      scheme = nearestSolution(shapes);
+    const available = scheme
+      .map((p, i) => i)
+      .filter(i => !shapes.some((q, j) => kinds[i] === kinds[j] && sameShape(scheme[i], q, 0.025)));
+    if (!available.length) return;
+    const preference = selected >= 0 ? available.filter(i => kinds[i] === kinds[selected]) : [];
+    const ids = preference.length ? preference : available;
+    let id = ids.find(i => i >= hintOffset) ?? ids[0];
+    hintOffset = (id + 1) % 7;
+    const d = path(scheme[id]);
+    attr($('#hintRim'), { d });
+    attr($('#hintPath'), { d });
+    attr($('#hintPen'), { d });
+    live.textContent = '提示，' + ['大三角形', '中三角形', '平行四边形', '正方形', '小三角形'][kinds[id]];
+    hint = { at: now(), poly: scheme[id] };
+    show(hintShape);
+    renderHint(hint.at);
+    wake();
+  }
+  function renderHint(t) {
+    const since = t - hint.at;
+    const drawTime = reduced.matches ? 0 : 420;
+    if (since >= drawTime + 2000 + (reduced.matches ? 0 : 180)) {
+      clearHint();
+      return;
+    }
+    attr($('#hintPen'), { 'stroke-dashoffset': drawTime ? 1 - clamp(since / drawTime, 0, 1) : 0 });
+    opacity(hintShape, reduced.matches ? 1 : 1 - clamp((since - drawTime - 2000) / 180, 0, 1));
+  }
+
+  // Short, independently interruptible motions. Exactly one animation frame loop is active.
+  let frame = 0,
+    transition = null;
+  const progress = (t, start, ms) => clamp((t - start) / ms, 0, 1);
+  const ease = x => 1 - (1 - x) ** 3;
+  const smooth = x => x * x * (3 - 2 * x);
+  const spring = x => 1 + (x - 1) ** 2 * (2.23 * (x - 1) + 1.23);
+  function renderPiece(p, t) {
+    const a = p.anim;
+    let { x, y, angle, flip } = p;
+    let zoom = drag?.piece === p ? 1.04 : 1,
+      pending = false;
+    if (!reduced.matches) {
+      if (a.turn) {
+        const k = progress(t, a.turn.at, 154);
+        angle = mix(a.turn.from, p.angle, ease(k));
+        if (k === 1) delete a.turn;
+        else pending = true;
+      }
+      if (a.flip) {
+        const k = progress(t, a.flip.at, 190);
+        flip = mix(a.flip.from, p.flip, smooth(k));
+        if (k === 1) delete a.flip;
+        else pending = true;
+      }
+      if (a.snap) {
+        const k = progress(t, a.snap.at, 225);
+        const f = spring(clamp(k * 1.65, 0, 1));
+        x = mix(a.snap.x, x, f);
+        y = mix(a.snap.y, y, f);
+        zoom = 1 + 0.04 * (1 - k) ** 5 - 0.045 * Math.sin(2 * PI * k) * (1 - k);
+        if (k === 1) delete a.snap;
+        else pending = true;
+      }
+      if (a.lift) {
+        const k = progress(t, a.lift.at, 95);
+        zoom = mix(a.lift.from, zoom, ease(k));
+        if (k === 1) delete a.lift;
+        else pending = true;
+      }
+    } else {
+      p.anim = {};
+      zoom = 1;
+    }
+    draw(p, x, y, angle, flip, zoom);
+    return pending;
+  }
+  function wake() {
+    if (!frame && !document.hidden && !guide.open) frame = requestAnimationFrame(render);
+  }
+  function render(t) {
+    frame = 0;
+    if (album.open) {
+      if (replayRig && !reduced.matches) {
+        act((t - replayRig.start) / 1000, replayRig, replayRig.view);
+        wake();
+      }
+      return;
+    }
+    let more = false;
+    if (transition) {
+      dealFrame(t);
+      more = !!transition;
+    } else {
+      for (const p of tiles) if (Object.keys(p.anim).length) more = renderPiece(p, t) || more;
+      if (hint) {
+        renderHint(t);
+        more = true;
+      }
+      if (state === 'won') more = celebrate(t) || more;
+    }
+    if (more) wake();
+  }
+  function paintTarget(k) {
+    const pen = $('#pen'),
+      line = $('#outline');
+    if (k >= 1) line.removeAttribute('mask');
+    else {
+      line.setAttribute('mask', 'url(#tracing)');
+      attr(pen, { 'stroke-dashoffset': 1 - clamp(k, 0, 1) });
+    }
+    opacity($('#silhouette'), smooth(progress(k, 0.12, 0.72)));
+    opacity($('#habitat'), smooth(progress(k, 0.5, 0.5)));
+    opacity(target, k <= 0 ? 0 : 1);
+  }
+  function setState(next) {
+    state = next;
+    field.classList.toggle('busy', state === 'dealing');
+    field.classList.toggle('won', state === 'won');
+    $('#hint').hidden = state === 'won';
+    for (const p of tiles) p.key.tabIndex = state === 'won' ? -1 : 0;
+  }
+  function cleanup() {
+    clearHint();
+    hide($('#magnet'));
+    select(-1);
+    finish.hidden = true;
+    winMotion = false;
+    clearDrawing();
+    clearTime();
+    hintOffset = 0;
+    for (const p of tiles) {
+      p.anim = {};
+      p.g.classList.remove('lifting');
+    }
+  }
+  // Carry the current animation pose into a toss, even during a hop or wing beat.
+  function visiblePose(p) {
+    if (state !== 'won') return pose(p);
+    const screen = p.body.getCTM();
+    if (!screen) return pose(p);
+    const m = world.getCTM().inverse().multiply(screen);
+    return {
+      x: m.e,
+      y: m.f,
+      angle: (Math.atan2(m.b * p.flip, m.a * p.flip) * 180) / PI,
+      flip: p.flip,
+      z: Math.hypot(m.a, m.b)
+    };
+  }
+  function beginDeal(type) {
+    const opening = type === 'open';
+    const redeal = type === 'reset';
+    const prior = redeal ? tiles.map(visiblePose) : [];
+    cleanup();
+    const ends = slots(),
+      b = level.box;
+    const from = tiles.map((p, i) => {
+      const m = molds[i];
+      if (opening) return { x: b.cx + m.cx - 2, y: b.cy + m.cy - 2, angle: 0, flip: 1 };
+      if (redeal) return prior[i];
+      return { ...ends[i], x: ends[i].x + view.w / view.u + 4, angle: ends[i].angle + 60 };
+    });
+    for (const p of tiles) {
+      const i = p.id,
+        end = ends[i];
+      p.home = true;
+      const nearestAngle = mod(end.angle - from[i].angle + 180, 360) - 180;
+      end.angle = 45 * Math.round((from[i].angle + nearestAngle) / 45);
+      change(p, end);
+      p.g.removeAttribute('transform');
+    }
+    setState('dealing');
+    transition = { type, at: now(), from, ends };
+    if (reduced.matches) endTransition();
+    else {
+      dealFrame(transition.at);
+      wake();
+    }
+  }
+  function endTransition() {
+    if (!transition) return;
+    if (transition.type === 'leave') {
+      const i = transition.next;
+      transition = null;
+      setLevel(i);
+      beginDeal('enter');
+      if (!transition) return;
+    }
+    transition = null;
+    for (const p of tiles) {
+      p.g.removeAttribute('transform');
+      p.g.style.opacity = '';
+      draw(p);
+    }
+    paintTarget(1);
+    setState('play');
+  }
+  function dealFrame(t) {
+    const trn = transition,
+      { type, at } = trn;
+    const ms = t - at;
+    if (reduced.matches) {
+      endTransition();
+      return;
+    }
+    if (type === 'leave') {
+      for (const mark of [bg, fg, over, under]) opacity(mark, 1 - progress(ms, 0, 120));
+      for (const p of tiles) {
+        const k = progress(ms, p.id * 31, 350);
+        const slide = (k * k * k * 1.3 - 0.3 * Math.sin(k * PI) * 0.25) * (view.w / view.u + 6);
+        tr(
+          p.g,
+          shift(-slide, Math.sin(k * PI) * (p.id % 2 ? -0.36 : 0.36)) +
+            spin(-27 * k, p.x, p.y) +
+            trn.origins[p.id]
+        );
+        p.g.style.opacity = String(1 - k * k);
+      }
+      opacity(target, trn.showTarget ? 1 - progress(ms, 0, 220) : 0);
+      if (ms > 540) {
+        for (const p of tiles) {
+          p.g.style.opacity = '';
+          p.g.removeAttribute('transform');
+        }
+        setLevel(trn.next);
+        beginDeal('enter');
+      }
+      return;
+    }
+    const opening = type === 'open',
+      reset = type === 'reset';
+    const delay = opening ? 500 : 0,
+      duration = opening ? 890 : reset ? 710 : 590;
+    const stagger = opening ? 0 : reset ? 17 : 51;
+    const line = opening ? progress(ms, 750, 1050) : reset ? 1 : progress(ms, 0, 820);
+    paintTarget(line);
+    for (const p of tiles) {
+      const i = p.id,
+        f = trn.from[i],
+        e = trn.ends[i];
+      const k = progress(ms, delay + i * stagger, duration);
+      let q = spring(k),
+        a = Math.sin(k * PI);
+      let h = reset ? 1.02 + (i % 3) * 0.25 : opening ? 0.33 : 0.27;
+      let x = mix(f.x, e.x, q),
+        y = mix(f.y, e.y, q) - a * h;
+      let z = 1;
+      if (opening) {
+        z = 1 + 0.21 * (1 - ease(k));
+        x += 0.21 * (1 - ease(k)) * (f.x - level.box.cx);
+        y += 0.21 * (1 - ease(k)) * (f.y - level.box.cy);
+      }
+      if (reset) {
+        x += Math.sin(PI * k) * 0.86 * (i % 2 ? -1 : 1);
+        z += 0.09 * a + ((f.z ?? 1) - 1) * (1 - ease(k));
+      }
+      const angle = mix(f.angle, e.angle, smooth(k)) + (i % 2 ? -1 : 1) * a * (reset ? 85 : 19);
+      draw(p, x, y, angle, mix(f.flip, e.flip, smooth(k)), z);
+    }
+    if (ms >= delay + duration + stagger * 6 && line >= 1) endTransition();
+  }
+  function goTo(i) {
+    if (transition) endTransition();
+    if (drag) endDrag(null, true);
+    if (i === index && state === 'play') return;
+    const origins = tiles.map(p => p.g.getAttribute('transform') || '');
+    hide(glint);
+    mat.classList.remove('lit');
+    select(-1);
+    clearHint();
+    finish.hidden = true;
+    pauseTime();
+    running = false;
+    for (const p of tiles) {
+      p.anim = {};
+      draw(p);
+    }
+    scatter = 0;
+    if (reduced.matches) {
+      setLevel(i);
+      beginDeal('enter');
+      return;
+    }
+    const showTarget = state === 'play';
+    setState('dealing');
+    transition = { type: 'leave', at: now(), next: i, origins, showTarget };
+    wake();
+  }
+  function restart() {
+    if (transition) endTransition();
+    if (drag) endDrag(null, true);
+    scatter++;
+    beginDeal('reset');
+    live.textContent = '已重新开始，' + level.name;
+  }
+
+  // A few screen-printed marks give each silhouette its own setting.
+  function inkPath(d, color, width = 0.052, extra = '') {
+    return `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  }
+  const pond = '#45B5AB',
+    grass = '#79a745',
+    peach = '#E4572E',
+    carbon = '#2E282A',
+    cream = '#fffdf6';
+  function waveMarks(x, y) {
+    const wave = 'q.27-.116.54 0t.54 0t.54 0t.54 0';
+    return `<g transform="translate(${x} ${y})">${inkPath('M-2.66 0' + wave + ' M.6 0' + wave + ' M-1.12 .32' + wave, pond, 0.054)}</g>`;
+  }
+  function tuft(x, y) {
+    return `<g transform="translate(${x} ${y})">${inkPath('M-.26-.22q.16.06.2.2M.02-.38.06-.05M.33-.24Q.19-.18.16 0', grass, 0.067)}</g>`;
+  }
+  function note(x, y, clr) {
+    return `<g transform="translate(${x} ${y}) rotate(11)" fill="${clr}"><ellipse rx=".145" ry=".1" transform="rotate(-28)"/>${inkPath('M.113-.065V-.62l.27.08', clr, 0.077)}</g>`;
+  }
+  function habitat(i) {
+    switch (i) {
+      case 0:
+        return waveMarks(1.9, 6.37);
+      case 1:
+        return inkPath('M4.33 1.53l-.09-.43m.53.33.18-.5m.22.72.39-.22', peach, 0.074);
+      case 2:
+        return tuft(-2.03, 4) + tuft(4.66, 4.25);
+      case 3:
+        return '<g fill="none" stroke="#45B5AB" stroke-width=".06"><circle cx="-.32" cy="1.58" r=".15"/><circle cx="-.74" cy=".98" r=".23"/><circle cx="-.44" cy=".38" r=".092"/></g>';
+      case 4:
+        return note(-3.14, -0.07, peach) + note(3.11, -0.76, pond);
+      case 5:
+        return waveMarks(2.85, 1.73);
+      case 6:
+        return tuft(0.7, 2.82) + tuft(4.9, 2.82);
+      case 7:
+        return inkPath('M4.07.06H5.3M4.7.47h1.42M5.28.9h.53', pond, 0.074);
+    }
+  }
+  const animal = $('#animal'),
+    under = $('#underDrawing'),
+    over = $('#overDrawing');
+  const bg = $('#effectsBack'),
+    fg = $('#effectsFront'),
+    glint = $('#seams');
+  const group = (id, content) => `<g data-part="${id}">${content}</g>`;
+  const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  function around(x, y, op) {
+    return shift(x, y) + op + shift(-x, -y);
+  }
+  function dotEye(x, y, r = 0.11) {
+    return `<g transform="translate(${x} ${y}) scale(${r})"><circle r="1.26" fill="${cream}"/><circle cx="-.22" cy=".04" r=".84" fill="${carbon}"/><circle cx="-.43" cy="-.25" r=".24" fill="white"/></g>`;
+  }
+  function cheek(x, y) {
+    return `<ellipse cx="${x}" cy="${y}" rx=".14" ry=".07" fill="#ff8d72"/>`;
+  }
+  const timeName = t => `${Math.floor(t / 60)} 分 ${t % 60} 秒`;
+  let playRig = null,
+    replayRig = null,
+    captionReady = false,
+    keyboardWin = false;
+  function clearDrawing() {
+    for (const el of [animal, under, over, bg, fg, ...tiles.map(p => p.g)]) {
+      el.removeAttribute('transform');
+      el.removeAttribute('opacity');
+    }
+    for (const el of [under, over, bg, fg]) el.replaceChildren();
+    mat.classList.remove('lit');
+    hide(glint);
+    playRig = null;
+  }
+  function rigFor(index, tiles, polys, nodes) {
+    // Matching only assigns animation pivots. The win is determined by coverage.
+    const level = levels[index],
+      scheme = nearestSolution(polys, level),
+      free = new Set(tiles);
+    const roles = scheme.map(q => {
+      const best = [...free].sort((a, b) => overlap(polys[b.id], q) - overlap(polys[a.id], q))[0];
+      free.delete(best);
+      return best.g;
+    });
+    return { index, level, tiles, roles, drawing: {}, ...nodes };
+  }
+  function prepareDrawing(rig) {
+    const { index, bg, fg, under, over, drawing } = rig;
+    switch (index) {
+      case 0:
+        bg.innerHTML = repeat(3, i =>
+          group('ring' + i, inkPath('M-2.85 0C-2.93.42 2.81.49 2.92 0 M-2.28-.15Q-.1-.36 2.4-.15', pond, 0.045))
+        );
+        over.innerHTML = group(
+          'face',
+          dotEye(-0.73, 1.94, 0.112) + cheek(-0.52, 2.18) + inkPath('M-2.16 2.34l.34-.04', '#ffcc38', 0.067)
+        );
+        fg.innerHTML = waveMarks(1.87, 6.38);
+        break;
+      case 1:
+        over.innerHTML = group(
+          'face',
+          group(
+            'lids',
+            [-0.335, 0.335]
+              .map(
+                x =>
+                  `<ellipse cx="${x}" cy=".86" rx=".177" ry=".188" fill="#fff7c9"/><ellipse cx="${x}" cy=".86" rx=".065" ry=".148" fill="#211e22"/>`
+              )
+              .join('')
+          ) +
+            '<path d="M-.11 1.12Q0 1.075.11 1.12L0 1.24Z" fill="#ff9980"/>' +
+            inkPath(
+              'M0 1.24q-.12.16-.24.03M0 1.24q.12.16.24.03M-.5 1.13l-.73-.12m.76.25-.68.1m1.65-.23.73-.12m-.76.25.68.1',
+              carbon,
+              0.041
+            )
+        );
+        fg.innerHTML = group(
+          'swish',
+          inkPath('M4.93 1.72Q5.16 1.3 5.12.88M5.32 1.96q.22-.31.24-.64', peach, 0.071)
+        );
+        break;
+      case 2:
+        over.innerHTML =
+          dotEye(-0.52, 1.39, 0.104) +
+          cheek(-0.37, 1.67) +
+          '<circle cx="-1.82" cy="1.915" r=".078" fill="#363033"/>';
+        bg.innerHTML = group('dust', tuft(-1.8, 4) + tuft(4.3, 4));
+        fg.innerHTML = group('land', inkPath('M-1.95 4.18h4.32M2.93 4.18h.46', '#ccb982', 0.062));
+        break;
+      case 3:
+        over.innerHTML = dotEye(0.93, 1.86, 0.165) + inkPath('M.21 2.18q.24.14.46-.07', carbon, 0.05);
+        fg.innerHTML = repeat(6, i =>
+          group(
+            'bubble' + i,
+            `<circle r="${0.08 + (i % 3) * 0.054}" fill="none" stroke="${pond}" stroke-width=".044"/><circle cx="-.045" cy="-.055" r=".023" fill="${pond}"/>`
+          )
+        );
+        break;
+      case 4:
+        over.innerHTML = group(
+          'face',
+          inkPath('M-.43-2.22q.105.15.24 0M.19-2.22q.105.15.24 0M-.16-1.95q.16.21.32 0', carbon, 0.064) +
+            cheek(-0.43, -2.005) +
+            cheek(0.43, -2.005)
+        );
+        fg.innerHTML = repeat(6, i => group('music' + i, note(0, 0, [peach, pond, grass][i % 3])));
+        break;
+      case 5:
+        over.innerHTML =
+          '<path d="M3.5-4.28v.55" stroke="#302627" stroke-width=".061" stroke-linecap="round"/>' +
+          group('flag', '<path d="M3.5-4.28 4.38-4 3.5-3.77Z" fill="#E4572E"/>') +
+          repeat(3, i => `<circle cx="${1.91 + i * 0.92}" cy=".7" r=".116" fill="#fff9e8"/>`);
+        bg.innerHTML = waveMarks(2.85, 1.89);
+        fg.innerHTML = waveMarks(2.67, 1.51);
+        break;
+      case 6:
+        under.innerHTML = group(
+          'chimney',
+          '<path d="M3.74-.6v-1.78h.58v1.9Z" fill="#744839"/><path d="M3.66-2.52h.75v.22h-.75Z" fill="#4e3931"/>'
+        );
+        over.innerHTML =
+          group(
+            'windows',
+            repeat(
+              2,
+              i =>
+                `<g transform="translate(${1.74 + i * 1.5} .62)"><rect width=".68" height=".71" rx=".035" fill="#fff5aa" stroke="#513838" stroke-width=".065"/><path d="M.34.02v.67M.01.355h.66" stroke="#765441" stroke-width=".043"/></g>`
+            )
+          ) +
+          '<path d="M2.46 2.83v-.71q0-.44.37-.44t.37.44v.71Z" fill="#58413b"/><circle cx="3.04" cy="2.37" r=".052" fill="#FFC914"/>';
+        bg.innerHTML = repeat(4, i =>
+          group(
+            'puff' + i,
+            '<path d="M-.26.06C-.49-.05-.34-.27-.18-.23Q-.06-.5.17-.25C.47-.25.48.11.27.15Q.13.37-.04.22Q-.26.3-.26.06" fill="#958b86"/>'
+          )
+        );
+        break;
+      case 7:
+        over.innerHTML = dotEye(-0.18, 1.91, 0.126) + cheek(-0.05, 2.16);
+        bg.innerHTML = repeat(5, i =>
+          group('wind' + i, inkPath('M0 0h' + (1 + 0.25 * (i % 3)), i % 2 ? pond : '#74a840', 0.059))
+        );
+        break;
+    }
+    for (const parent of [bg, fg, under, over])
+      for (const g of parent.querySelectorAll('[data-part]')) drawing[g.dataset.part] = g;
+  }
+  function win(polys) {
+    setState('won');
+    pauseTime();
+    running = false;
+    keyboardWin = fromKeys;
+    clearHint();
+    select(-1);
+    hide($('#magnet'));
+    const secs = Math.floor(elapsed() / 1000);
+    const text = `七块拼出${level.noun} · ${timeName(secs)}`;
+    $('#message').textContent = text;
+    const best = saved[index]?.best || saved[index];
+    const faster = !best || best.seconds > secs || (best.seconds === secs && best.moves > moves);
+    saved[index] = {
+      seconds: secs,
+      moves,
+      best: faster ? { seconds: secs, moves } : { seconds: best.seconds, moves: best.moves },
+      layout: tiles.map(p => [p.x, p.y, mod(45 * Math.round(p.angle / 45), 360), p.flip])
+    };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+    } catch {}
+    live.textContent = text + (saved.filter(Boolean).length === 8 ? '。八枚印章全部集齐！' : '，已盖章');
+    opacity(target, 0);
+    playRig = rigFor(index, tiles, polys, { animal, bg, fg, under, over });
+    const realEdges = boundary(polys).seams;
+    attr(glint, { d: realEdges || polys.map(path).join('') });
+    opacity(glint, 0);
+    show(glint);
+    captionReady = false;
+    wonAt = now();
+    winMotion = !reduced.matches;
+    if (!winMotion) mat.classList.add('lit');
+    melody();
+    celebrate(wonAt);
+    wake();
+  }
+  function revealCaption() {
+    if (captionReady) return;
+    captionReady = true;
+    finish.hidden = false;
+    updateStamps(index);
+    if (keyboardWin && document.activeElement === document.body) $('#next').focus({ preventScroll: true });
+  }
+  function celebrate(t) {
+    const ms = t - wonAt;
+    if (!winMotion) {
+      revealCaption();
+      hide(glint);
+      if (ms > 260) mat.classList.remove('lit');
+      return ms <= 280;
+    }
+    if (ms < 700) {
+      opacity(glint, Math.sin(progress(ms, 90, 610) * PI) ** 0.76);
+      return true;
+    }
+    if (!captionReady) {
+      hide(glint);
+      prepareDrawing(playRig);
+      revealCaption();
+      for (const p of tiles) {
+        draw(p);
+        p.anim = {};
+      }
+    }
+    act((ms - 700) / 1000, playRig, view);
+    return true;
+  }
+
+  // The rig moves the player's own individual SVG pieces about their actual joints.
+  function act(t, rig, view) {
+    const { index, level, tiles, roles, drawing, animal, under, over, bg, fg } = rig;
+    const b = level.box,
+      v = view,
+      ramp = smooth(clamp(t / 0.52, 0, 1));
+    const maxScale = v.pocket
+      ? Math.min(1.04, (v.w / v.u - 1.53) / b.w)
+      : Math.min(1.12, (v.arena / v.u - 2.75) / b.h);
+    const z = mix(1, index === 6 ? Math.min(1, maxScale) : maxScale, ramp);
+    const home = shift(0, (v.pocket ? -0.08 : index === 6 ? -0.25 : -0.55) * ramp) + around(b.cx, b.cy, size(z));
+    const { sin, cos, exp } = Math;
+    const phase = t * TAU;
+    const drawName = (n, str) => tr(drawing[n], str);
+    const piece = (id, str) => tr(roles[id], str);
+    const drift = Math.min(v.pocket ? 1 : 2.1, Math.max(0.18, (v.w / v.u - b.w * z) * 0.5 - 0.44) / z);
+    opacity(over, ramp);
+    opacity(under, ramp);
+    opacity(fg, ramp);
+    opacity(bg, ramp);
+    tr(bg, home);
+    tr(fg, home);
+    let motion = '';
+    if (index === 0) {
+      const glide = -drift * 0.81 * sin(phase / 8.6) * ramp;
+      const bob = 0.062 * sin(phase / 2.25) * ramp;
+      const turn = 4.5 * sin(phase / 2.8) * ramp;
+      motion = shift(glide, bob) + spin(0.92 * sin(phase / 3.38) * ramp, 1, 6);
+      const neck = spin(turn, -0.55, 4.52);
+      const head = neck + spin(5.8 * sin(phase / 2.8 + 0.61) * ramp, -0.5, 2.51);
+      piece(2, spin(2.6 * sin(phase / 3) * ramp, 2.8, 4));
+      piece(3, neck);
+      piece(4, spin(turn * 0.48, 0.32, 5.59));
+      piece(5, head);
+      piece(6, head);
+      drawName('face', head);
+      for (let i = 0; i < 3; i++) {
+        const f = mod(t / 3 + i / 3, 1);
+        drawName(
+          'ring' + i,
+          shift(1.87 + glide * 0.87, 6.14 + f * 0.28) + size(0.62 + 0.74 * f, 0.49 + 0.71 * f)
+        );
+        opacity(drawing['ring' + i], 0.88 * sin(PI * f) ** 0.7);
+      }
+      tr(fg, home + shift(glide * 0.76 + sin(phase / 2.6) * 0.14, 0.025 * sin(phase / 2.1)));
+    } else if (index === 1) {
+      const a = -(14 + 19 * sin(phase / 2.15)) * ramp;
+      const tail = spin(a, 2.54, 4.53);
+      const tip = tail + spin(-10 * sin(phase / 2.15 - 0.45) * ramp, 3.5, 4);
+      piece(3, tail);
+      piece(2, tip);
+      const head = spin(3.4 * sin(phase / 3.8) * ramp, -0.51, 1.54);
+      for (const i of [4, 5, 6]) piece(i, head);
+      drawName('face', head);
+      const blink = 1 - 0.94 * exp(-((mod(t + 0.35, 3.9) - 1.2) ** 2) / 0.0062);
+      drawName('lids', around(0, 0.86, size(1, blink)));
+      drawName('swish', tip);
+      opacity(drawing.swish, Math.max(0, -sin(phase / 2.15)) * 0.88);
+    } else if (index === 2) {
+      const f = mod(t, 2.5);
+      const up = clamp((f - 0.26) / 0.77, 0, 1);
+      const h = 4 * up * (1 - up),
+        squash = 0.09 * exp(-((f - 0.16) ** 2) / 0.004) + 0.105 * exp(-((f - 1.08) ** 2) / 0.005);
+      const aim = (Math.floor(t / 2.5) % 2 === 0 ? -1 : 1) * 0.61 * drift;
+      const travel = aim * (smooth(up) - (Math.floor(t / 2.5) % 2));
+      motion =
+        shift(travel, -0.98 * h) +
+        around(1.5, 4, size(1 + squash * 0.6, 1 - squash)) +
+        spin(4 * h * cos(up * PI), 1, 3);
+      const jolt = f > 1.02 ? exp(-6 * (f - 1.02)) * sin(25 * (f - 1.02)) : 0;
+      piece(3, spin(7 * h - 12 * jolt + 1.5 * sin(phase), -0.5, 0.5));
+      piece(5, spin(9 * h + 16 * jolt - 1.2 * sin(phase), 0.5, 0.5));
+      piece(4, spin(7 * sin(phase * 1.6) * ramp, 3.5, 2.5));
+      piece(6, spin(6 * h, 0, 3.4));
+      drawName('dust', shift(travel, 0));
+      opacity(drawing.dust, 0.5 + 0.5 * (1 - h));
+    } else if (index === 3) {
+      const glide = -drift * 0.75 * sin(phase / 6.9) * ramp;
+      const bob = sin(phase / 3.5) * 0.28 * ramp;
+      motion = shift(glide, bob) + spin(3.8 * cos(phase / 3.56) * ramp, 3, 2);
+      const wag = sin(phase * 1.2) * ramp;
+      piece(0, around(4, 2, `skewY(${7 * wag}) ` + size(1 - 0.21 * wag ** 2, 1)));
+      piece(3, spin(-3 * wag, 2.55, tiles[+roles[3].dataset.piece].y));
+      for (let i = 0; i < 6; i++) {
+        const f = mod(t / 3 + i / 6, 1);
+        const x = glide - 0.19 - 0.69 * f + 0.22 * sin(phase * 0.51 + i);
+        const y = bob + 1.95 - 3.66 * f;
+        drawName('bubble' + i, shift(x, y) + size(0.56 + f * 0.66));
+        opacity(drawing['bubble' + i], sin(PI * f) ** 0.5);
+      }
+    } else if (index === 4) {
+      const beat = sin(phase / 1.55) * ramp;
+      motion = shift(0.31 * beat, 0.12 * (cos(phase / 0.775) - 1) * ramp) + spin(5.8 * beat, -0.84, 4.19);
+      const head = spin(-9 * beat, 0, -sq);
+      piece(4, head);
+      drawName('face', head);
+      piece(5, spin(18 * beat, -sq * 0.87, -sq));
+      piece(6, spin(19 * cos(phase / 1.55) * ramp, sq * 0.87, -sq));
+      piece(3, spin(-9 * beat, 0, 2 * sq));
+      piece(0, spin(-1.6 * beat, 0, 0));
+      piece(1, spin(-1.6 * beat, 0, 0));
+      for (let i = 0; i < 6; i++) {
+        const f = mod(t / 2.8 + i / 6, 1);
+        const x = (i % 2 ? 1 : -1) * (3.46 + 0.51 * f + 0.13 * sin(phase * 0.65 + i));
+        const y = 1.8 - f * 4.6;
+        drawName('music' + i, shift(x, y) + spin(14 * sin(phase / 1.85 + i)));
+        opacity(drawing['music' + i], 0.93 * sin(f * PI));
+      }
+    } else if (index === 5) {
+      const sway = sin(phase / 3.86) * ramp;
+      motion = shift(0.31 * sway, 0.12 * cos(phase / 2.36) * ramp) + spin(4.35 * sway, 2.82, 1);
+      tr(bg, home + shift(0.33 * cos(phase / 3.6), 0.06 * sin(phase / 1.9)));
+      tr(fg, home + shift(0.32 * sin(phase / 3.1), 0.07 * cos(phase / 2.8)));
+      drawName(
+        'flag',
+        around(3.5, -4, size(0.88 + 0.12 * sin(phase * 1.67), 1) + `skewY(${6 * sin(phase * 1.25)})`)
+      );
+    } else if (index === 6) {
+      const f = mod(t, 4.45);
+      const open = spring(progress(f, 0.15, 0.56)) * (1 - smooth(progress(f, 1.65, 0.5)));
+      const bounce = f > 2.15 ? Math.abs(sin((f - 2.15) * 13)) * exp(-6.4 * (f - 2.15)) : 0;
+      const a = -15.4 * open - 4.6 * bounce;
+      const roof = spin(a, 0, 0);
+      piece(0, roof);
+      piece(1, roof);
+      drawName('chimney', roof);
+      const lights = clamp(0.04 + smooth(progress(t, 0.15, 0.54)) + 0.037 * sin(phase * 2), 0, 1);
+      opacity(drawing.windows, lights);
+      const ax = 4.04 * cos((a * PI) / 180) + 2.5 * sin((a * PI) / 180);
+      const ay = 4.04 * sin((a * PI) / 180) - 2.5 * cos((a * PI) / 180);
+      for (let i = 0; i < 4; i++) {
+        const f = mod(t / 3.5 + i * 0.25, 1);
+        drawName(
+          'puff' + i,
+          shift(ax + 0.95 * f + 0.11 * sin(phase * 0.61 + i), ay - f * 1.21 - 0.07) + size(0.27 + f * 0.87)
+        );
+        opacity(drawing['puff' + i], 0.63 * sin(PI * f));
+      }
+    } else if (index === 7) {
+      const beat = sin(phase / 1.15) * ramp;
+      const flight = -0.72 * drift * sin(phase / 6.2) * ramp;
+      const y = 0.24 * sin(phase / 2.95) * ramp + 0.08 * beat;
+      motion = shift(flight, y) + spin(-3.6 * sin(phase / 2.92) * ramp, 2, 2);
+      const wing = around(1.41, 2, `skewX(${-5 * beat}) ` + size(1, 1 - 0.27 * (beat + 1) * ramp));
+      piece(0, wing);
+      piece(1, wing + spin(5 * beat, 2, 1));
+      piece(2, spin(-4 * beat, 3.65, 2.67));
+      for (let i = 0; i < 5; i++) {
+        const f = mod(t / 0.96 + i / 5, 1);
+        drawName('wind' + i, shift(4.4 + flight + 1.75 * f, y + 0.22 + i * 0.574) + size(0.3 + sin(PI * f), 1));
+        opacity(drawing['wind' + i], sin(PI * f) * 0.82);
+      }
+    }
+    tr(animal, home + motion);
+  }
+
+  // A stamp replays a copy of the last completed layout. The board stays untouched.
+  function readLayout(i) {
+    const data = saved[i]?.layout;
+    if (!Array.isArray(data) || data.length !== 7) return null;
+    const pieces = [];
+    for (let id = 0; id < 7; id++) {
+      const tuple = data[id];
+      if (!Array.isArray(tuple) || tuple.length !== 4 || !tuple.every(Number.isFinite)) return null;
+      const [x, y, angle, flip] = tuple;
+      if (Math.abs(x) > 24 || Math.abs(y) > 24 || angle < 0 || angle >= 360 || angle % 45 !== 0) return null;
+      if (flip !== 1 && !(id === 3 && flip === -1)) return null;
+      pieces.push({ id, x, y, angle, flip });
+    }
+    return coverage(pieces.map(polygon), levels[i].tiles) >= 0.996 ? pieces : null;
+  }
+  function replay(i) {
+    const pieces = readLayout(i);
+    if (!pieces || drag || album.open || guide.open) return;
+    if (transition) endTransition();
+    endKeyMove();
+    pauseTime();
+    manualPause = now();
+    const scene = $('#memory'),
+      b = levels[i].box,
+      record = saved[i];
+    const width = b.w + (i === 0 ? 2.66 : 4.18),
+      headroom = i === 6 ? 2.62 : i === 3 ? 2.05 : 1.15;
+    const height = b.h + headroom + 1.18;
+    attr(scene, { viewBox: `${b.cx - width / 2} ${b.t - headroom} ${width} ${height}` });
+    scene.innerHTML =
+      '<g class="back"></g><g class="figure"><g class="under"></g><g class="paper"></g><g class="over"></g></g><g class="front"></g>';
+    const item = s => scene.querySelector('.' + s);
+    for (const p of pieces) {
+      const clone = tiles[p.id].body.cloneNode(true);
+      clone.querySelector('.selectLine').remove();
+      p.g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      p.g.dataset.piece = p.id;
+      p.g.append(clone);
+      p.body = clone;
+      item('paper').append(p.g);
+      draw(p);
+    }
+    replayRig = rigFor(i, pieces, pieces.map(polygon), {
+      animal: item('figure'),
+      bg: item('back'),
+      fg: item('front'),
+      under: item('under'),
+      over: item('over'),
+      view: { pocket: true, w: width, u: 1, arena: height },
+      start: now() - 600
+    });
+    if (!reduced.matches) {
+      prepareDrawing(replayRig);
+      act(0.6, replayRig, replayRig.view);
+    }
+    const seal = $('.seal');
+    seal.style.color = $$('.stamp')[i].style.color;
+    seal.innerHTML = miniature(levels[i], 'print');
+    $('#replaySteps').textContent = record.moves + ' 步';
+    $('#replayText').textContent = `七块拼出${levels[i].noun} · ${timeName(record.seconds)}`;
+    album.showModal();
+    wake();
+  }
+
+  // Every input path commits through settle(), including a twist during a drag.
+  let keyMove = null;
+  function settle(p, { coarse = false, wasHeld = false, skip = false, origin = null } = {}) {
+    p.home = false;
+    const t = now();
+    let s = skip ? null : snapTo(p, coarse);
+    if (s && origin) {
+      // Never pull a keyboard user back onto the point they just moved away from.
+      const motion = [p.x - origin.x, p.y - origin.y],
+        delta = [s.x - p.x, s.y - p.y];
+      if (dot(motion, delta) < -0.7 * dot(motion, motion)) s = null;
+    }
+    if (s) {
+      p.anim.snap = { x: p.x, y: p.y, at: t };
+      p.x = s.x;
+      p.y = s.y;
+      knock(p.id);
+    } else if (wasHeld) p.anim.lift = { at: t, from: 1.04 };
+    if (hint && sameShape(hint.poly, polygon(p), 0.025)) clearHint();
+    step();
+    renderPiece(p, t);
+    placeHandles();
+    wake();
+    const actual = tiles.map(polygon);
+    if (coverage(actual, level.tiles) >= 0.996) win(actual);
+  }
+  function turnPiece(direction = 1, flip = false) {
+    if (state !== 'play' || selected < 0 || guide.open) return;
+    if (keyMove) endKeyMove();
+    if (state !== 'play' || selected < 0) return;
+    const p = tiles[selected];
+    if (flip && p.id !== 3) {
+      live.textContent = '只有平行四边形可以翻面';
+      return;
+    }
+    const t = now();
+    if (flip) {
+      p.anim.flip = { from: p.flip, at: t };
+      p.flip *= -1;
+    } else {
+      p.anim.turn = { from: p.angle, at: t };
+      p.angle += 45 * direction;
+    }
+    delete p.anim.snap;
+    keepInView(p);
+    p.home = false;
+    if (drag) {
+      drag.changed = true;
+      drag.moved = true;
+      ghost(p);
+      renderPiece(p, t);
+      placeHandles();
+      wake();
+    } else settle(p);
+  }
+  function hitPiece(pt, pixelSlop) {
+    let closest = null,
+      radius = pixelSlop / view.u;
+    for (let k = pile.length - 1; k >= 0; k--) {
+      const p = tiles[pile[k]],
+        poly = polygon(p);
+      if (inside(pt, poly)) return p;
+      for (const [a, b] of edges(poly)) {
+        const d = dist(pt, nearest(pt, a, b));
+        if (d < radius) {
+          closest = p;
+          radius = d;
+        }
+      }
+    }
+    return closest;
+  }
+  function pointers() {
+    const list = [...drag.points.values()];
+    const [a, b] = list;
+    return {
+      mid: b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a,
+      angle: b ? (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / PI : null,
+      span: b ? dist(a, b) * view.u : 0
+    };
+  }
+  function anchor() {
+    const { mid, angle } = pointers();
+    drag.mid = mid;
+    drag.x = drag.piece.x;
+    drag.y = drag.piece.y;
+    drag.fingerAngle = angle;
+    drag.turns = 0;
+  }
+  function down(e) {
+    if (e.button !== 0 || guide.open) return;
+    if (transition) endTransition();
+    if (state !== 'play') return;
+    e.preventDefault();
+    if (keyMove) endKeyMove();
+    if (state !== 'play') return;
+    const pt = locate(e);
+    if (drag) {
+      if (drag.points.size > 1 || e.pointerType === 'mouse') return;
+      field.setPointerCapture(e.pointerId);
+      drag.points.set(e.pointerId, pt);
+      anchor();
+      return;
+    }
+    const isTouch = e.pointerType !== 'mouse';
+    const p = hitPiece(pt, isTouch ? 11 : 3.5);
+    if (!p) {
+      select(-1);
+      return;
+    }
+    if (soundOn) initSound();
+    p.key.focus({ preventScroll: true });
+    select(p.id);
+    field.setPointerCapture(e.pointerId);
+    drag = {
+      piece: p,
+      points: new Map([[e.pointerId, pt]]),
+      start: pose(p),
+      wasHome: p.home,
+      changed: false,
+      moved: false,
+      coarse: isTouch,
+      lastWheel: -Infinity,
+      carry: 0
+    };
+    anchor();
+    field.classList.add('dragging');
+    p.g.classList.add('lifting');
+    delete p.anim.snap;
+    p.anim.lift = { at: now(), from: 1 };
+    renderPiece(p, now());
+    wake();
+  }
+  function movePointer(e) {
+    if (!drag || !drag.points.has(e.pointerId)) return;
+    if (e.cancelable) e.preventDefault();
+    const p = drag.piece;
+    drag.points.set(e.pointerId, locate(e));
+    const { mid, angle, span } = pointers();
+    if (angle !== null && span > 18) {
+      drag.turns += mod(angle - drag.fingerAngle + 180, 360) - 180;
+      if (Math.abs(drag.turns) > 27) {
+        const turns = Math.round(drag.turns / 45);
+        drag.turns -= turns * 45;
+        turnPiece(turns);
+      }
+    }
+    drag.fingerAngle = angle;
+    const [dx, dy] = sub(mid, drag.mid);
+    if (!drag.moved && Math.hypot(dx, dy) * view.u < (drag.coarse ? 3.5 : 1.7)) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      begin();
+      placeHandles();
+    }
+    p.x = drag.x + dx;
+    p.y = drag.y + dy;
+    keepInView(p);
+    drag.changed = true;
+    renderPiece(p, now());
+    ghost(p);
+  }
+  function endDrag(e, cancel = false) {
+    if (!drag || (e && !drag.points.has(e.pointerId))) return;
+    if (!cancel && e) movePointer(e);
+    const d = drag,
+      p = d.piece;
+    if (e && !cancel && d.points.size === 2) {
+      d.points.delete(e.pointerId);
+      anchor();
+      return;
+    }
+    drag = null;
+    for (const id of d.points.keys()) if (field.hasPointerCapture(id)) field.releasePointerCapture(id);
+    field.classList.remove('dragging');
+    p.g.classList.remove('lifting');
+    hide($('#magnet'));
+    delete p.anim.lift;
+    if (cancel) {
+      change(p, d.start);
+      p.home = d.wasHome;
+      p.anim = {};
+      draw(p);
+      placeHandles();
+      return;
+    }
+    if (d.changed) settle(p, { coarse: d.coarse, wasHeld: true });
+    else {
+      p.anim.lift = { from: 1.04, at: now() };
+      renderPiece(p, now());
+      placeHandles();
+      wake();
+    }
+  }
+  function wheel(e) {
+    if (!drag || state !== 'play') return;
+    e.preventDefault();
+    const v = e.deltaY || e.deltaX;
+    if (!v) return;
+    const d = drag,
+      t = now();
+    if (t - d.lastWheel > 230 || Math.sign(v) !== Math.sign(d.carry)) d.carry = 0;
+    d.carry += v * (e.deltaMode ? 40 : 1);
+    if (t - d.lastWheel > 105 && (Math.abs(d.carry) >= 9 || t - d.lastWheel > 230)) {
+      turnPiece(v > 0 ? 1 : -1);
+      d.lastWheel = t;
+      d.carry = 0;
+    }
+  }
+  function endKeyMove() {
+    if (!keyMove) return;
+    const k = keyMove;
+    keyMove = null;
+    hide($('#magnet'));
+    if (state === 'play' && (k.start.x !== k.p.x || k.start.y !== k.p.y))
+      settle(k.p, { skip: k.fine, origin: k.start });
+  }
+  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function keyDown(e) {
+    if (guide.open || album.open || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'Escape') {
+      if (drag) endDrag(null, true);
+      else if (keyMove) endKeyMove();
+      select(-1);
+      clearHint();
+      return;
+    }
+    if (e.key === 'Tab') {
+      if (drag) {
+        e.preventDefault();
+        return;
+      }
+      endKeyMove();
+      if (transition) endTransition();
+      if (!e.shiftKey && document.activeElement === document.body) {
+        if (state === 'play') {
+          e.preventDefault();
+          tiles[0].key.focus({ preventScroll: true });
+        } else if (state === 'won' && !finish.hidden) {
+          e.preventDefault();
+          $('#next').focus({ preventScroll: true });
+        }
+      }
+      return;
+    }
+    if (state !== 'play' || selected < 0) return;
+    const p = tiles[selected],
+      key = e.key.toLowerCase();
+    if (key === 'r' || key === 'f') {
+      e.preventDefault();
+      if (!e.repeat) turnPiece(e.shiftKey ? -1 : 1, key === 'f');
+      return;
+    }
+    if (!directions[e.key] || drag) return;
+    e.preventDefault();
+    if (!keyMove) {
+      keyMove = { p, start: pose(p), fine: e.altKey };
+      delete p.anim.snap;
+      begin();
+    }
+    const [dx, dy] = directions[e.key];
+    const amount = e.altKey
+      ? 1
+      : e.shiftKey
+        ? Math.max(16, view.u * 0.5)
+        : Math.max(4, Math.round(view.u * 0.13));
+    p.x += (dx * amount) / view.u;
+    p.y += (dy * amount) / view.u;
+    keepInView(p);
+    draw(p);
+    placeHandles();
+    if (e.altKey) hide($('#magnet'));
+    else ghost(p);
+  }
+  function showGuide() {
+    endKeyMove();
+    if (drag) endDrag(null, true);
+    if (transition) endTransition();
+    pauseTime();
+    manualPause = now();
+    guide.showModal();
+  }
+  function unpause() {
+    if (manualPause) {
+      const lost = now() - manualPause;
+      if (state === 'won') wonAt += lost;
+      if (hint) hint.at += lost;
+      manualPause = 0;
+    }
+    resumeTime();
+    wake();
+  }
+  function bindInputs() {
+    field.addEventListener('pointerdown', down);
+    field.addEventListener('pointermove', e => {
+      // Firefox may report a buttonless move instead of pointerup outside the window.
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) endDrag(e);
+      else movePointer(e);
+    });
+    field.addEventListener('pointerup', e => endDrag(e));
+    field.addEventListener('pointercancel', e => endDrag(e, true));
+    field.addEventListener('lostpointercapture', e => endDrag(e, true));
+    field.addEventListener('wheel', wheel, { passive: false });
+    field.addEventListener('contextmenu', e => e.preventDefault());
+    for (const button of $$('.handle')) button.addEventListener('pointerdown', e => e.preventDefault());
+    $('#turn').addEventListener('click', e => turnPiece(e.shiftKey ? -1 : 1));
+    $('#flip').addEventListener('click', () => turnPiece(0, true));
+    $('#reset').addEventListener('click', restart);
+    $('#next').addEventListener('click', () => goTo((index + 1) % levels.length));
+    $('#hint').addEventListener('click', requestHint);
+    $('#help').addEventListener('click', showGuide);
+    $('#close').addEventListener('click', () => guide.close());
+    $('#gotIt').addEventListener('click', () => guide.close());
+    guide.addEventListener('click', e => {
+      if (e.target === guide) guide.close();
+    });
+    guide.addEventListener('close', unpause);
+    $('#albumBack').addEventListener('click', () => album.close());
+    $('#albumClose').addEventListener('click', () => album.close());
+    album.addEventListener('click', e => {
+      if (e.target === album) album.close();
+    });
+    album.addEventListener('close', () => {
+      replayRig = null;
+      $('#memory').replaceChildren();
+      unpause();
+    });
+    $('#sound').addEventListener('click', toggleSound);
+    window.addEventListener('keydown', keyDown);
+    window.addEventListener('keyup', e => {
+      if (directions[e.key]) endKeyMove();
+    });
+    window.addEventListener('blur', () => {
+      if (drag) endDrag(null, true);
+      endKeyMove();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseTime();
+        if (drag) endDrag(null, true);
+        endKeyMove();
+      } else {
+        resumeTime();
+        wake();
+      }
+    });
+    reduced.addEventListener('change', () => {
+      if (album.open) album.close();
+      if (transition) endTransition();
+      if (state === 'won' && reduced.matches) {
+        winMotion = false;
+        clearDrawing();
+      }
+      wake();
+    });
+    new ResizeObserver(resizeBoard).observe(field);
+  }
+
+  papers();
+  mount();
+  setLevel(0);
+  beginDeal('open');
+  bindInputs();
+  requestAnimationFrame(() => window.ToyEmbed?.ready?.());
+})();
+</script>
+</body>
+</html>

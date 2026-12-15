@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e4e9e5">
+<meta name="description" content="索芙维尔唱片的五首虚构曲目。一台只有画面、没有声音的黑胶播放器。">
+<title>索芙维尔播放器 · Softwell Player</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23262d2b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ef7b5c'/%3E%3Ccircle cx='16' cy='16' r='1.7' fill='%23e4e9e5'/%3E%3C/svg%3E">
+<style>
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ef7b5c;
+}
+
+:root {
+  --panel: #e4e9e5;
+  --light: #ffffff;
+  --shade: #b5bfb8;
+  --ink: #46524b;
+  --muted: #8a978f;
+  --accent: #ef7b5c;
+  --lift: -4px -4px 9px #ffffffed, 4px 5px 9px #b5bfb8bd,
+          inset 1px 1px 2px #ffffffa6, inset -1px -1px 2px #b5bfb845;
+  --pressed: -1px -1px 3px #ffffff24, 1px 1px 3px #b5bfb826,
+             inset 4px 4px 8px #b5bfb8cb, inset -4px -4px 8px #ffffffed;
+  --well: inset 4px 4px 9px #b5bfb8b5, inset -4px -4px 9px #ffffffeb,
+          0 1px 1px #ffffff94;
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic", system-ui,
+               "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--panel);
+  -webkit-text-size-adjust: 100%;
+  transition: --accent 540ms ease;
+}
+* { box-sizing: border-box }
+body, p, h1, h2, ol, figure { margin: 0 }
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  padding: clamp(20px, 4vh, 52px) 12px;
+}
+button, input {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button { touch-action: manipulation; user-select: none }
+button:focus-visible, input:focus-visible + .rail {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+svg { display: block; flex: none }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden }
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.digits { font-variant-numeric: tabular-nums; white-space: nowrap }
+.small {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 12px;
+  font-weight: 550;
+}
+main {
+  margin: auto;
+  display: grid;
+  grid-template-columns: 400px 340px;
+  align-items: center;
+  gap: clamp(16px, 8vw - 46px, 38px);
+}
+.panel {
+  border-radius: 38px;
+  background: var(--panel);
+  box-shadow: -13px -13px 30px #ffffffdf, 14px 16px 31px #b5bfb8bd,
+              inset 1px 1px 2px #ffffffa6, inset -1px -1px 2px #b5bfb836;
+}
+.player {
+  position: relative;
+  padding: 26px 30px 22px;
+  min-width: 0;
+  text-align: center;
+}
+.topbar, .controls, .timeline, .motion, .queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar h1 { font-size: 15px; line-height: 1.5; font-weight: 700; letter-spacing: .06em }
+.topbar p { margin-top: 2px; line-height: 18px }
+.key {
+  --size: 44px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  box-shadow: var(--lift);
+  transition: box-shadow .18s ease, color .18s ease, transform .18s ease;
+}
+.key:active, .key[aria-pressed="true"] {
+  box-shadow: var(--pressed);
+  transform: translateY(1px);
+  color: var(--accent);
+}
+#like[aria-pressed="true"] svg { fill: currentColor }
+#like.spring svg { animation: spring .52s ease-out }
+@keyframes spring {
+  0% { transform: scale(1) }
+  18% { transform: scale(.74) }
+  43% { transform: scale(1.28) }
+  65% { transform: scale(.91) }
+  83% { transform: scale(1.06) }
+  100% { transform: scale(1) }
+}
+
+/* 同心的托座、内圈和片缘。镜面反光单独留在唱片上方。 */
+.platter {
+  position: relative;
+  width: min(258px, 86%);
+  aspect-ratio: 1;
+  margin: 20px auto 18px;
+  border-radius: 50%;
+  box-shadow: -9px -9px 18px #fffffffa, 10px 11px 21px #b5bfb8d6,
+              inset 1px 1px 2px var(--light), inset -1px -1px 2px #b5bfb878;
+}
+.platter::before, .vinyl, .vinyl::before, .sheen, .label, .pin {
+  position: absolute;
+  border-radius: 50%;
+}
+.platter::before {
+  content: "";
+  inset: 4.1%;
+  box-shadow: inset 3px 3px 6px var(--shade), inset -3px -3px 6px var(--light),
+              1px 1px 2px #ffffffa6;
+}
+.vinyl, .sheen { inset: 5.8% }
+.vinyl {
+  --pitch: 2.88px;
+  background:
+    radial-gradient(circle closest-side, transparent 95.7%, #101514 96.6% 98%, #303734 98.6%, #111614 99.4%),
+    repeating-radial-gradient(circle closest-side, #101513 0,
+      #161b19 calc(.125 * var(--pitch)), #232826 calc(.25 * var(--pitch)),
+      #2b302e calc(.375 * var(--pitch)), #303533 calc(.5 * var(--pitch)),
+      #2b302e calc(.625 * var(--pitch)), #232826 calc(.75 * var(--pitch)),
+      #161b19 calc(.875 * var(--pitch)), #101513 var(--pitch));
+  animation: spin 7s linear infinite paused;
+}
+@media (min-resolution: 1.5dppx) { .vinyl { --pitch: 2px } }
+.vinyl::before {
+  content: "";
+  inset: 0;
+  background: radial-gradient(circle closest-side,
+      #161b1a 0 40%, #3c403e 40.4%, #1b1f1e 40.9% 43%,
+      #0f1312 43.5%, #303634 44.4%, transparent 44.8% 55%,
+      #101412ab 55.4% 56.1%, #474c4a99 56.6%, transparent 57% 69%,
+      #0b100fb0 69.4% 70%, #555a583d 70.7%, transparent 71% 83%,
+      #0c0f0eab 83.4% 84.3%, #424745a1 84.8%, transparent 85%);
+}
+.sheen {
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(from 261deg, transparent 0deg, #ffffff0a 14deg, transparent 26deg,
+      #ffffff0b 33deg, #ffffff22 40deg, #ffffff49 48deg, #ffffff2b 52deg, #ffffff19 57deg,
+      #ffffff21 63deg, transparent 84deg, transparent 110deg, #ffffff11 138deg, transparent 162deg 180deg);
+  mask-image: radial-gradient(circle closest-side, transparent 39%, #000 40.5% 98%, transparent);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 39%, #000 40.5% 98%, transparent);
+}
+.playing .vinyl { animation-play-state: running }
+@keyframes spin { to { transform: rotate(1turn) } }
+.label {
+  inset: 30.5%;
+  color: var(--light);
+  background: radial-gradient(circle at 28% 16%, #ffffff40, transparent 66%), var(--accent);
+  box-shadow: inset 0 1px 1.5px #ffffffbf, inset 0 -1px 2px #b5bfb875;
+}
+.label svg { width: 100%; height: 100%; fill: currentColor }
+.pin {
+  inset: 48.15%;
+  background: #141a18;
+  box-shadow: 0 1px 1px #ffffffbd, inset 0 1px 1px #b5bfb88f;
+}
+.metadata { position: relative }
+.metadata h2 { font-size: 25px; line-height: 34px; font-weight: 750; letter-spacing: .065em }
+.metadata p { color: var(--muted); margin-top: 3px; font-size: 15px; line-height: 21px; font-weight: 500; letter-spacing: .055em }
+
+.scope {
+  height: 84px;
+  margin-top: 17px;
+  border-radius: 19px;
+  position: relative;
+  box-shadow: var(--well);
+  color: var(--accent);
+}
+.scope canvas { display: block; width: 100%; height: 100% }
+.hint {
+  position: absolute;
+  inset: auto 4px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 18px;
+  letter-spacing: .02em;
+  transition: opacity .18s;
+}
+.started .hint { opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s }
+
+/* 透明的原生滑杆负责指针和键盘交互，滑块中心与有效行程的两端对齐。 */
+.timeline { margin-top: 10px; gap: 10px; font-weight: 600; font-size: 13px }
+.timeline span { min-width: 2.5em }
+#elapsed { text-align: left }
+#total { text-align: right; color: var(--muted) }
+.range {
+  --knob: 22px;
+  --track: 8px;
+  --fill: 0%;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: grid;
+  align-items: center;
+}
+.range input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.range input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+}
+.range input::-moz-range-thumb { border: 0; width: var(--knob); height: var(--knob) }
+.rail {
+  position: relative;
+  height: var(--track);
+  margin-inline: calc(var(--knob) / 2);
+  border-radius: 50px;
+  box-shadow: inset 2px 2px 4px #b5bfb8e6, inset -2px -2px 3px var(--light);
+}
+.rail::before, .rail::after {
+  position: absolute;
+  content: "";
+  left: 0;
+  border-radius: inherit;
+}
+.rail::before {
+  inset-block: 0;
+  width: var(--fill);
+  background: linear-gradient(90deg, #ffffff4a, transparent 88%), var(--accent);
+  box-shadow: inset 0 1px 2px #b5bfb86b;
+}
+.rail::after {
+  left: var(--fill);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--knob);
+  height: var(--knob);
+  background: radial-gradient(circle closest-side, var(--accent) 37%, transparent 44%), var(--panel);
+  box-shadow: -2px -2px 5px #fffffff2, 2px 3px 5px #b5bfb8f7, inset 1px 1px 2px var(--light);
+  transition: transform .15s;
+}
+.range input:active + .rail::after { transform: translate(-50%, -50%) scale(1.1) }
+.controls { margin: 10px 0 14px }
+.mode .icon { width: 20px; height: 20px; stroke-width: 2.1 }
+.skip { --size: 54px }
+.skip svg { width: 25px; height: 25px; fill: currentColor }
+#prev svg { transform: scaleX(-1) }
+#play {
+  --size: 74px;
+  --lift: -6px -6px 13px #fffffffa, 6px 7px 13px #b5bfb8e6,
+          inset 1px 1px 2px var(--light), inset -1px -1px 2px #b5bfb863;
+  --pressed: -1px -1px 4px #ffffff47, 1px 1px 4px #b5bfb830,
+             inset 6px 6px 12px #b5bfb8d9, inset -6px -6px 12px var(--light);
+  color: var(--accent);
+}
+#play svg { width: 34px; height: 34px; fill: currentColor }
+.playing .play-icon, .pause-icon { display: none }
+.playing .pause-icon { display: block }
+.motion { gap: 12px; color: var(--muted); font-size: 12px; font-weight: 600 }
+.motion label { display: flex; align-items: center; gap: 8px; cursor: pointer }
+.motion .icon { width: 19px; height: 19px; stroke-width: 2.2 }
+.motion .range { --knob: 17px; --track: 6px; --fill: 70% }
+.motion .digits { width: 3.3em; text-align: right }
+
+/* 唱片目录 */
+.queue { min-width: 0; padding: 28px 20px 24px }
+.queue-header { padding: 0 10px; margin-bottom: 18px }
+.queue-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: .055em;
+}
+.queue-header .icon { width: 23px; height: 23px }
+.queue-header .small { letter-spacing: .045em }
+.tracks { list-style: none; padding: 0; display: grid; gap: 6px }
+.track {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px 46px minmax(0, 1fr) auto;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 13px;
+  border-radius: 18px;
+  transition: box-shadow .22s, transform .22s;
+}
+.track:active, .track[aria-current="true"] { box-shadow: var(--well) }
+.track:active { transform: scale(.985) }
+.number {
+  display: grid;
+  place-items: center;
+  font-weight: 550;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.mini { display: none; height: 18px; align-items: center; gap: 2.5px }
+.mini i {
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  animation: level .72s ease-in-out infinite alternate paused;
+}
+.mini i:nth-child(1) { height: 10px; animation-delay: -.42s }
+.mini i:nth-child(2) { height: 17px; animation-duration: .56s }
+.mini i:nth-child(3) { height: 13px; animation-delay: -.2s; animation-duration: .47s }
+.playing .track[aria-current="true"] .mini i { animation-play-state: running }
+.track[aria-current="true"] .mini { display: flex }
+.track[aria-current="true"] .ordinal { display: none }
+@keyframes level {
+  0% { transform: scaleY(1) }
+  40% { transform: scaleY(.35) }
+  67% { transform: scaleY(.85) }
+  100% { transform: scaleY(.48) }
+}
+.cover {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 2px 3px 6px #b5bfb8bc, -2px -2px 4px #ffffffbf;
+}
+.track-info { min-width: 0 }
+.track-info strong, .track-info small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.track-info strong { font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: .025em }
+.track-info small { font-size: 12px; line-height: 18px; margin-top: 2px; color: var(--muted); font-weight: 500 }
+.length { color: var(--muted); font-size: 13px; font-weight: 550 }
+.track[aria-current="true"] .length { color: var(--ink) }
+.colophon {
+  text-align: center;
+  margin: 18px 11px 0;
+  padding-top: 20px;
+  color: var(--muted);
+  background: linear-gradient(#b5bfb890 1px, #ffffffa6 1px 2px, transparent 2px);
+}
+.imprint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: .18em;
+  font-weight: 750;
+  text-shadow: 1px 1px 1px #ffffffba;
+  text-transform: uppercase;
+}
+.imprint svg { width: 26px; height: 18px }
+.colophon p { font-size: 12px; letter-spacing: .045em; margin-top: 6px; line-height: 18px }
+
+@media (hover: hover) {
+  .key:not(:active):not([aria-pressed="true"]):hover { color: var(--accent); transform: translateY(-1px) }
+  .track:not([aria-current="true"]):not(:active):hover {
+    box-shadow: -3px -3px 8px #ffffffc4, 3px 3px 8px #b5bfb88f;
+  }
+}
+@media (min-width: 780px) and (max-height: 790px) {
+  body { padding-block: 18px }
+  .player { padding-block: 22px 18px }
+  .platter { width: clamp(210px, 100vh - 520px, 252px); margin-block: 16px 14px }
+  .scope { margin-top: 14px }
+  .controls { margin-block: 8px 12px }
+}
+@media (max-width: 779.98px) {
+  body { padding: 24px clamp(14px, 5vw, 24px) 32px }
+  main { grid-template-columns: minmax(0, 1fr); width: min(400px, 100%); gap: 28px }
+  .player { padding-inline: clamp(18px, 6.2vw, 30px) }
+}
+@media (max-width: 389px) {
+  .player { padding-block: 22px 16px }
+  .platter { margin-block: 16px 14px }
+  .key { --size: 40px }
+  .skip { --size: 46px }
+  #play { --size: 62px }
+  .hint { font-size: 11px }
+  .queue { padding-inline: 14px }
+  .track { grid-template-columns: 18px 42px minmax(0, 1fr) auto; gap: 9px; padding-inline: 10px }
+  .topbar h1 { font-size: 14px }
+  .motion, .timeline { gap: 6px }
+}
+@media (max-width: 340px) {
+  .player { padding-inline: 14px }
+  .hint { font-size: 10.5px; letter-spacing: 0 }
+  .queue-header { padding-inline: 6px }
+  .track { gap: 7px; padding-inline: 7px }
+  .track-info strong { font-size: 14px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}
+</style>
+<script>try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}</script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="wave-mark" viewBox="0 0 32 22">
+      <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+        <path d="M2 6Q9 0 16 5T30 4M2 12Q9 6 16 11T30 10M2 18Q9 12 16 17T30 16"/>
+      </g>
+    </symbol>
+    <symbol id="skip-mark" viewBox="0 0 24 24">
+      <path d="M4.4 5.91c0-1.42 1.54-2.23 2.7-1.43l9.11 6.12c1.01.68 1.01 2.12 0 2.8L7.1 19.52c-1.16.8-2.7-.01-2.7-1.43z"/>
+      <rect x="17.6" y="4" width="3.2" height="16" rx="1.6"/>
+    </symbol>
+
+    <!-- 五枚原创封套，与唱片的五种标签色相呼应。 -->
+    <linearGradient id="tide-sky" x2="0" y2="1">
+      <stop stop-color="#ef7b5c"/><stop offset=".64" stop-color="#ffcf99"/>
+    </linearGradient>
+    <symbol id="tide" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="url(#tide-sky)"/>
+      <circle cx="39" cy="25" r="13.4" fill="#fff1c3"/>
+      <path fill="#df6951" d="M0 24Q11 23 19 29T46 34L64 31V64H0Z"/>
+      <path fill="#f59a69" d="M0 32Q20 39 35 35T64 33V64H0Z"/>
+      <path fill="#b54e41" d="M0 37Q12 41 26 39T56 34L64 35V64H0Z"/>
+      <path fill="#f8ae77" d="M-1 44Q10 47 27 42Q49 34 66 41Q52 38 36 44Q21 50 -1 48Z"/>
+      <path fill="#8a4241" d="M0 45Q8 43 22 49T46 52T64 46V64H0Z"/>
+      <path fill="#f17a55" d="M0 56Q16 49 29 54T64 56V64H0Z"/>
+      <path d="M2 40q10 4 24 1m7-4 10-1M14 55q6-1 14 2t14 2M51 44l8-1" fill="none" stroke="#ffe5ad" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M8 15q3-1 5 2 1-3 4-3m0-3q2-1 3.5 1.3 1-2.3 3-2.3" fill="none" stroke="#994839" stroke-width="1.2"/>
+    </symbol>
+    <linearGradient id="night-sky" x2=".3" y2="1">
+      <stop stop-color="#145761"/><stop offset=".68" stop-color="#56b5a6"/><stop offset="1" stop-color="#9cd6b7"/>
+    </linearGradient>
+    <radialGradient id="lantern-light">
+      <stop stop-color="#ffefbc"/><stop offset=".68" stop-color="#ffda84"/><stop offset="1" stop-color="#ffb973"/>
+    </radialGradient>
+    <symbol id="lantern" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="url(#night-sky)"/>
+      <circle cx="42" cy="29" r="20" fill="#fff6aa" opacity=".13"/>
+      <path d="M0 42 22 32 45 48 64 39V64H0Z" fill="#2e8b82"/>
+      <path d="M0 51Q18 38 33 49T66 44V64H0Z" fill="#176b6d"/>
+      <path fill="#134b56" d="M0 44Q11 46 17 53T34 60L64 49V64H0Z"/>
+      <g stroke="#154953" fill="none" stroke-width="1.6">
+        <path d="M-2 0Q29 17 66 6M42 11v10M19 8v6"/>
+      </g>
+      <g fill="#ffe4a0">
+        <circle cx="7" cy="21" r="1"/><circle cx="26" cy="29" r="1.2"/><circle cx="56" cy="18" r="1"/>
+        <circle cx="58" cy="35" r="1.1"/><circle cx="34" cy="47" r="1"/><circle cx="11" cy="36" r="1"/>
+        <ellipse cx="19" cy="20" rx="5" ry="6.5"/>
+      </g>
+      <path stroke="#f99958" stroke-width="1.5" d="M19 26v5M42 41v10"/>
+      <rect x="36" y="16.5" width="12" height="26" rx="2" fill="#58453b"/>
+      <rect x="30.7" y="18.5" width="22.6" height="22" rx="9" fill="url(#lantern-light)"/>
+      <path stroke="#eea060" opacity=".75" fill="none" stroke-width="1" d="M33 22q9 2 18 0m-20 5q11 2 22 0m-22 5q11 2 22 0m-20 5q9 2 18 0"/>
+    </symbol>
+    <linearGradient id="sun-room" x2=".45" y2="1">
+      <stop stop-color="#edac42"/><stop offset=".75" stop-color="#ffe7ac"/>
+    </linearGradient>
+    <symbol id="orchard" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="url(#sun-room)"/>
+      <circle cx="39" cy="24" r="10" fill="#fff1bf"/>
+      <path fill="#d29634" d="M6 56Q16 31 27 41T57 33V64H6Z"/>
+      <g fill="none" stroke="#fff2c9" stroke-width="2">
+        <path d="M8 60V31a24 24 0 0 1 48 0v29M20 60V31Q20 15 32 7Q44 15 44 31V60M32 7v53M8 31h48M11 20h42"/>
+      </g>
+      <path fill="#ab6728" d="M0 37q17 2 22 17Q11 55 0 37m11-10q12 5 12 18Q11 41 11 27m18 24q5-15 16-13-3 11-16 13m19 13q-6-22 16-35-1 21-16 35"/>
+      <path fill="#785428" d="M0 48q14 1 19 11-1-9 14-20 0 12-9 20 9-8 19-7l-9 12H0ZM64 46Q48 51 45 64h19Z"/>
+      <path fill="#dd8b2b" d="M29 64Q49 29 54 27Q52 44 40 54q10-4 18-2L43 64Z"/>
+    </symbol>
+    <linearGradient id="polar-sky" x2=".16" y2="1">
+      <stop stop-color="#7755a3"/><stop offset=".49" stop-color="#d99cd3"/><stop offset=".69" stop-color="#fac2ac"/>
+    </linearGradient>
+    <symbol id="north" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="url(#polar-sky)"/>
+      <circle cx="19" cy="21" r="7.5" fill="#ffeede"/>
+      <path fill="#a573b7" d="M0 37 16 28 32 39 49 27 64 37V64H0Z"/>
+      <path fill="#705295" d="M0 45 13 34 21 38 38 19 57 40 64 34V64H0Z"/>
+      <path fill="#dfc0e2" d="M38 19 25 34 34 29 35 31 38 28 47 32Z"/>
+      <path fill="#503f78" d="M0 39 14 43 26 40 38 26 35 35 45 44 64 37V64H0Z"/>
+      <path fill="#a886cc" d="M0 44Q9 44 17 48T35 49Q47 42 64 41V64H0Z"/>
+      <path fill="#493769" d="M0 48Q14 47 32 56L64 45V64H0Z"/>
+      <g fill="#ffe7e0">
+        <circle cx="9" cy="9" r="1"/><circle cx="28" cy="7" r=".8"/><circle cx="35" cy="14" r=".8"/>
+        <circle cx="57" cy="19" r="1"/><circle cx="6" cy="24" r=".9"/>
+        <path d="M48 5l1 5 4 1-4 1-1 5-1-5-4-1 4-1Z"/>
+      </g>
+    </symbol>
+    <linearGradient id="dawn-sky" x2=".7" y2="1">
+      <stop stop-color="#345a9b"/><stop offset=".55" stop-color="#5b8fd9"/><stop offset="1" stop-color="#a2c9ee"/>
+    </linearGradient>
+    <g id="daisy">
+      <g fill="#fff8de">
+        <ellipse cy="0" rx="4" ry="16"/><ellipse cy="0" rx="4" ry="16" transform="rotate(36)"/>
+        <ellipse cy="0" rx="4" ry="16" transform="rotate(72)"/><ellipse cy="0" rx="4" ry="16" transform="rotate(108)"/>
+        <ellipse cy="0" rx="4" ry="16" transform="rotate(144)"/>
+      </g>
+      <circle r="5" fill="#f5b355"/>
+    </g>
+    <symbol id="bloom" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="url(#dawn-sky)"/>
+      <path stroke="#284e78" stroke-width="2.2" d="M12 66Q33 46 26 25M36 64Q39 47 52 41M47 58q-2-22 7-46" fill="none"/>
+      <path fill="#2c5986" d="M18 58Q2 54 2 37q17 5 16 21m2 1q6-22 20-21-7 17-20 21M44 41Q35 31 43 26l1 15M39 64q8-16 24-12-5 11-24 12"/>
+      <use href="#daisy" transform="translate(25,25) rotate(18) scale(1.18)"/>
+      <use href="#daisy" transform="translate(51,43) rotate(32) scale(.68)"/>
+      <use href="#daisy" transform="translate(55,12) scale(.42)"/>
+      <path d="M6 8v7m-3-3h6m36 4v6m-3-3h6" stroke="#d5e4ff" stroke-width="1.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main aria-label="索芙维尔播放器">
+  <section class="panel player" aria-labelledby="heading">
+    <header class="topbar">
+      <button class="key" id="restart" type="button" aria-label="从头播放" title="从头播放">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.75 4.5V10h5.5M3.82 10a8.5 8.5 0 1 1 .78 6"/>
+        </svg>
+      </button>
+      <div>
+        <h1 id="heading">索芙维尔 · 正在播放</h1>
+        <p class="small digits">A 面 · 第 <span id="position">1</span> / 5 首</p>
+      </div>
+      <button class="key" id="like" type="button" aria-label="喜欢" title="喜欢" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.5c-1.1 0-9.5-5.94-9.5-11.33A5.16 5.16 0 0 1 12 6.3a5.16 5.16 0 0 1 9.5 2.87C21.5 14.56 13.1 20.5 12 20.5Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="platter" aria-hidden="true">
+      <div class="vinyl">
+        <div class="label">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <path id="arc" d="M12.5 50a37.5 37.5 0 0 1 75 0"/>
+            </defs>
+            <circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" opacity=".6" stroke-width=".8"/>
+            <text font-size="8.6" font-weight="750" letter-spacing="1.7">
+              <textPath href="#arc" startOffset="50%" text-anchor="middle">SOFTWELL</textPath>
+            </text>
+            <use href="#wave-mark" width="28" height="19.25" x="36" y="21.5"/>
+            <text id="label-index" x="50" y="78" text-anchor="middle" font-size="18" font-weight="750" letter-spacing=".8">01</text>
+            <path d="M24 71.5h8m36 0h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+          </svg>
+        </div>
+      </div>
+      <div class="sheen"></div>
+      <div class="pin"></div>
+    </div>
+
+    <div class="metadata" aria-live="polite" aria-atomic="true">
+      <h2 id="song">潮汐时分</h2>
+      <p id="artist">微光港</p>
+    </div>
+    <figure class="scope" aria-label="无声节奏频谱">
+      <canvas id="spectrum" aria-hidden="true"></canvas>
+      <figcaption class="hint" id="hint">按下播放。没有声音，画面会随节奏动起来。</figcaption>
+    </figure>
+
+    <div class="timeline digits">
+      <span id="elapsed">0:00</span>
+      <div class="range">
+        <input id="seek" aria-label="播放进度" type="range" min="0" max="222" step="0.01" value="0" autocomplete="off">
+        <div class="rail"></div>
+      </div>
+      <span id="total">3:42</span>
+    </div>
+
+    <div class="controls" role="group" aria-label="播放控制">
+      <button class="key mode" id="shuffle" type="button" aria-label="随机播放" title="随机播放" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2.5 6h2.8c5.2 0 7.2 12 12.8 12h3.4M18 14.6l3.5 3.4-3.5 3.4M2.5 18h2.8c1.91 0 3.3-1.65 4.61-3.6m4.23-5C15.35 7.45 16.46 6 18.1 6h3.4M18 2.6 21.5 6 18 9.4"/>
+        </svg>
+      </button>
+      <button class="key skip" id="prev" type="button" aria-label="上一首" title="上一首">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#skip-mark"/></svg>
+      </button>
+      <button class="key" id="play" type="button" aria-label="播放" aria-describedby="hint" title="播放" aria-pressed="false">
+        <svg class="play-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M7 6.34c0-2.61 2.77-4.03 4.94-2.72l15.55 9.66a3.17 3.17 0 0 1 0 5.44l-15.55 9.66C9.77 29.69 7 28.27 7 25.66Z"/>
+        </svg>
+        <svg class="pause-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="6" y="4" width="7.5" height="24" rx="3"/><rect x="18.5" y="4" width="7.5" height="24" rx="3"/>
+        </svg>
+      </button>
+      <button class="key skip" id="next" type="button" aria-label="下一首" title="下一首">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#skip-mark"/></svg>
+      </button>
+      <button class="key mode" id="repeat" type="button" aria-label="单曲循环" title="单曲循环" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11V9a3.5 3.5 0 0 1 3.5-3.5H20m-3.2-3.2L20 5.5l-3.2 3.2M21 13v2a3.5 3.5 0 0 1-3.5 3.5H4m3.2 3.2L4 18.5l3.2-3.2M10.8 10.5 12.5 9v6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="motion">
+      <label for="intensity" class="small">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2.5 10v4m4.75-8v12M12 2.5v19M16.75 7v10m4.75-7v4"/>
+        </svg>
+        动效强度
+      </label>
+      <div class="range">
+        <input id="intensity" type="range" min="0" max="100" step="1" value="70" autocomplete="off">
+        <div class="rail"></div>
+      </div>
+      <span class="digits" id="strength">70%</span>
+    </div>
+  </section>
+
+  <section class="panel queue" aria-labelledby="queue-title">
+    <header class="queue-header">
+      <h2 id="queue-title">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5.5h11m-11 6h8m-8 6h5M17 17V5.5l4.5 2v2"/>
+          <ellipse cx="14" cy="17.5" rx="3" ry="2.6" fill="currentColor"/>
+        </svg>
+        播放队列
+      </h2>
+      <span id="summary" class="small digits"></span>
+    </header>
+    <ol class="tracks"></ol>
+    <footer class="colophon">
+      <div class="imprint">
+        <svg viewBox="0 0 32 22" aria-hidden="true"><use href="#wave-mark"/></svg>
+        Softwell Records
+      </div>
+      <p>这里的音乐与艺人均为虚构。</p>
+    </footer>
+  </section>
+</main>
+
+<template id="track-template">
+  <li>
+    <button class="track" type="button">
+      <span class="number digits" aria-hidden="true">
+        <span class="ordinal"></span>
+        <span class="mini"><i></i><i></i><i></i></span>
+      </span>
+      <svg class="cover" viewBox="0 0 64 64" aria-hidden="true"><use/></svg>
+      <span class="track-info"><strong></strong><small></small></span>
+      <span class="length digits"></span>
+    </button>
+  </li>
+</template>
+
+<script>
+(() => {
+  'use strict';
+
+  // 每小节 16 格。每一行分别是底鼓、军鼓、踩镲的力度，0 表示休止。
+  const tracks = [
+    {
+      title: '潮汐时分', artist: '微光港', art: 'tide', duration: 222,
+      accent: '#ef7b5c', bpm: 92, rolloff: 2.3, treble: .32, drift: 1.24,
+      score: ['9000005090000700', '0000800000009000', '4060407040604053']
+    },
+    {
+      title: '纸灯悠悠', artist: '奥达·芬威克', art: 'lantern', duration: 247,
+      accent: '#3fa5a0', bpm: 108, rolloff: 2.95, treble: .52, drift: 1.61,
+      score: ['9000700090507000', '0000900300008004', '2080207030802074']
+    },
+    {
+      title: '温室天气', artist: '静谧果园', art: 'orchard', duration: 198,
+      accent: '#d99a2b', bpm: 82, rolloff: 1.75, treble: .23, drift: .86,
+      score: ['9000000700500000', '0000600000007000', '7030050060300500']
+    },
+    {
+      title: '北行杂讯', artist: '米蕾拉·万斯', art: 'north', duration: 232,
+      accent: '#9a6fc4', bpm: 124, rolloff: 3.3, treble: .57, drift: 1.93,
+      score: ['9000900090009006', '0000900000309000', '6384538263925385']
+    },
+    {
+      title: '凌晨绽放', artist: '霍利斯与雷恩', art: 'bloom', duration: 216,
+      accent: '#5b8fd9', bpm: 98, rolloff: 2.1, treble: .41, drift: 1.07,
+      score: ['9005000070000070', '0000800000059000', '8050503070505053']
+    }
+  ];
+
+  const $ = selector => document.querySelector(selector);
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const play = $('#play'), like = $('#like'), seek = $('#seek'), intensity = $('#intensity');
+  const metadata = $('.metadata'), elapsed = $('#elapsed');
+  const liked = new Set();
+  const ordinal = n => String(n + 1).padStart(2, '0');
+  const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+  const pressed = (button, value) => button.setAttribute('aria-pressed', String(value));
+  const now = () => performance.now() / 1000;
+  let current = 0, time = 0, anchor = 0;
+  let playing = false, started = false, shuffle = false, repeat = false;
+  let amount, dragPointer = null;
+  const history = [], upcoming = [];
+
+  $('#summary').textContent = tracks.length + ' 首 · ' + clock(tracks.reduce((sum, song) => sum + song.duration, 0));
+  const rows = tracks.map((track, index) => {
+    const item = $('#track-template').content.firstElementChild.cloneNode(true);
+    const row = item.querySelector('button');
+    row.querySelector('.ordinal').textContent = ordinal(index);
+    row.querySelector('use').setAttribute('href', '#' + track.art);
+    row.querySelector('strong').textContent = track.title;
+    row.querySelector('small').textContent = track.artist;
+    row.querySelector('.length').textContent = clock(track.duration);
+    row.addEventListener('click', () => {
+      if (current === index) {
+        setPlaying(!playing);
+      } else {
+        upcoming.length = 0;
+        if (shuffle) history.push(current);
+        select(index);
+        setPlaying(true);
+      }
+    });
+    $('.tracks').append(item);
+    return row;
+  });
+
+  function showName(track) {
+    const update = () => {
+      $('#song').textContent = track.title;
+      $('#artist').textContent = track.artist;
+    };
+    metadata.getAnimations().forEach(animation => animation.cancel());
+    if (reduced.matches || $('#song').textContent === track.title) {
+      update();
+      return;
+    }
+    const exit = metadata.animate(
+      [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(-5px)'}],
+      {duration: 115, easing: 'ease-in'}
+    );
+    exit.onfinish = () => {
+      if (tracks[current] !== track) return;
+      update();
+      if (!reduced.matches) {
+        metadata.animate(
+          [{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'translateY(0)'}],
+          {duration: 225, easing: 'ease-out'}
+        );
+      }
+    };
+  }
+
+  function showProgress() {
+    const value = clock(time);
+    if (elapsed.textContent !== value || !seek.hasAttribute('aria-valuetext')) {
+      elapsed.textContent = value;
+      seek.setAttribute('aria-valuetext', value + ' / ' + clock(tracks[current].duration));
+    }
+    seek.value = time;
+    seek.parentElement.style.setProperty('--fill', (time / tracks[current].duration * 100).toFixed(4) + '%');
+  }
+
+  function select(index, offset = 0) {
+    current = index;
+    time = offset;
+    anchor = now() - time;
+    const track = tracks[index];
+    root.style.setProperty('--accent', track.accent);
+    $('#position').textContent = index + 1;
+    $('#label-index').textContent = ordinal(index);
+    showName(track);
+    pressed(like, liked.has(index));
+    rows.forEach((row, i) => row.setAttribute('aria-current', String(i === index)));
+    $('#total').textContent = clock(track.duration);
+    seek.max = track.duration;
+    seek.removeAttribute('aria-valuetext');
+    showProgress();
+    requestDraw();
+  }
+
+  function neighbor(direction) {
+    if (!shuffle) return (current + direction + tracks.length) % tracks.length;
+    if (direction < 0 && history.length) {
+      upcoming.push(current);
+      return history.pop();
+    }
+    if (!upcoming.length) {
+      const pool = tracks.map((_, i) => i).filter(i => i !== current);
+      while (pool.length) upcoming.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    const next = upcoming.pop();
+    if (direction > 0) {
+      history.push(current);
+      if (history.length > 100) history.shift();
+    } else {
+      upcoming.push(current);
+    }
+    return next;
+  }
+
+  // 用单调时钟补上后台标签页未绘制的时间，跨过多首歌也只更新一次界面。
+  function syncClock() {
+    if (dragPointer !== null) return;
+    time = Math.max(0, now() - anchor);
+    const duration = tracks[current].duration;
+    if (time < duration) {
+      showProgress();
+    } else if (repeat) {
+      seekTo(time % duration);
+    } else {
+      do {
+        time -= tracks[current].duration;
+        current = neighbor(1);
+      } while (time >= tracks[current].duration);
+      select(current, time);
+    }
+  }
+
+  function setPlaying(on) {
+    if (on) {
+      if (time >= tracks[current].duration) time = 0;
+      if (!started) {
+        started = true;
+        root.classList.add('started');
+        play.removeAttribute('aria-describedby');
+      }
+      anchor = now() - time;
+    } else if (playing) syncClock();
+    playing = on;
+    root.classList.toggle('playing', on);
+    play.title = on ? '暂停' : '播放';
+    play.setAttribute('aria-label', play.title);
+    pressed(play, on);
+    requestDraw();
+  }
+
+  function seekTo(value) {
+    time = Math.min(tracks[current].duration, Math.max(0, value));
+    anchor = now() - time;
+    showProgress();
+    requestDraw();
+  }
+
+  play.addEventListener('click', () => setPlaying(!playing));
+  $('#restart').addEventListener('click', () => {
+    seekTo(0);
+    setPlaying(true);
+  });
+  $('#prev').addEventListener('click', () => select(neighbor(-1)));
+  $('#next').addEventListener('click', () => select(neighbor(1)));
+  $('#repeat').addEventListener('click', event => {
+    repeat = !repeat;
+    pressed(event.currentTarget, repeat);
+  });
+  $('#shuffle').addEventListener('click', event => {
+    shuffle = !shuffle;
+    history.length = upcoming.length = 0;
+    pressed(event.currentTarget, shuffle);
+  });
+  like.addEventListener('click', () => {
+    if (liked.has(current)) liked.delete(current);
+    else liked.add(current);
+    pressed(like, liked.has(current));
+    if (!reduced.matches) {
+      like.classList.remove('spring');
+      void like.offsetWidth;
+      like.classList.add('spring');
+    }
+  });
+  like.addEventListener('animationend', () => like.classList.remove('spring'));
+  // 拖动中以手指的位置为准，在曲尾松手后才接续下一首。
+  seek.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) {
+      dragPointer = event.pointerId;
+      seek.setPointerCapture(event.pointerId);
+    }
+  });
+  function releaseSeek(event) {
+    if (event.pointerId !== dragPointer) return;
+    dragPointer = null;
+    anchor = now() - time;
+  }
+  seek.addEventListener('lostpointercapture', releaseSeek);
+  window.addEventListener('pointerup', releaseSeek);
+  window.addEventListener('pointercancel', releaseSeek);
+  seek.addEventListener('input', () => seekTo(seek.valueAsNumber));
+  seek.addEventListener('keydown', event => {
+    const delta = {ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5}[event.key];
+    if (delta) {
+      event.preventDefault();
+      seekTo(time + delta);
+    }
+  });
+  function syncIntensity() {
+    amount = intensity.valueAsNumber / 100;
+    const percent = intensity.value + '%';
+    intensity.parentElement.style.setProperty('--fill', percent);
+    intensity.setAttribute('aria-valuetext', percent);
+    $('#strength').textContent = percent;
+    requestDraw();
+  }
+  intensity.addEventListener('input', syncIntensity);
+  document.addEventListener('keydown', event => {
+    if (event.code === 'Space' && !event.repeat && event.target === document.body) {
+      event.preventDefault();
+      setPlaying(!playing);
+    }
+  });
+
+  // 纯合成的频谱。没有媒体源，也不创建音频上下文。
+  const canvas = $('#spectrum');
+  const ctx = canvas.getContext('2d');
+  const bands = 30;
+  const levels = new Float32Array(bands);
+  const preview = [6, 13, 25, 35, 21, 13, 19, 28, 15, 7, 11, 24, 38, 30, 18,
+                   10, 17, 27, 15, 8, 15, 29, 39, 27, 15, 9, 18, 25, 13, 6];
+  let width, height, ratio, frame = 0, idleTimer = 0, lastDraw = 0, repaintUntil = 0;
+  let center = .355;
+
+  const getPixelRatio = () => window.ToyEmbed?.pixelRatio ?? (window.devicePixelRatio || 1);
+
+  function sizeCanvas() {
+    const box = canvas.getBoundingClientRect();
+    width = box.width;
+    height = box.height;
+    if (!width || !height) return;
+    ratio = getPixelRatio();
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    requestDraw();
+  }
+
+  // 由上一个非零音符距离此刻的秒数计算指数包络，拖动进度也能落在同一拍上。
+  function envelope(pattern, step, secondsPerStep, decay) {
+    const whole = Math.floor(step);
+    for (let back = 0; back < 16; back++) {
+      const strength = Number(pattern[(whole - back + 16) % 16]);
+      if (strength) return strength / 9 * Math.exp(-(back + step - whole) * secondsPerStep / decay);
+    }
+    return 0;
+  }
+
+  function synthesize(t, track, reducedMotion, dt) {
+    const gain = amount * (reducedMotion ? .44 : 1);
+    const attack = 1 - Math.exp(-dt / (reducedMotion ? .16 : .027));
+    const release = 1 - Math.exp(-dt / (reducedMotion ? .63 : .192));
+    if (!playing) {
+      for (let i = 0; i < bands; i++) {
+        const rest = .049 + .031 * Math.sin(t * 1.9 + i * .5) + .017 * Math.cos(t * 1.3 - i * .88);
+        levels[i] += (gain * rest - levels[i]) * release;
+      }
+      return;
+    }
+
+    const secondsPerStep = 15 / track.bpm;
+    const step = t / secondsPerStep;
+    const kick = envelope(track.score[0], step, secondsPerStep, .135);
+    const snare = envelope(track.score[1], step, secondsPerStep, .11);
+    const hat = envelope(track.score[2], step, secondsPerStep, .066);
+    const phase = t * track.drift;
+    for (let i = 0; i < bands; i++) {
+      const f = i / (bands - 1);
+      const low = Math.exp(-track.rolloff * f);
+      const high = f * f * track.treble;
+      const swell = Math.sin(phase * (1.9 + f) + i * .59 + current);
+      const ripple = Math.cos(phase * 2.6 - i * 1.14 + current * .7);
+      const drift = Math.sin(phase * (2.3 + .7 * Math.cos(i)) + i * 3.7);
+      const body = (.11 + .61 * low + high) * (.87 + .51 * swell + .3 * ripple + .27 * drift);
+      const bass = kick * 1.13 * Math.exp(-(((f - .1) / .13) ** 2));
+      const mids = snare * (.87 + ripple * .38) * Math.exp(-(((f - .48) / .17) ** 2));
+      const air = hat * f * f * (.94 + .47 * drift);
+      const contour = .8 + .2 * Math.cos(i * (.81 + current * .13) - phase * .79);
+      const target = gain * contour * (Math.max(.018, body) + bass + mids + air);
+      levels[i] += (target - levels[i]) * (target > levels[i] ? attack : release);
+    }
+  }
+
+  function requestDraw() {
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = 0;
+    }
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function draw(timestamp) {
+    frame = 0;
+    if (ratio !== getPixelRatio()) sizeCanvas();
+    if (!width || !height) return;
+    if (playing) {
+      syncClock();
+      repaintUntil = timestamp + (reduced.matches ? 3000 : 1100);
+    }
+    const dt = Math.min(.1, Math.max(0, (timestamp - lastDraw) / 1000));
+    lastDraw = timestamp;
+    const gentle = reduced.matches;
+    const speed = gentle ? .25 : 1;
+    if (started) {
+      center += (.5 - center) * (gentle ? 1 : 1 - Math.exp(-dt / .105));
+      synthesize((playing ? time : timestamp / 1000) * speed, tracks[current], gentle, dt);
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.strokeStyle = getComputedStyle(canvas).color;
+    ctx.lineCap = 'round';
+    const spacing = (width - 32) / bands;
+    const bar = Math.min(6, spacing * .575);
+    const limit = Math.min(height * center, height * (1 - center)) - 9 - bar / 2;
+    ctx.lineWidth = bar;
+    ctx.beginPath();
+    for (let i = 0; i < bands; i++) {
+      if (!started) {
+        levels[i] = (preview[i] - bar) / (height - 19 - bar) * amount / .7 * (gentle ? .55 : 1);
+      }
+      const half = Math.max(.01, Math.min(limit, levels[i] * (height - 19 - bar) * .5));
+      const x = 16 + (i + .5) * spacing;
+      ctx.moveTo(x, height * center - half);
+      ctx.lineTo(x, height * center + half);
+    }
+    ctx.stroke();
+    if (timestamp < repaintUntil) {
+      requestDraw();
+    } else if (started && (!window.ToyEmbed || window.ToyEmbed.active) && (amount || levels.some(value => value > .001))) {
+      // 收拢后只需轻缓起伏。暂停时降低刷新频率，强度为零时完全休眠。
+      idleTimer = setTimeout(requestDraw, gentle ? 80 : 30);
+    }
+  }
+
+  // 初始静帧只在尺寸、颜色或强度变化时重绘。
+  root.addEventListener('transitionrun', event => {
+    if (event.propertyName === '--accent') {
+      repaintUntil = Math.max(repaintUntil, performance.now() + 590);
+      requestDraw();
+    }
+  });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) showName(tracks[current]);
+    requestDraw();
+  });
+  new ResizeObserver(sizeCanvas).observe(canvas);
+  window.addEventListener('resize', sizeCanvas);
+  window.addEventListener('pageshow', () => {
+    dragPointer = null;
+    syncIntensity();
+    if (playing) syncClock();
+    else showProgress();
+  });
+  intensity.value = intensity.defaultValue;
+  syncIntensity();
+  sizeCanvas();
+  select(0);
+  if (window.ToyEmbed?.autoplay) {
+    const syncEmbed = () => setPlaying(window.ToyEmbed.active);
+    window.addEventListener('toyvisibilitychange', syncEmbed);
+    syncEmbed();
+  }
+  window.ToyEmbed?.ready?.();
+})();
+</script>
+</body>
+</html>

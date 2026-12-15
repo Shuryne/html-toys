@@ -9,9 +9,10 @@
 // color: the model's identifying colour in legends, tabs and filters.
 window.MODELS = [
   { id: 'opus-5.5-max', name: 'Claude Opus 5.5 Max', short: 'Opus 5.5', vendor: 'Anthropic', color: '#c8553d' },
-  { id: 'gpt-6.2-astra-max', name: 'GPT 6.2 Astra Max', short: 'Astra 6.2', vendor: '', color: '#2f6fb3' },
-  { id: 'gpt-6.3-astra-ultra', name: 'GPT 6.3 Astra Ultra', short: 'Astra 6.3', vendor: '', color: '#8054b1' },
   { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon High', short: 'Carbon 4', vendor: 'Google', color: '#3d8b5a' },
+  { id: 'gpt-6.3-astra-persistent', name: 'GPT 6.3 Astra Persistent', short: 'Astra 6.3 Persistent', vendor: '', color: '#532d8d', accentText: true },
+  { id: 'gpt-6.3-astra-ultra', name: 'GPT 6.3 Astra Ultra', short: 'Astra 6.3', vendor: '', color: '#b8741a' },
+  { id: 'gpt-6.2-astra-max', name: 'GPT 6.2 Astra Max', short: 'Astra 6.2', vendor: '', color: '#2f6fb3' },
 ];
 
 // The page and scripts/prepare-gallery.mjs share these sizes so the preloads
@@ -46,6 +47,14 @@ window.PROMPTS = [
     id: 'win95-os',
     brief: { zh: 'Windows 95 复古桌面系统', en: 'Windows 95 retro OS' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '微风 95', en: 'Breeze 95' },
+        medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
+        blurb: {
+          zh: '带海岸日夜壁纸的复古桌面系统，内置虚拟磁盘、终端、画板、音乐播放、计算器、扫雷、贪吃蛇与系统自检。',
+          en: 'A retro desktop with coastal day-to-night wallpaper, persistent virtual drive, Terminal, Paint, Music, Calculator, Minesweeper, Snake, and System Check.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: 'Halcyon 95', en: 'Halcyon 95' },
         medium: { zh: 'HTML、CSS、Canvas 2D 与合成音效', en: 'HTML, CSS, Canvas 2D, synthesized sound' },
@@ -84,6 +93,14 @@ window.PROMPTS = [
     id: 'tangram-menagerie',
     brief: { zh: '七巧板拼图', en: 'Tangram puzzle' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '七巧动物园', en: 'Tangram Menagerie' },
+        medium: { zh: 'SVG 与合成音效', en: 'SVG, synthesized sound' },
+        blurb: {
+          zh: '纸纹拼片伴随木块敲击声落到拼图垫上，带磁吸对齐、剪影提示与印章回放册，逐一解开八幅动物与物件。',
+          en: 'Paper-grained tans land with wooden knocks, magnetic snapping, stroke hints, and a stamp album that replays all eight solved figures.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '七巧动物园', en: 'Tangram Menagerie' },
         medium: { zh: 'SVG 与合成音效', en: 'SVG, synthesized sound' },
@@ -122,6 +139,14 @@ window.PROMPTS = [
     id: 'sky-brick-isles',
     brief: { zh: '积木风空中世界', en: 'Brick-built sky world' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '晴空小环线', en: 'Skyline Loop' },
+        medium: { zh: 'Three.js（WebGL2）与合成环境声', en: 'Three.js (WebGL2), synthesized ambience' },
+        blurb: {
+          zh: '积木小火车穿过云层，在风车农场、钟楼车站与雪山之间巡游；可切换自动运镜、全景与跟车视角，打开环境声听铁轨与风声。',
+          en: 'A brick train threads the clouds past a windmill farm, clock-tower station, and snowy peaks, with auto-camera, overview, follow view, and synthesized sound.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '云端积木群岛', en: 'Sky Brick Isles' },
         medium: { zh: 'WebGL2', en: 'WebGL2' },
@@ -160,6 +185,14 @@ window.PROMPTS = [
     id: 'lighthouse-painting',
     brief: { zh: '风暴中的灯塔油画', en: 'Lighthouse oil painting' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '风暴引航灯', en: 'Storm Beacon' },
+        medium: { zh: 'Canvas 2D', en: 'Canvas 2D' },
+        blurb: {
+          zh: '二十五秒逐层画完黄昏风暴中的石砌灯塔与逆浪帆船，支持多档倍速、逐笔步进，成画后可原地放大细看厚涂笔触。',
+          en: 'Paints a dusk storm lighthouse and lone sail in twenty-five seconds with speed controls, single-stroke stepping, and click-to-zoom brushwork inspection.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '风暴中的灯塔', en: 'Lighthouse in a Storm' },
         medium: { zh: 'WebGL2 着色器', en: 'WebGL2 shaders' },
@@ -198,6 +231,14 @@ window.PROMPTS = [
     id: 'plotter-2',
     brief: { zh: '笔式绘图仪', en: 'Pen plotter' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '2号绘图仪', en: 'Plotter No. 2' },
+        medium: { zh: 'Canvas 2D、SVG 与合成音效', en: 'Canvas 2D, SVG, synthesized sound' },
+        blurb: {
+          zh: '蓝色圆珠笔伴随双轴步进电机声逐层排线，可调速、点纸面补画飞鸟，成图后还能逐层前后回看每一道笔迹。',
+          en: 'A blue ballpoint shades layered mountain ridges with twin-axis stepper sounds; dial the speed, tap to add birds, and inspect completed sheets layer by layer.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '2号绘图仪', en: 'Plotter No. 2' },
         medium: { zh: 'Canvas 2D 与合成音效', en: 'Canvas 2D, synthesized sound' },
@@ -236,6 +277,14 @@ window.PROMPTS = [
     id: 'softwell-player',
     brief: { zh: '新拟态音乐播放器', en: 'Neumorphic music player' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '索芙维尔播放器', en: 'Softwell Player' },
+        medium: { zh: 'CSS、SVG 与 Canvas 2D', en: 'CSS, SVG, Canvas 2D' },
+        blurb: {
+          zh: '五首插画曲目配新拟态无声唱机，支持随机、循环与频谱强度调节，频谱随每首歌的鼓点包络实时律动。',
+          en: 'A silent neumorphic turntable with five illustrated tracks, shuffle, repeat, and an intensity slider driving a beat-synthesized visualizer.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '索芙维尔播放器', en: 'Softwell Player' },
         medium: { zh: 'CSS 与 Canvas 2D', en: 'CSS, Canvas 2D' },
@@ -274,6 +323,14 @@ window.PROMPTS = [
     id: 'solarpunk-city',
     brief: { zh: '太阳朋克城市', en: 'Solarpunk city' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '晴汐港', en: 'Sunwake Bay' },
+        medium: { zh: 'Canvas 2D 像素画', en: 'Canvas 2D pixel art' },
+        blurb: {
+          zh: '环形太阳能帆在大树后缓缓转动，列车穿过花园与瀑布；拖动环看海湾，点天空换时段，点水面惊起飞鱼，点猫看它回头。',
+          en: 'Ring solar sails turn behind a giant tree as trains cross garden waterfalls; drag to pan, tap the sky to shift light, tap the sea for flying fish, or tap the cat.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '绿湾城', en: 'Verdant Bay' },
         medium: { zh: 'Canvas 2D 像素画', en: 'Canvas 2D pixel art' },
@@ -312,6 +369,14 @@ window.PROMPTS = [
     id: 'spirograph-studio',
     brief: { zh: '齿轮万花尺', en: 'Geared spirograph' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '万花尺工作室', en: 'Spirograph Studio' },
+        medium: { zh: 'Canvas 2D 与 SVG', en: 'Canvas 2D, SVG' },
+        blurb: {
+          zh: '在 Orbis 第 7 号绘图盘上以正片叠底墨色叠画朱红与普鲁士蓝花纹，拖动齿数与笔孔旋钮，实时看到旋转齿轮与成稿。',
+          en: 'Layers multiply-blended vermilion and Prussian blue rosettes on Orbis Plate No. 7 with tactile tooth and pen-hole dials.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '万花尺工作室', en: 'Spirograph Studio' },
         medium: { zh: 'SVG 与 Canvas 2D', en: 'SVG, Canvas 2D' },
@@ -350,6 +415,14 @@ window.PROMPTS = [
     id: 'koi-pond',
     brief: { zh: '锦鲤池', en: 'Koi pond' },
     runs: {
+      'gpt-6.3-astra-persistent': {
+        title: { zh: '锦鲤池', en: 'Koi Pond' },
+        medium: { zh: 'Three.js（WebGL2）与合成水声', en: 'Three.js (WebGL2), synthesized water sounds' },
+        blurb: {
+          zh: '三维池塘配实时水底折射、水面倒影与动态涟漪；轻点水面即可撒下鱼食，打开环境声听瀑布与水花声。',
+          en: 'A 3D koi pond with underwater refraction, reflections, and live ripples; tap the water to scatter feed and turn on ambient waterfall audio.',
+        },
+      },
       'opus-5.5-max': {
         title: { zh: '锦鲤池', en: 'Koi Pond' },
         medium: { zh: 'Three.js', en: 'Three.js' },

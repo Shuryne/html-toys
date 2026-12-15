@@ -18,7 +18,7 @@ See [README.md](README.md) for repository layout, local preview (`sh scripts/dev
 - Size Canvas/WebGL buffers with `window.ToyEmbed?.pixelRatio ?? (window.devicePixelRatio || 1)`.
 - Register any `AudioContext` via `window.ToyEmbed?.trackAudio?.(ctx)` so audio suspends automatically when the preview is inactive.
 - Optional embed state: `window.ToyEmbed?.active`, `window.ToyEmbed?.autoplay`, and the `toyvisibilitychange` window event.
-- Keep `gpt-6.2-astra-max-fallback.mp4` beside `public/works/sky-brick-isles/gpt-6.2-astra-max.html` (loaded if WebGL fails).
+- Keep `gpt-6.2-astra-max-fallback.mp4` and `gpt-6.3-astra-persistent-fallback.mp4` beside their matching works in `public/works/sky-brick-isles/` (loaded if WebGL fails).
 
 ## Covers & Generated Metadata
 

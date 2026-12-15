@@ -1,0 +1,3229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0e1114">
+<meta name="color-scheme" content="dark">
+<title>风暴引航灯 · 海景油画</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lamp:#e9be81;--white:#e1ded5;--ash:#a0a2a1;--panel:54px;--margin:12px}
+body{margin:0;background:#0d1013;font:14px/1.4 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--white);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:radial-gradient(ellipse at 49% 48%,#1c2125 0,#121619 45%,#0c0f12 95%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+figure{min-width:0;width:min(100%,calc((100vh - var(--panel) - var(--margin))*1.6));width:min(100%,calc((100dvh - var(--panel) - var(--margin) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.6));margin:var(--margin) auto 0;position:relative}
+#frame{width:100%;min-width:0;position:relative;overflow:hidden;aspect-ratio:8/5;background:#dccbad;box-shadow:0 6px 34px #0008,0 1px 2px #000;touch-action:manipulation;isolation:isolate}
+canvas{width:100%;height:100%;display:block;transform-origin:0 0;cursor:pointer;outline:0}
+canvas:focus-visible{outline:2px solid var(--lamp);outline-offset:-3px}
+#strokeCue{position:absolute;pointer-events:none;border:1px solid #fff0ccdb;border-radius:2px;box-shadow:0 0 0 1px #2d201875,inset 0 0 0 1px #2d201857}
+#strokeCue[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){#strokeCue{animation:mark .95s ease-out both}@keyframes mark{0%,33%{opacity:.86}100%{opacity:0}}}
+.finished canvas{cursor:zoom-in}
+.zoom canvas{cursor:grab;touch-action:none}
+.zoom canvas:active{cursor:grabbing}
+figcaption{display:flex;align-items:center;height:var(--panel);padding:0 3px;gap:clamp(4px,1.15vw,20px);white-space:nowrap;font-size:13px}
+h1{font:500 18px/1.2 "Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif;letter-spacing:.11em;margin:0;color:#e4dcd1}
+#stage{color:var(--ash);min-width:6.2em;letter-spacing:.055em}
+#stage:before{content:"";display:inline-block;vertical-align:-2px;margin-right:clamp(8px,1.2vw,18px);height:13px;width:1px;background:#51504d}
+button{cursor:pointer;font:inherit;display:grid;place-items:center;appearance:none;border:0;padding:0;min-width:31px;min-height:35px;color:#d7d4ce;background:none;letter-spacing:.04em;touch-action:manipulation}
+button:hover,button:focus-visible{color:var(--lamp)}
+button:focus-visible,input:focus-visible{outline:1px solid var(--lamp);outline-offset:3px;border-radius:2px}
+button:active{transform:translateY(1px)}
+button svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+button[hidden],#step[hidden]{display:none}
+.playhead{display:flex;align-items:center;gap:4px}
+#toggle{color:var(--lamp);min-width:34px}
+#step{font-size:12px;min-width:36px}
+#step:hover{color:var(--lamp)}
+#toggle svg{width:22px;height:22px}
+#speed{min-width:42px;font-variant-numeric:tabular-nums;font-size:14px}
+#time{color:var(--ash);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.01em}
+#now{color:#d5d2c9}
+#time i{font-style:normal;padding:0 .5em;color:#666965}
+#progress{--pct:0%;flex:1;position:relative;height:32px;min-width:38px;display:flex;align-items:center;isolation:isolate;cursor:pointer;touch-action:none}
+#progress:before{position:absolute;top:calc(50% - 1px);left:0;right:0;height:2px;content:"";background:linear-gradient(90deg,var(--lamp) var(--pct),#43474a var(--pct))}
+#progress:after{content:"";left:var(--pct);position:absolute;transform:translateX(-50%);height:8px;width:8px;border-radius:50%;background:#e4c493;box-shadow:0 1px 4px #0006;pointer-events:none}
+#progress:hover:after,#progress:focus-within:after{background:#ffddad;width:11px;height:11px}
+input{width:100%;margin:0;padding:0;height:100%;position:relative;appearance:none;-webkit-appearance:none;background:transparent;border:0;cursor:pointer;touch-action:none;z-index:2}
+input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:1px;height:30px;background:transparent}
+input::-moz-range-thumb{width:1px;height:30px;background:transparent;border:0}
+#skip{font-size:13px;min-width:3.5em}
+main.cinema{--margin:0px;--panel:0px;background:#08090a}
+main.cinema figcaption{position:fixed;bottom:0;left:0;right:0;padding:21px max(20px,3vw) max(9px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#08090add 54%,#08090af0);height:auto;opacity:1;transition:opacity .25s}
+main.cinema.resting figcaption:not(:focus-within){opacity:0;pointer-events:none}
+main.cinema.resting canvas{cursor:none}
+@media(max-width:940px),(max-height:530px){:root{--panel:46px;--margin:5px}figcaption{padding:0 9px;gap:8px}h1{font-size:16px}#stage{min-width:5.4em;font-size:12px}#time{font-size:11px}#speed{min-width:35px}#skip{font-size:12px}}
+@media(max-width:690px),(max-height:420px){h1{display:none}#stage:before{display:none}#stage{min-width:4.2em}#time i,#time #duration{display:none}figcaption{gap:5px}#speed{min-width:34px;font-size:12px}button{min-width:28px}main.cinema figcaption{padding-left:8px;padding-right:8px}#toggle{min-width:26px}}
+@media(max-width:520px) and (orientation:portrait){:root{--panel:88px;--margin:0px}main:not(.cinema) figcaption{display:grid;grid-template-columns:62px minmax(38px,1fr) auto 37px 45px 28px;grid-template-rows:34px 40px;gap:3px 7px;align-content:center;padding:0 12px}main:not(.cinema) h1{display:block;grid-area:1/1/2/3;font-size:17px}main:not(.cinema) #stage{grid-area:1/3/2/-1;text-align:right}main:not(.cinema) .playhead{grid-column:1}main:not(.cinema) #progress{grid-column:2}main:not(.cinema) #time{grid-column:3}main:not(.cinema) #speed{grid-column:4}main:not(.cinema) #skip{grid-column:5}main:not(.cinema) #full{grid-column:6}}
+@media(max-width:420px){main.cinema #stage{display:none}#step{min-width:30px}#skip{min-width:38px}#speed{min-width:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>try { if (window !== parent) parent.Home?.prepareWork(window); } catch {}</script>
+</head>
+<body>
+<main id="gallery">
+<figure>
+ <div id="frame">
+  <canvas id="painting" role="img" tabindex="0" aria-label="风暴引航灯。黄昏的风暴中，一束金色灯光穿透雨帘，指向海上的小帆船。海鸥盘旋，巨浪撞上石砌灯塔脚下的礁石。" aria-description="单击暂停或继续，成画后单击放大">风暴引航灯 · 海景油画</canvas>
+  <i id="strokeCue" aria-hidden="true" hidden></i>
+ </div>
+ <figcaption>
+  <h1>风暴引航灯</h1>
+  <span id="stage" aria-live="polite">画布底色</span>
+  <span class="playhead"><button id="toggle" aria-label="播放" title="播放（空格）"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M8 5L19 12L8 19Z" fill="currentColor" stroke-width="1.2"/></svg></button>
+  <button id="step" title="暂停并前进一笔（.）" aria-label="逐笔前进">逐笔</button></span>
+  <div id="progress"><input id="scrub" aria-label="作画进度" type="range" min="0" max="25" step="0.01" value="0"></div>
+  <span id="time"><span id="now">00:00</span><i>/</i><span id="duration">00:25</span></span>
+  <button id="speed" title="切换播放速度" aria-label="切换播放速度">1×</button>
+  <button id="skip" title="跳到完成的画面（End）">看成画</button>
+  <button id="full" aria-label="全屏欣赏" title="全屏欣赏（F）"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="expand" d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+ </figcaption>
+</figure>
+</main>
+<script>
+(()=>{
+'use strict';
+/*
+  风暴引航灯
+  1600 × 1000 的画稿坐标。画布上只有调色、行笔、叠色和侧光下的颜料起伏。
+  同一条笔迹在任意播放速度下都有相同的笔锋和颜色。
+
+  读画入口是 build() 中的十七段时间表，最后一笔落在第 25 秒。
+  stroke、dab、face 负责笔路，surface 内的 mark 负责混色和堆积，
+  finish 根据高度差算出侧光。暂停、逐笔、重播都走同一个绘制过程。
+*/
+const W=1600,H=1000,PI=Math.PI;
+const {abs,min,max,sqrt,sin,cos,atan2,hypot,pow,floor,ceil,exp}=Math;
+let seed=72917, pigmentSeed=7165;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function rand(a=1,b){return b===undefined?a*random():a+(b-a)*random()}
+function pick(a){return a[(random()*a.length)|0]}
+function norm(){return (random()+random()+random()+random()-2)*1.732}
+function salt(){pigmentSeed=(Math.imul(pigmentSeed,22695477)+1)>>>0;return pigmentSeed>>>9}
+const sat=v=>min(1,max(0,v)),clamp=(v,l,h)=>min(h,max(l,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function ss(a,b,x){let t=sat((x-a)/(b-a));return t*t*(3-2*t)}
+function band(x,a,b,c,d){return ss(a,b,x)*ss(d,c,x)}
+function gauss(x,y=0){return exp(-x*x-y*y)}
+function rgb(r,g,b){return (clamp(r+.5,0,255)<<16)|(clamp(g+.5,0,255)<<8)|clamp(b+.5,0,255)}
+function mix(c,d,f){let a=1-sat(f);f=1-a;return rgb((c>>16)*a+(d>>16)*f,((c>>8)&255)*a+((d>>8)&255)*f,(c&255)*a+(d&255)*f)}
+function tint(c,r,g=r,b=r){return rgb((c>>16)+r,((c>>8)&255)+g,(c&255)+b)}
+function patina(c,v=10,t=6){let d=norm()*v,k=norm()*t;return tint(c,d+k,d+k*.1,d-.84*k)}
+function ramp(p,t){
+  for(let i=2;i<p.length;i+=2)if(t<p[i])return mix(p[i-1],p[i+1],(t-p[i-2])/(p[i]-p[i-2]));
+  return p[p.length-1]
+}
+const L=new Float32Array(65536);
+for(let i=0;i<L.length;i++)L[i]=rand(-1,1);
+function N(x,y){
+  let ix=floor(x),iy=floor(y),p=(iy&255)<<8,q=(p+256)&65535,u=ix&255,v=(ix+1)&255;
+  x-=ix;y-=iy;x*=x*(3-2*x);y*=y*(3-2*y);
+  return lerp(lerp(L[p+u],L[p+v],x),lerp(L[q+u],L[q+v],x),y)
+}
+function turbulence(x,y){
+  return N(x,y)*.61+N(2.07*x+13,2.07*y-3)*.30+N(4.19*x,4.19*y+70)*.16+N(x*8.51-6,y*8.51)*.083+N(x*17.2,y*17.2)*.043
+}
+function lineAt(p,x){
+  for(let i=1;i<p.length;i++)if(x<p[i][0])return lerp(p[i-1][1],p[i][1],sat((x-p[i-1][0])/(p[i][0]-p[i-1][0])));
+  return p[p.length-1][1]
+}
+function spline(P,t,k=0){
+  const n=P.length-1,j=sat(t)*n,i=min(n-1,j|0),a=P[max(0,i-1)][k],b=P[i][k],c=P[i+1][k],d=P[min(n,i+2)][k],f=j-i;
+  return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))
+}
+function jag(p,amount=1,closed=true,limit=4){
+  let r=[p[0]];
+  function cut(x,y,u,v,m){
+    let l=hypot(u-x,v-y);
+    if(l<limit||m<.14||l<.01){r.push([u,v]);return}
+    let t=rand(.33,.67),s=rand(-1,1)*min(.23,m/l),a=lerp(x,u,t)+(v-y)*s,b=lerp(y,v,t)-(u-x)*s;
+    cut(x,y,a,b,m*.61);cut(a,b,u,v,m*.61)
+  }
+  for(let i=1;i<p.length+Number(closed);i++){
+    let a=p[i-1],b=p[i%p.length];cut(a[0],a[1],b[0],b[1],amount)
+  }
+  if(closed)r.pop();return r
+}
+function move(P,dx,dy){return P.map(p=>[p[0]+dx,p[1]+dy])}
+
+// 每一笔拆为连续的笔段。猪鬃、软毛、刮刀、罩染、炭条、扁笔。
+const OIL=0, MOP=1, KNIFE=2, WASH=3, COAL=4, FLAT=5, FINE=6, WET=7, HEAVY=8;
+// 每页存 8192 个笔段，避免逐帧另建几万个对象。单精度可精确保存 24 位颜料颜色。
+const chapters=[],blocks=[],outlines=[];
+const tape={
+  length:0,
+  push(p,w,c,a,k,s,tip,protectedArea,time){
+    let i=this.length++,page=i>>>13,b=blocks[page]||(blocks[page]=new Float32Array(8192*24)),o=(i&8191)*24;
+    b[o]=time;b[o+1]=w;b[o+2]=c;b[o+3]=a;b[o+4]=k;b[o+5]=s;b[o+6]=tip;
+    if(p.length===16){b[o+7]=protectedArea;b.set(p,o+8)}
+    else{b[o+7]=-outlines.push(new Float32Array(p));b[o+8]=protectedArea}
+  },
+  brush(i){return blocks[i>>>13][(i&8191)*24+5]},
+  time(i){return blocks[i>>>13][(i&8191)*24]},
+  stamp(i,t){blocks[i>>>13][(i&8191)*24]=t}
+};
+let timeSum=0,partStart=0,previous=.31,cadence=1,reserve=0,placement=null;
+function part(name,end,make){
+  partStart=tape.length;timeSum=0;cadence=1;
+  chapters.push({name,start:previous,end,first:partStart});
+  make();
+  let scale=(end-previous)/timeSum;
+  for(let i=partStart;i<tape.length;i++)tape.stamp(i,previous+tape.time(i)*scale);
+  tape.stamp(tape.length-1,end);previous=end
+}
+function record(p,w,c,a,k,s,tip,cost){
+  if(a<.004||w<.035)return;
+  if(placement){
+    let [cx,cy,scale,dx,dy,skew]=placement;
+    for(let i=0;i<p.length;i+=4){
+      p[i]=cx+(p[i]-cx)*scale+dx+(p[i+1]-cy)*skew;
+      p[i+1]=cy+(p[i+1]-cy)*scale+dy
+    }
+    w*=scale
+  }
+  if((reserve===1||reserve===3)&&p.length>=16){
+    let x=p[4]-p[0],y=p[5]-p[1];
+    // 将耗时较多的大号湿笔分散到相邻帧，给细笔保留自己的节奏。
+    timeSum+=cost*cadence*.58+abs(x*(p[13]-p[1])-y*(p[12]-p[0]))*.000098
+  }else timeSum+=cost*cadence;
+  tape.push(p,w,c,a,k,s,tip,reserve,timeSum)
+}
+// 一小块带有方向的笔印。u 沿笔锋前进，v 是刷毛在笔头的位置。
+function dab(x,y,len,w,ang,c,a=1,k=OIL,tip=.91,cost=1){
+  if(x< -len-w||x>W+len+w||y< -len-w||y>H+len+w||len<=0||w<=0)return;
+  let dx=cos(ang),dy=sin(ang),u=dx*len*.5,v=dy*len*.5,b=-dy*w*.5,d=dx*w*.5;
+  record([x-u+b,y-v+d,0,0, x+u+b,y+v+d,1,0, x+u-b,y+v-d,1,1, x-u-b,y-v-d,0,1],
+    w,c,a,k,salt(),tip,(.24+sqrt(len)*.144+sqrt(w)*.066)*cost)
+}
+function stroke(P,w,c,a=1,k=OIL,taper=.78,rough=.07,cost=1){
+  let n=P.length-1,dist=0;
+  for(let i=1;i<=n;i++)dist+=hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  if(dist<.05||w<.035)return;
+  let m=max(n*2,min(155,ceil(dist/max(3.4,min(22,w*.83+4.5))))),s=salt();
+  let price=cost*(.37+pow(dist,.68)*.19+sqrt(w)*.18)/m;
+  let A,B,D,E;
+  for(let j=0;j<=m;j++){
+    let t=j/m,x=spline(P,t),y=spline(P,t,1),e=.5/m;
+    let u=spline(P,t+e)-spline(P,t-e),v=spline(P,t+e,1)-spline(P,t-e,1),l=hypot(u,v)||1;
+    u/=l;v/=l;
+    let spread=P[0].length>2?max(.025,spline(P,t,2)):1;
+    spread*=w*.5*(1-taper+taper*pow(max(0,4*t*(1-t)),.54))*(1+rough*N(s*.137,t*m*.6));
+    let d=rough*min(10,w)*N(s*.8,17+t*m*.43);
+    x+=v*d;y-=u*d;
+    let X=x-v*spread,Y=y+u*spread,R=x+v*spread,T=y-u*spread;
+    if(j){
+      let f=(j-.5)/m,clr=typeof c==='function'?c(f,x,y):c,opacity=typeof a==='function'?a(f,x,y):a;
+      record([A,B,(j-1)/m,0, X,Y,t,0, R,T,t,1, D,E,(j-1)/m,1],w,clr,opacity,k,s,0,price)
+    }
+    A=X;B=Y;D=R;E=T
+  }
+}
+function line(x,y,u,v,w,c,a=1,k=FINE,taper=.18,cost=1){
+  if(taper>.4){stroke([[x,y],[u,v]],w,c,a,k,taper,.04,cost);return}
+  dab((x+u)*.5,(y+v)*.5,hypot(u-x,v-y),w,atan2(v-y,u-x),c,a,k,taper,cost)
+}
+function arc(x,y,u,v,bend,w,c,a=1,k=OIL,taper=.9,cost=1){
+  stroke([[x,y],[(x+u)*.5,(y+v)*.5+bend],[u,v]],w,c,a,k,taper,.11,cost)
+}
+// 砌石与刮刀的块面也分成窄行，按笔尖经过的次序铺开。
+function face(P,c,a=1,r=0,k=FLAT,cost=1){
+  let p=r>0?jag(P,r):P;
+  let x0=1e4,x1=-1e4,y0=1e4,y1=-1e4;
+  for(let [x,y] of p){x0=min(x,x0);x1=max(x,x1);y0=min(y,y0);y1=max(y,y1)}
+  if(x1<=0||x0>=W||y1<=0||y0>=H||x1-x0<.05||y1-y0<.05)return;
+  let s=salt(),dx=x1-x0,dy=y1-y0;
+  let v=p.map(q=>[q[0],q[1],(q[1]-y0)/dy,(q[0]-x0)/dx]).flat();
+  if(dx*dy<12000||dx<60){
+    record(v,dx,c,a,k,s,-1,(.35+sqrt(dx+dy)*.21)*cost);return
+  }
+  // 以倾斜的刀口将较大块面分成连续的几笔，色块不会突然盖住整个底稿。
+  const bias=.32+.24*N(x0*.19,y1*.2);
+  let stride=clamp(5100/dy,15,47);
+  function clip(points,edge,keep){
+    let result=[];
+    for(let i=0,j=points.length-4;i<points.length;j=i,i+=4){
+      let pa=points[j]+bias*points[j+1]-edge,pb=points[i]+bias*points[i+1]-edge;
+      if((pa<0)!==(pb<0))for(let n=0;n<4;n++)result.push(lerp(points[j+n],points[i+n],pa/(pa-pb)));
+      if(pb*keep>=0)result.push(points[i],points[i+1],points[i+2],points[i+3])
+    }
+    return result
+  }
+  let lower=x0+bias*y0-.1,upper=x1+bias*y1;
+  for(let x=lower;x<upper;x+=stride){
+    let q=clip(clip(v,x,1),x+stride,-1);
+    if(q.length<12)continue;
+    record(q,dx,tint(c,N(x*.09,y1)*3),a,k,s,-1,cost*.83)
+  }
+}
+function spot(x,y,rx,ry,c,a,k=MOP,ang=0,cost=1){dab(x,y,2*rx,2*ry,ang,c,a,k,1,cost)}
+
+function speck(x,y,d,c,a=1,k=KNIFE){dab(x,y,d*rand(.8,1.65),d,rand(-PI,PI),c,a,k,.95,.38)}
+
+
+
+// 笔毛成束，长向有断续的干纹。纹路只由这里的噪声表产生。
+const hairs=new Float32Array(65536),rakes=new Float32Array(65536),flecks=new Float32Array(65536);
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  let i=(y<<8)+x;
+  hairs[i]=N(x*.016,y*.43)*.59+N(54+x*.032,y*.133)*.46+N(31+x*.019,y*1.1)*.25;
+  rakes[i]=N(x*.022,30+y*.053)*.6+N(x*.08,y*.147)*.31+N(x*.29+8,y*.38)*.16;
+  flecks[i]=random()-.5
+}
+const thick=[27,5,56,1.5,3,16,18,22,93], streak=[18,4,21,4,12,10,9,14,16], soft=[2.6,0,3.8,0,2.8,9,8,2.2,5.8];
+// 按扫描行在画布上混合颜料，保存独立的湿膜厚度。
+function surface(scale,context){
+  const width=Math.round(W*scale),height=Math.round(H*scale),size=width*height;
+  const color=new Uint8ClampedArray(size*4),relief=new Uint8ClampedArray(size),fiber=new Int8Array(size);
+  const img=context?context.createImageData(width,height):{data:new Uint8ClampedArray(size*4)};
+  const tile=96,nx=ceil(width/tile),ny=ceil(height/tile),dirty=new Uint8Array(nx*ny);
+  // 天空和远海的阔笔沿草稿绕开大浪和岬角，在轮廓内少许搭接。
+  const cloudEdge=new Int32Array(width),waterEdge=new Int32Array(width),stoneEdge=new Int32Array(width),lipLine=new Int32Array(width);
+  for(let i=0;i<width;i++){
+    let x=i/scale,r=ridge(x),h=x<877?910:peak(shore,x)+N(x*.077,36)*7;
+    cloudEdge[i]=scale*min(573+7*N(x*.015,19),r+12,h+13-10*gauss((x-1183)/103));
+    waterEdge[i]=scale*min(r+8,h+22);
+    stoneEdge[i]=scale*min(h+44,641+(x-900)*.15);
+    lipLine[i]=scale*r
+  }
+  const hits=new Float64Array(32768),xx=new Float64Array(32768);
+  let head=0,traceStep=false,cue=null;
+  const saved=new Map(),stops=new Set();
+  // 亚麻纤维的底纹与干刷留白共用同一张高度场。
+  let grain=477,warp=new Float32Array(width);
+  for(let x=0;x<width;x++)warp[x]=N(x*.025,35)*.71;
+  for(let y=0;y<height;y++){
+    let v=N(71,y*.043)*.71;
+    for(let x=0,i=y*width;x<width;x++,i++){
+      grain=(Math.imul(1664525,grain)+1013904223)>>>0;
+      const t=(grain>>>20)/4096-.5;
+      let u=sin(x*2.23+v+t*.71)*cos(y*.873+warp[x]),w=sin(y*2.71+warp[x]+t*.7);
+      fiber[i]=roundByte(32*t+12*u+7*w)
+    }
+  }
+  function roundByte(x){return x|0}
+  function reset(){
+    let idx=0;
+    for(let y=0;y<height;y++){
+      const t=sin(y*.033);
+      for(let x=0;x<width;x++,idx++){
+        let g=N(x*.006,y*.008)*4+N(x*.032,y*.04)*2+t*.52+fiber[idx]*.14;
+        let i=idx<<2;
+        color[i]=222+g;color[i+1]=207+g;color[i+2]=178+g;color[i+3]=255;img.data[i+3]=255
+      }
+    }
+    relief.fill(0);dirty.fill(1);head=0
+  }
+  function mark(id){
+    let b=blocks[id>>>13],o=(id&8191)*24,s=b[o+5],k=b[o+4],a=b[o+3],c=b[o+2],w=b[o+1]*scale,tip=b[o+6];
+    let flag=b[o+7],p=flag<0?outlines[-flag-1]:b,n=flag<0?p.length:16,base=flag<0?0:o+8;
+    let cr=c>>16,cg=c>>8&255,cb=c&255;
+    if(flag<0)flag=b[o+8];
+    let lo=height,hi=0,x0=width,x1=0,landed=false;
+    const pen=1.18;
+    for(let i=0;i<n;i+=4){
+      let index=base+i,x=p[index]*scale-.5,y=p[index+1]*scale-.5;
+      if(w<pen&&tip>=0){
+        let other=base+12-i,e=(pen/w-1)*.5*scale;
+        x+=(p[index]-p[other])*e;y+=(p[index+1]-p[other+1])*e
+      }
+      xx[i]=x;xx[i+1]=y;xx[i+2]=p[index+2];xx[i+3]=p[index+3];
+      if(y<lo)lo=y;if(y>hi)hi=y;if(x<x0)x0=x;if(x>x1)x1=x
+    }
+    if(w<pen&&tip>=0){a*=w/pen;w=pen}
+    lo=max(0,ceil(lo));hi=min(height,ceil(hi));x0=max(0,ceil(x0));x1=min(width,ceil(x1));
+    if(hi<=lo||x1<=x0)return;
+    // 空笔回扫时从已有颜料中蘸色，揉开交界，同时留下另一束鬃毛的纹理。
+    if(k===WET){
+      let tx=clamp((xx[0]+xx[8]+1)*.5|0,0,width-1),ty=clamp((xx[1]+xx[9]+1)*.5|0,0,height-1);
+      let src=(ty*width+tx)<<2;
+      let d=(s%13)-6;
+      cr=color[src]+d;cg=color[src+1]+d;cb=color[src+2]+d;
+    }
+    let xw=(min(width-1,x1)/tile)|0;
+    for(let j=(max(0,lo-1)/tile)|0;j*tile<min(hi+1,height);j++){
+      let base=j*nx;for(let q=(max(0,x0-1)/tile)|0;q<=xw;q++)dirty[base+q]=1
+    }
+    const imp=thick[k],str=streak[k],hard=soft[k],diffuse=k===MOP||k===WASH;
+    const strand=min(224,max(5,w*.85)),ix=(s&255)+256,iy=((s>>>8)&255)+256;
+    const noiseScale=(k===FINE ? .018:k===HEAVY ? .46:k===KNIFE ? .37:k===OIL||k===WET ? .30:.092)*min(1,w*.18);
+    const grain=k===COAL ? .024:k===FINE ? .001:k===WASH ? .002:k===KNIFE ? .011:.008;
+    const reserve=flag===1||(flag===2);
+    const edge=clamp(w*.53,1.05,hard||10);
+    for(let y=lo;y<hi;y++){
+      let count=0;
+      let ay=y/scale,half=(ay<240?max(0,31-max(0,182-ay)*1.1):31+(ay-240)*.118);
+      let gap=reserve&&ay>153&&ay<493;
+      let gapL=gap?(1176-half)*scale:0,gapR=gap?(1176+half)*scale:0;
+      let sail=reserve&&ay>478&&ay<578&&x0<332*scale&&x1>227*scale;
+      let innerL=(262-(ay-488)*.29)*scale,innerR=(262+(ay-488)*.236)*scale;
+      let outerL=(266+(ay-488)*.39)*scale,outerR=(263+(ay-488)*.76)*scale;
+      let protect=flag>0&&ay>360&&(flag!==3||ay<820);
+      for(let i=0,j=n-4;i<n;j=i,i+=4){
+        const ty=xx[i+1],by=xx[j+1];
+        if((ty>y)===(by>y))continue;
+        let f=(y-ty)/(by-ty),x=xx[i]+(xx[j]-xx[i])*f;
+        let u=xx[i+2]+(xx[j+2]-xx[i+2])*f,v=xx[i+3]+(xx[j+3]-xx[i+3])*f;
+        let l=count;
+        while(l>0&&hits[l-3]>x){
+          hits[l]=hits[l-3];hits[l+1]=hits[l-2];hits[l+2]=hits[l-1];l-=3
+        }
+        hits[l]=x;hits[l+1]=u;hits[l+2]=v;count+=3
+      }
+      for(let z=0;z+5<count;z+=6){
+        let left=hits[z],right=hits[z+3],start=max(0,ceil(left)),end=min(width,ceil(right));
+        if(end<=start)continue;
+        let du=(hits[z+4]-hits[z+1])/(right-left),dv=(hits[z+5]-hits[z+2])/(right-left);
+        let u=hits[z+1]+du*(start-left),v=hits[z+2]+dv*(start-left);
+        for(let x=start,i=y*width+start;x<end;x++,i++,u+=du,v+=dv){
+          if(gap&&x>gapL&&x<gapR)continue;
+          if(sail&&(abs(x/scale-259.6-(ay-478.6)*.298)<1.4))continue;
+          if(sail&&ay>487&&ay<563&&((x>innerL&&x<innerR&&ay<563-(x/scale-238)*.153)||
+               (x>outerL&&x<outerR&&ay<556-(x/scale-292)*.17)))continue;
+          if(protect&&((flag===1&&y>cloudEdge[x])||(flag===2&&y>waterEdge[x])||
+             (flag===3&&(y<lipLine[x]||(x>968*scale&&y<stoneEdge[x])))))continue;
+          let h=((ix+u*103)&255)+(((iy+v*strand)&255)<<8);
+          let br=hairs[h],r=rakes[h],grain0=fiber[i],f=1;
+          if(tip>=0){
+            let t=(2*v-1),b=(u+u-1);
+            let b2=b*b;
+            let dist=1-t*t-(tip>0?(tip*b2+(1-tip)*b2*b2*b2*b2):0);
+            if(diffuse){
+              if(dist<0)continue;
+              f=k===MOP?dist*dist*(1.52-.52*dist):dist*(1.7-.7*dist);
+              f*=.96+.08*br
+            }else{
+              f=min(1,(dist+(br+.72*r+flecks[h]*.23)*noiseScale)*edge+.075);
+              if(f<=0)continue;
+              let grainAlpha=grain0*grain;
+              f*=min(1,(k===FLAT||k===FINE?1.06:k===COAL ? .85:.947)+br*(k===COAL ? .43:.31)+.17*r+grainAlpha)
+            }
+          }
+          let alpha=min(1,a*f);if(alpha<=0)continue;
+          let j=i<<2;landed=true;
+          let d=(br*.82+r*.67)*str+(grain0*.018);
+          let tr=cr+d,tg=cg+d*.96,tb=cb+d*.86;
+          if(k===WASH){
+            let m=(tr+tg+tb)/765;
+            let h=.38*(1-m);
+            tr=tr*(1-h)+h*color[j]*(.53+tr/266);
+            tg=tg*(1-h)+h*color[j+1]*(.53+tg/266);
+            tb=tb*(1-h)+h*color[j+2]*(.53+tb/266)
+          }
+          color[j]+=alpha*(tr-color[j]);color[j+1]+=alpha*(tg-color[j+1]);color[j+2]+=alpha*(tb-color[j+2]);
+          if(imp>2){
+            let l=relief[i],raise=imp*(1.03+.69*br+.33*r+(k===KNIFE?max(0,.36-abs(v-.14)*4):0));
+            if(k===HEAVY){
+              let burr=max(0,1-abs(v-.76+r*.071)*6)+max(0,1-abs(v-.16)*9)*.71;
+              raise=imp*(.72+.36*br+.14*r+.73*burr+.27*u);
+            }
+            relief[i]=l+alpha*(raise-l*(k===HEAVY ? .24:k===KNIFE ? .34:k===MOP ? .30:.49))
+          }
+        }
+      }
+    }
+    if(traceStep&&landed){
+      if(!cue)cue=[x0,lo,x1,hi];
+      else{cue[0]=min(cue[0],x0);cue[1]=min(cue[1],lo);cue[2]=max(cue[2],x1);cue[3]=max(cue[3],hi)}
+    }
+  }
+  // 颜料干后暗色略沉，亮部偏暖，暗处的冷色透过薄层显出。
+  const values=new Float32Array(256),satGain=new Float32Array(256);
+  for(let i=0;i<256;i++){
+    let t=i/255;
+    values[i]=-5.4*ss(0,45,i)*ss(142,45,i)+5.3*ss(77,183,i)*ss(255,213,i);
+    satGain[i]=.046+.064*sin(t*PI)
+  }
+  function finish(all=false){
+    const out=img.data;
+    if(all)dirty.fill(1);
+    for(let by=0;by<ny;by++){
+      for(let bx=0;bx<nx;bx++){
+        if(!dirty[by*nx+bx])continue;
+        let left=bx*tile;
+        while(bx<nx&&dirty[by*nx+bx]){dirty[by*nx+bx]=0;bx++}
+        let right=min(width,bx*tile),top=by*tile,bottom=min(height,top+tile);
+        for(let y=top;y<bottom;y++){
+          let p=y===0?0:width,q=y+1===height?0:width;
+          for(let x=left,i=y*width+x;x<right;x++,i++){
+            let j=i<<2,h=relief[i],g=fiber[i];
+            const slope=(relief[i-(x?1:0)]-relief[i+(x+1<width?1:0)])*.49+(relief[i-p]-relief[i+q])*.82;
+            // 左上方的掠射光使厚涂的刮刀边缘隆起。
+            let lift=clamp(slope*.48,-28,19),shine=max(0,min(30,-slope-18))*.46;
+            let l=g*(.19-.0011*min(96,h))-lift+shine;
+            let r=color[j],b=color[j+2],m=color[j+1];
+            let Y=(56*r+156*m+44*b)>>>8;
+            let gain=satGain[Y],offset=values[Y];
+            out[j]=r+l*1.04+(r-Y)*gain+offset;out[j+1]=m+l+(m-Y)*gain+offset;out[j+2]=b+l*.93+(b-Y)*gain+offset
+          }
+        }
+        if(context)context.putImageData(img,0,0,left,top,right-left,bottom-top)
+      }
+    }
+    return img.data
+  }
+  // 向后拖动时能恢复几处画到一半的颜料状态。首次播放的每笔仍然由 mark 画出。
+  function checkpoints(times){
+    for(let t of times){
+      let c=chapters.find(ch=>abs(ch.start-t)<.001);
+      if(c)stops.add(c.first)
+    }
+  }
+  function applyNext(){
+    mark(head++);
+    if(stops.size&&stops.has(head)){
+      saved.set(head,[color.slice(),relief.slice()]);stops.delete(head)
+    }
+  }
+  function oneBrush(){
+    if(head>=tape.length)reset();
+    traceStep=true;cue=null;
+    // 在画框之外或完全让过留白的笔迹不占一次查看操作。
+    do{
+      let id=tape.brush(head);
+      do{applyNext()}while(head<tape.length&&tape.brush(head)===id)
+    }while(!cue&&head<tape.length);
+    traceStep=false;
+    return tape.time(head-1)
+  }
+  function to(t,budget=0,jump=false){
+    let last=budget?performance.now()+budget:0;
+    let from=head>0&&t<tape.time(head-1)-1e-6?0:head;
+    if(jump||from!==head){
+      for(let index of saved.keys())if(index>from&&tape.time(index-1)<=t+1e-6)from=index;
+      if(from!==head){
+        if(!from)reset();
+        else{
+          let [rgb,oil]=saved.get(from);color.set(rgb);relief.set(oil);dirty.fill(1);head=from
+        }
+      }
+    }
+    while(head<tape.length&&tape.time(head)<=t+1e-6){
+      applyNext();
+      if(budget&&(head&3)===0&&performance.now()>last)return false
+    }
+    return true
+  }
+  reset();
+  return {to,finish,reset,oneBrush,checkpoints,get cue(){return cue},get cursor(){return head},width,height}
+}
+
+
+// 大形。先定天水线、石岸的承重点、浪峰和船桅的倾角。
+const horizon=555;
+const shore=[[802,688],[861,629],[920,614],[958,560],[995,548],[1025,515],[1063,513],[1085,489],[1136,476],[1209,475],[1248,490],[1294,478],[1325,459],[1365,465],[1421,421],[1490,418],[1543,369],[1609,357]];
+const baseRock=[[790,683],[882,647],[934,605],[1011,591],[1052,600],[1114,585],[1198,598],[1257,649],[1368,676],[1462,704],[1600,721]];
+const crest=[[ -30,673],[72,680],[167,710],[284,694],[351,679],[428,647],[519,594],[571,561],[613,535],[650,514],[690,510],[719,520],[758,540],[786,569],[824,584],[894,617],[985,663],[1128,711],[1320,747],[1640,774]];
+const roller=[[-20,782],[90,773],[218,804],[367,786],[471,774],[548,761],[640,730],[745,716],[850,708],[930,725],[1010,738],[1150,764],[1340,836],[1610,792]];
+const front=[[-20,861],[79,883],[235,919],[365,897],[481,883],[565,862],[719,827],[833,824],[898,832],[983,867],[1130,901],[1247,950],[1340,947],[1640,859]];
+const skyLine=[[-80,428],[120,387],[267,336],[423,339],[618,270],[720,280],[838,346],[1030,419],[1340,337],[1610,314]];
+const boatHull=[[235,556],[252,562],[274,563],[305,557],[334,546],[320,566],[299,578],[268,582],[249,577]];
+const sprayOutline=[[804,587],[852,572],[832,510],[859,531],[825,458],[854,484],[839,410],[879,453],[875,385],[924,416],[969,484],[992,531],[1064,575],[1079,612],[1167,680]];
+const nearLeft=[[-30,832],[56,866],[81,886],[147,905],[182,942],[262,966],[346,1020],[-44,1030]];
+const nearRight=[[1060,1025],[1165,960],[1194,905],[1240,885],[1245,855],[1318,814],[1370,812],[1420,778],[1519,799],[1608,715],[1632,1026]];
+function drawing(){
+ seed=9661;
+ const charcoal=0x483525,terra=0x8d4d2b;
+ function trace(P,w=2.8,strength=.82,clr=charcoal,speed=1){
+   stroke(P,w,clr,strength,COAL,.57,.23,speed);
+   if(w>2.1){
+     let j=P.map(([x,y])=>[x+rand(-2.5,2.2),y+rand(-3,3)]);
+     stroke(j,w*.67,clr,strength*.55,COAL,.68,.16,speed*.47)
+   }
+ }
+ trace([[-10,556],[543,554],[1042,557],[1589,551]],2.3);
+ trace([[50,686],[396,680],[772,509],[1261,467],[1578,452]],1.24,.44,terra,.56);
+ trace([[1176,109],[1175,358],[1178,519]],1.65,.58);
+ trace([[103,338],[683,259],[1176,201]],1.6,.44);
+ trace([[1176,204],[853,277],[549,352],[114,498]],1.4,.6);
+ trace([[117,435],[247,398],[395,408],[603,309],[685,319]],4,.59,terra);
+ trace(jag(skyLine,18,false,28),4,.5);
+ for(let i=0;i<26;i++){
+   let x=rand(12,1489),y=lineAt(skyLine,x)+rand(-137,12);
+   trace([[x-80,y+48],[x-20,y+21],[x+16,y+9],[x+rand(73,164),y-21]],rand(1.1,5.4),rand(.18,.44),terra,.184)
+ }
+ trace([[1532,227],[1347,258],[1242,277],[966,364],[819,335]],3,.45);
+ trace(jag(shore,6,false,14),3.4);
+ trace([[1109,481],[1117,429],[1130,354],[1138,272],[1137,246]],3.4);
+ trace([[1214,239],[1216,302],[1223,377],[1242,483]],3.5);
+ trace([[1108,478],[1146,491],[1203,492],[1241,487]],3);
+ for(let [y,w] of [[241,50],[227,55],[218,40],[183,36]]){
+   trace([[1176-w,y],[1176,y+6],[1176+w,y]],2.35)
+ }
+ trace([[1142,226],[1145,182],[1152,169],[1176,152],[1200,165],[1209,179],[1209,225]],3.5);
+ trace([[1176,156],[1176,123]],1.8);
+ for(let i=0;i<19;i++){
+   let y=253+i*11.8,dx=(y-239)*.115;
+   trace([[1180+rand(-19,12),y+17],[1213+dx*.94,y-4]],rand(1.3,3.8),.37,charcoal,.35)
+ }
+ trace(baseRock,4.2);trace([[1500,432],[1390,493],[1330,552],[1230,582],[1171,630]],3.8);
+ trace([[1117,492],[1100,535],[1039,585],[1012,624]],5);
+ trace([[1348,552],[1272,654],[1245,686],[1110,721]],3.3,.65);
+ for(let i=0;i<45;i++){
+   let x=rand(1010,1630),y=lineAt(shore,x)+rand(12,119);
+   trace([[x+34,y-3],[x-9,y+rand(2,44)],[x-rand(24,47),y+rand(46,87)]],rand(3,10),rand(.21,.45),charcoal,.2)
+ }
+ trace(jag(crest.slice(0,19),5,false,21),4.3);
+ for(let i=0;i<37;i++){
+   let x=rand(448,736),y=lineAt(crest,x)+rand(11,63);
+   trace([[x,y],[x+13,y+18],[x-3,y+42],[x-rand(32,116),y+rand(63,93)]],rand(1.3,4.8),rand(.24,.52),charcoal,.18)
+ }
+ trace([[203,725],[339,701],[512,623],[624,537],[679,522],[741,547],[770,611],[746,645]],3.4,.75,terra);
+ trace([[605,563],[660,549],[697,568],[694,600],[644,652],[554,708],[392,753]],3.2);
+ trace([[552,585],[508,643],[400,713],[243,752]],3.1);
+ trace(jag(sprayOutline,8,false,14),2.71,.49);
+ for(let i=0;i<21;i++){
+   let x=rand(851,1002),y=rand(440,618);
+   trace([[x+38,y+41],[x-12,y+7],[x-32,y-rand(30,113)]],rand(1.3,4.7),rand(.23,.57),charcoal,.26)
+ }
+ trace([[982,562],[930,426],[932,392],[912,349]],2.5);
+ trace(roller,4.2,.78,terra);trace(front,4.5);
+ trace([[-10,748],[150,772],[369,744],[494,711]],2.7);
+ trace([[754,666],[634,740],[399,810],[236,823],[356,845],[684,792]],3.7);
+ trace(nearLeft.slice(0,-1),4.8);
+ trace(nearRight.slice(0,-1),4.7);
+ trace([[85,646],[132,654],[264,620],[378,627]],2.6);
+ placement=[280,577,.795,2,8,.049];
+ trace([[242,566],[312,558],[333,547],[302,577],[255,581],[236,560]],3.5);
+ trace([[289,574],[264,450]],2.5);
+ trace([[229,554],[263,473],[276,539],[231,554]],1.8);
+ trace([[271,477],[326,541],[287,545],[273,503]],2.35);
+ placement=null;
+ for(let i=0;i<8;i++){
+   let xx=rand(460,840),yy=rand(220,370);
+   trace([[xx-19,yy-5],[xx-9,yy-8],[xx,yy],[xx+14,yy-9],[xx+26,yy-9]],rand(.8,1.7),.53,charcoal,.31)
+ }
+ for(let i=0;i<56;i++){
+   let x=rand(-35,1650),y=rand(640,1040);
+   if(x<900&&y<lineAt(crest,x))continue;
+   trace([[x-93,y+11],[x,y-4],[x+rand(42,122),y+rand(-15,15)]],rand(1,4.5),.48,terra,.29)
+ }
+}
+function imprimatura(){
+ seed=78914;
+ // 松节油稀释的熟褐；短横笔和大斜笔奠定云水旋势。
+ for(let i=0;i<47;i++){
+   let x=(i%4)*428+rand(-96,63),y=(i/4|0)*98+rand(-37,51);
+   let d=y<551?-.27:-.12;
+   const warm=gauss((x-355)/562,(y-478)/182);
+   let c=mix(y<530?0x60504a:0x3f4645,0xe7a355,warm);
+   let a=rand(-.12,.11)+d,len=rand(706,997);
+   let p=[[x-len*.34,y-len*a*.34],[x-45,y+rand(-16,36)],[x+168,y+len*a*.24],[x+len*.73,y+len*a*.67]];
+   if((i/4|0)%2)p.reverse();
+   stroke(p,rand(188,297),patina(c,10),t=>.77*ss(0,.16,t)*ss(1,.74,t),WASH,.83,.084,.66)
+ }
+ for(let i=0;i<45;i++){
+   let x=rand(1050,1660),y=lineAt(shore,x)+rand(39,297);
+   stroke([[x+26,y-84],[x-77,y+27],[x-153,y+105]],rand(63,149),patina(0x402d21,9),rand(.48,.72),OIL,.66,.14,.52)
+ }
+ stroke([[1172,243],[1166,370],[1154,485]],66,0xebe4d5,.76,FLAT,.15);
+ stroke([[1192,231],[1194,322],[1212,481]],45,0x423732,.84,OIL,.07);
+ for(let p of [crest.slice(0,16),roller.slice(0,13),front]){
+   for(let i=0;i<5;i++)stroke(move(p,rand(-40,24),rand(24,102)),rand(47,124),patina(0x253533),.45,OIL,.31,.16,.62);
+   stroke(p,13,0xf4e9d0,.37,OIL,.97,.55,.6)
+ }
+ for(let i=0;i<86;i++){
+   let x=rand(-16,1560),y=rand(589,1022);
+   if(y<ridge(x)-9)continue;
+   dab(x,y,rand(80,257),rand(31,111),rand(-.36,.07),patina(0x2e3838,11),.54,OIL,.91,.46)
+ }
+ for(let i=0;i<10;i++){
+   let x=rand(850,995);
+   arc(x,637,x-rand(35,92),rand(404,535),-37,rand(27,80),0xe8d6bb,.51,OIL,.96,.57)
+ }
+ cadence=.21;
+ for(let i=0;i<172;i++){
+    let x=rand(-18,1622),y=rand(534,1021);
+    if(x>913&&y<775)y+=59;
+    let c=y<ridge(x)?0x705e4b:y-ridge(x)<72?0x6b7566:0x262727;
+    let d=rand(-.37,.12);
+    dab(x,y,rand(58,220),rand(15,44),d,patina(c,14),rand(.18,.56),OIL,.91,.88)
+ }
+ stroke([[324,741],[511,631],[638,532],[710,530],[772,595],[759,651]],48,0xb3ab8b,.63,MOP,.82,.36);
+ for(let i=0;i<61;i++){
+   let x=rand(790,1071),y=rand(458,673);
+   let c=patina(0xae9e80,17);
+   dab(x,y,rand(33,108),rand(14,62),rand(.43,1.91),c,rand(.14,.51),MOP,.94)
+ }
+ for(let p of [[[108,677],[175,711],[304,704],[409,655]],[[23,857],[227,912],[341,895],[463,866]],[[513,770],[680,707],[763,692],[973,742]]])drift(p,24,11,0xaba888,.45,OIL,8);
+ for(let p of [[[1144,225],[1176,212],[1211,225]],[[1131,235],[1174,237],[1221,233]],[[1139,181],[1172,154],[1211,179]]])stroke(p,12,0x342721,.67,OIL,.38);
+ cadence=1
+}
+function broadColor(){
+ seed=71229;
+ // 每支调过色的阔笔在途中带入少量邻色。
+ for(let i=0;i<12;i++){
+   for(let j=0;j<5;j++){
+     let x=j*362+rand(-86,24),y=-33+60*i+rand(-34,23);
+     let d=rand(297,570),s=(x<1010?-.21:-.08)*d+rand(-70,33),c=patina(skyPigment(x+123,y+s*.28),8);
+     stroke([[x-148,y-s*.24],[x+69,y+s*.2+rand(-17,16)],[x+d-45,y+s*.61]],rand(126,199),t=>mix(c,skyPigment(x+d*t-58,y+s*(t-.25)),.58),.89,OIL,.59,.14)
+   }
+ }
+ for(let j=0;j<10;j++)for(let i=0;i<6;i++){
+   let x=i*285+rand(-89,67),y=580+j*47+rand(-7,17);
+   let c=x<325&&y<641?0x949288:y<lineAt(crest,x)?0x445862:mix(0x0c3440,0x488684,gauss((x-583)/334,(y-603)/128));
+   arc(x-108,y+27,x+rand(232,397),y-rand(-35,51),rand(-47,27),rand(85,147),patina(c,11),.935,OIL,.45)
+ }
+ for(let j=0;j<2;j++)stroke(move(crest.slice(0,17),0,j*48),107-j*44,j?0x1e6b68:0x5c968a,.78,OIL,.34,.13);
+ function block(P,w,c){stroke(P,w,c,.9,OIL,.27,.19)}
+ block(shore,66,0x4b4138);
+ for(let x=1000;x<1750;x+=72){
+   let y=lineAt(shore,x);
+   block([[x+25,y+3],[x-90,y+157],[x-169,y+229]],140,patina(0x352e2a,8))
+ }
+ block([[1556,574],[1455,853],[1279,936]],226,0x181e21);
+ block([[1156,243],[1152,342],[1137,490]],57,0xd3bc96);
+ block([[1197,243],[1199,383],[1212,478]],65,0x645b54);
+ block([[1133,228],[1178,231],[1215,223]],41,0x342726);
+ block([[1142,185],[1174,165],[1210,181]],27,0x57271f);
+ block(crest.slice(0,17),32,0xafcbc4);
+ stroke(roller.slice(0,13),38,0x859897,t=>.54*(.8+.63*N(t*12,19)),OIL,.87,.39);
+ for(let i=0;i<8;i++){
+   let x=rand(854,1029);block([[x-50,rand(406,542)],[x-30,535],[x+31,638]],rand(31,81),patina(0xc7c7ac,8))
+ }
+ // 把几处位置关系再交代一遍，免得轮廓淹没在第一遍颜色里。
+ cadence=.58;
+ for(let i=0;i<65;i++){
+   let x=rand(857,1634),y=lineAt(shore,x)+rand(12,172);
+   let p=[[x-67,y+63],[x,y],[x+rand(36,92),y-rand(7,39)]];
+   stroke(p,rand(8,46),patina(pick([0x3d302e,0x855736,0x423636,0x1e1f23]),9),.67,OIL,.62,.27,.69)
+ }
+ stroke([[996,545],[1081,517],[1145,495],[1209,490],[1261,512],[1325,492]],84,0x40332a,.94,OIL,.44,.15);
+ face([[1112,477],[1136,247],[1210,239],[1239,478]],0x836956,.7,3.1);
+ stroke([[1151,245],[1140,366],[1131,488]],51,0xf2d197,.83,OIL,.36,.2);
+ stroke([[1194,235],[1200,378],[1212,491]],46,0x473d38,.74,OIL,.23,.135);
+ dab(1174,201,65,37,-.031,0xd58943,.84,FLAT,.14);
+ block([[1127,238],[1174,235],[1220,237]],17,0x211b1d);
+ for(let i=0;i<8;i++){
+    let x=rand(1143,1204);line(x,183,x+2,222,rand(1,3.1),0x341e1a,.75)
+ }
+ for(let j=0;j<15;j++){
+   let y=rand(250,472);
+   dab(1181+rand(-17,19),y,rand(16,65),rand(1,8),rand(-.18,.1),0x2d3035,.51,OIL,.91)
+ }
+ for(let p of [crest.slice(0,17),roller.slice(0,10),front.slice(0,12)]){
+   for(let i=0;i<4;i++){
+     let q=disturb(move(p,rand(-40,50),rand(-15,19)),22,14);
+     stroke(q,rand(5,24),patina(0x95b9b1,11),t=>.42*(.71+.63*N(t*15,44)),OIL,.85,.34,.41)
+   }
+ }
+ cadence=1
+}
+
+// 炭条侧锋擦出明暗，铅笔保留较松的复线。
+function shadowStudy(){
+ seed=137;
+ const ink=0x44301e,ochre=0x80512d;
+ cadence=.059;
+ function hatch(P,dx,dy,spacing,width,c,a){
+   let J=travel(P),n=ceil(J.length/spacing);
+   for(let i=0;i<n;i++){
+     let t=(i+.6)/n,[x,y,s,d]=J.at(t);
+     let u=sin(t*PI)**.58*rand(.59,1.26),l=u*dx*s,h=u*dy*s;
+     stroke([[x+norm()*2,y+norm()*2],[x+l*.53+norm()*2,y+h*.43+norm()*1.78],[x+l+norm()*3,y+h+norm()*4]],width*rand(.36,1.44),c,rand(.55,1.1)*a,COAL,.64,.19,.71)
+   }
+ }
+ function chalk(p,w,a){stroke(p,w,ink,a,COAL,.78,.35)}
+ hatch([[-19,395],[127,350],[266,309],[468,284]],-56,-76,7.1,3.9,ochre,.29);
+ hatch([[284,301],[449,286],[671,239],[747,256]],-82,29,7.3,4.1,ink,.22);
+ hatch([[664,258],[776,310],[875,340],[1008,388]],68,-63,6,4,ink,.32);
+ hatch([[1306,320],[1437,290],[1594,212]],-46,-73,8,4.7,ink,.37);
+ hatch([[974,332],[1049,321],[1160,319]],83,164,7.3,1.61,ochre,.21);
+ chalk([[1136,185],[1174,179],[1217,187]],4.4,.69);
+ chalk([[1142,216],[1175,211],[1208,216]],4.2,.74);
+ chalk([[1123,239],[1174,229],[1229,239]],5.9,.87);
+ chalk([[1145,185],[1144,224]],4,.81);
+ chalk([[1208,181],[1208,214],[1204,225]],5,.89);
+ chalk([[1195,249],[1202,351],[1215,469]],35,.29);
+ hatch([[1178,254],[1180,345],[1187,481]],46,-25,5.31,3.4,ink,.52);
+ hatch([[1133,239],[1178,232],[1214,241]],7,19,4.3,2.4,ink,.69);
+ for(let i=0;i<4;i++){
+   let x=i%2===0?1150:1180,y=302+i*35;
+   chalk([[x+1,y],[x,y+9],[x+1,y+17]],8,.85)
+ }
+ for(let i=0;i<6;i++)chalk([[1145+i*12,182],[1145+i*12,222]],2.3,.82);
+ for(let P of [shore.slice(3),baseRock,nearRight.slice(0,10)]){
+   hatch(P,-47,119,6.6,6.4,ink,.48);
+   hatch(P,45,111,12,4.6,ochre,.44)
+ }
+ hatch(nearLeft.slice(0,6),-97,77,5.6,4.9,ink,.45);
+ for(let p of [
+   [[10,758],[117,773],[241,766],[397,734]],
+   [[210,823],[382,813],[560,764],[710,696]],
+   [[337,968],[592,907],[767,894],[945,943]],
+   [[699,678],[963,720],[1185,814]],
+   [[9,626],[76,594],[178,629],[369,607]]
+ ])hatch(p,-72,22,7.6,4.8,ink,.48);
+ placement=[280,577,.795,2,8,.049];
+ chalk([[263,450],[276,513],[289,564]],3,.81);
+ hatch([[239,562],[271,570],[333,549]],-5,14,4,4.7,ink,.71);
+ hatch([[269,477],[283,537]],-38,14,3.7,2.91,ochre,.76);
+ placement=null;
+ hatch([[244,736],[463,683],[644,551],[723,562]],-33,59,5.1,3.7,ink,.49);
+ for(let p of [
+   [[45,675],[92,681],[170,711],[247,707],[334,685]],
+   [[434,641],[607,548],[667,516],[720,524],[769,577],[758,643]],
+   [[681,690],[753,682],[817,651],[901,665],[1084,747]],
+   [[550,903],[727,843],[824,823],[947,864],[1089,871]],
+   [[90,879],[182,903],[267,913],[352,884],[541,848]]
+ ]){
+   chalk(jag(p,11,false,11),3.2,.75);
+   chalk(jag(move(p,-7,13),8,false,15),2.4,.51)
+ }
+ cadence=1
+}
+function blockAccent(){
+ seed=7121;cadence=.218;
+ // 让阔笔顺着浪势与岩层切开整块湿色，免得只留下等宽的色带。
+ for(let i=0;i<169;i++){
+   let x=rand(-40,1650),y=rand(28,549);
+   if(abs(x-1176)<133&&y>128)continue;
+   let c=skyPigment(x,y),l=rand(65,257),angle=rand(-.5,-.06);
+   if(y>356)angle*=.4;
+   dab(x,y,l,rand(20,74),angle,patina(c,11),rand(.34,.76),OIL,.92,.58)
+ }
+ for(let i=0;i<69;i++){
+   let x=rand(-50,1030),y=rand(551,615);
+   if(y>ridge(x)-8)continue;
+   let c=mix(0x425261,0xeeae63,gauss((x-308)/191,(y-544)/57));
+   dab(x,y,rand(51,174),rand(7,31),rand(-.08,.04),patina(c,17),rand(.45,.94),OIL,.93)
+ }
+ for(let i=0;i<260;i++){
+   let x=rand(-10,1615),y=rand(565,1027);
+   if(y<ridge(x)+7||x>942&&y<780)continue;
+   let [c,angle]=waterField(x,y);
+   let l=rand(42,228),w=rand(10,47);
+   dab(x,y,l,w,angle+rand(-.16,.11),patina(c,13),rand(.51,.92),OIL,.92)
+ }
+ for(let p of [crest.slice(0,16),roller.slice(0,12),front.slice(0,11)]){
+   let J=travel(p);
+   for(let j=0;j<59;j++){
+     let t=rand(),[x,y,w,d]=J.at(t);
+     let c=mix(0x196068,0xbed0b9,random());
+     dab(x+norm()*10,y+norm()*16,rand(31,146),rand(6,26),d+rand(-.21,.24),patina(c,13),rand(.31,.94),OIL,.87)
+   }
+ }
+ for(let i=0;i<74;i++){
+   let q=rand(),x=931+norm()*(23+66*q),y=649-q*216;
+   let c=patina(mix(0x68858c,0xc4c6b0,q),17);
+   dab(x,y,rand(42,129),rand(12,53),rand(.67,1.97),c,.65,OIL,.97)
+ }
+ for(let i=0;i<55;i++){
+   let x=rand(1031,1662),y=lineAt(shore,x)+rand(37,196);
+   dab(x,y,rand(21,168),rand(14,72),rand(-1.2,-.34),patina(pick([0x241e23,0x333131,0x674b34,0x211e24]),8),.76,OIL,.71)
+ }
+ stroke([[1130,238],[1176,233],[1220,238]],8,0x362824,.93,OIL,.77,.14);
+ placement=[280,577,.795,2,8,.049];
+ for(let p of [[[239,559],[279,571],[337,548]],[[262,450],[279,535],[289,566]]])stroke(p,5,0x362824,.93,OIL,.72,.14);
+ face(boatHull,0x33231e,.82,1.42);
+ face([[266,478],[277,541],[236,552]],0xc88842,.74,1.87);
+ face([[274,485],[293,545],[327,537]],0xe4ad6a,.86,1.38);
+ placement=null;
+ for(let i=0;i<4;i++){
+   let x=i%2===0?1151:1182,y=302+i*35;
+   dab(x,y,18,10,1.55,0x241d21,.73,OIL,.64)
+ }
+ cadence=1
+}
+
+
+// 天空。锋面折向背风处，云墙下缘有一条被落日照亮的雨隙。
+const evening=[0,0x243448,.34,0x46667b,.59,0xab7369,.77,0xe08344,.91,0xffa142,1,0xffcc86];
+const storm=[0,0x10131c,.18,0x202531,.37,0x303d4d,.53,0x4a5b68,.71,0x7f8388,.88,0xa69682,1,0xdf9b62];
+function skyField(x,y){
+  let qx=x+.39*y+37*N(x*.0035,y*.0066),qy=y+.174*x+24*N(y*.011,x*.005);
+  let p=turbulence(qx/286,qy/166+6),j=turbulence(qx/110+8+p*.91,qy/99-p*.35);
+  let n=.68*p+.42*j+.23*turbulence((qx+45*j)/53,(qy+18*p)/45);
+  const plane=lineAt(skyLine,x)+138*n+31*N(qx*.004,qy*.016);
+  let r=(plane-y),v=r/86;
+  let arch=gauss((x-351)/490,(y-489)/235);
+  let gold=gauss((x-302)/272,(y-511)/102);
+  const light=gauss((x-395)/460,(y-371)/243);
+  let t=y/563;
+  let c=ramp(evening,t+.054*j);
+  c=mix(c,0x788084,ss(442,830,x)*.84);
+  c=mix(c,0x383d4a,ss(620,1070,x)*ss(660,322,y)*.82);
+  c=mix(c,0xffd270,arch*.19+gold*.45);
+  c=mix(c,0xffffd5,gauss((x-300)/154,(y-527)/43)*1.08);
+  // 深处的积雨云分出受光的云肩和背光的底。
+  let bulge=turbulence((x+45*n)/380-9,(qy-44*n)/184+2);
+  let large=gauss((x-185)/346,(y-157)/200)+gauss((x-1240)/362,(y-325)/232);
+  let edge=ss(136,12,r);
+  let tone=.35-.21*large+.15*gauss((x-906)/824,(y-66)/197)+n*.38+bulge*.49+.22*edge;
+  let small=turbulence(x/98+p*.71+12,(y+x*.18)/74+n*.21);
+  let cloud=ramp(storm,tone+small*.16);
+  let sunset=light*ss(215,11,r);
+  cloud=mix(cloud,0xea7940,sunset*.51*(.55+j));
+  cloud=mix(cloud,0xffc46b,(.72+.4*n)*ss(33,-4,r)*light);
+  let cloudCover=ss(-13,14,r+.36*j*29);
+  c=mix(c,cloud,cloudCover);
+  let edgeLight=gauss((v-.014)*8)*light;
+  c=mix(c,0xffefb1,edgeLight*(.58+.31*j));
+  // 远处的低云在暖色天光前横过。
+  let low=turbulence(x/221-8.8,(y+16*p+x*.041)/48+13.3)+.31*N(x/73,y/11);
+  let far=band(y,332,394,476,542)*ss(42,-45,r)*ss(-.058,.57,low);
+  let lowColor=mix(0x494854,0x512832,arch);
+  c=mix(c,lowColor,far*.95);
+  c=mix(c,0xf89956,band(y,387,432,471,522)*arch*gauss((low+.044)/.092)*.23);
+  // 雨帘拉斜，越接近水天线越厚。
+  let wet=N((x-y*.51)/135,y*.0013)*.58+N((x-y*.51)/37,11+y*.0023)*.24+N((x-y*.51)/15,74)*.13;
+  const wall=ss(391,761,x+wet*160)*ss(159,529,y+wet*95);
+  c=mix(c,mix(0x838b92,0x474c59,wet+.33),wall*(.61+.37*wet));
+  c=mix(c,0xb0a399,ss(407,558,y)*ss(428,1089,x)*.37);
+  c=mix(c,0x484b5a,ss(1266,1622,x)*.43);
+  let rim=gauss((y-544)/26)*arch;
+  c=mix(c,0xffb458,.22*rim);
+  return [c,n,r,wet]
+}
+function skyPigment(x,y){return skyField(x,y)[0]}
+function clouds(){
+  reserve=1;seed=400700;
+  // 交叉的湿画法，先把天色调匀，再用小榛形笔沿云的体积层叠。
+  function pass(length,width,dx,dy,alpha,kind,noise,layer){
+    let bands=[];
+    for(let y=-42;y<592;y+=dy)for(let x=-70;x<1660;x+=dx){
+      let a=x+rand(-dx,dx),b=y+rand(-dy,dy);
+      let s=floor((a+b*.8)/229)+floor(b/145)*11+random()*2;
+      bands.push([s,a,b])
+    }
+    bands.sort((a,b)=>a[0]-b[0]);
+    for(let [_,x,y] of bands){
+      let [base,n,r]=skyField(x,y);
+      let ang=-.19+.39*N(x*.003,y*.007)+.38*N(x*.012+19,y*.008)+rand(-.19,.14);
+      if(y>390&&x<630)ang=.23*ang+rand(-.061,.089);
+      if(y>331&&x>697&&x<1018&&random()<.46)ang=1.12+rand(-.02,.02);
+      let l=length*rand(.51,1.52),w=width*rand(.64,1.43),c=patina(base,noise,noise*.53);
+      if(layer===2&&abs(r)<25)c=patina(skyPigment(x,y+rand(-9,9)),noise,noise*.6);
+      let a=alpha*rand(.61,1.16);
+      dab(x,y,l,w,ang,c,a,kind,rand(.57,1),1)
+    }
+  }
+  cadence=.91;pass(175,75,90,57,.88,OIL,7,0);
+  cadence=.65;pass(92,51,43,27,.97,MOP,5,1);
+  cadence=.22;pass(52,24,20,14,.82,OIL,6,2);
+  cadence=.067;pass(31,14,11,9,.74,MOP,6,2);
+  // 软毛横扫与较干、含铅白的笔相间。
+  cadence=.082;
+  for(let i=0;i<4570;i++){
+    let x=lerp(-14,1624,i/4569)+norm()*48,y=rand(0,558);
+    let [c,n,r]=skyField(x,y),dark=rand(-13,17);
+    let l=rand(9,72),v=rand(-.31,.05)+.32*N(x*.005,y*.007)+.26*N(x*.009,y*.017+5);
+    if(y>429)v=v*.34;
+    dab(x,y,l,rand(1.7,9.6),v,patina(tint(c,dark),6),rand(.14,.51),OIL,.89)
+  }
+  cadence=.12;
+  skyEdges();
+  tempest();
+  squalls();afterglow();
+  cadence=1;reserve=0
+}
+
+// 卷云的受光边缘。局部折着笔锋勾亮，保留烟雾中的软边。
+function skyEdges(){
+  const skyMass=[
+   [-60,120,192,250],[127,183,258,132],[278,251,164,114],[406,191,173,131],
+   [427,112,151,97],[577,93,201,121],[756,46,169,121],[864,153,154,93],
+   [977,194,193,124],[1360,55,210,102],[1588,76,156,140],[1528,182,185,92],
+   [1466,269,141,75],[1303,301,112,88],[974,341,92,71],[877,271,161,98]
+  ];
+  function density(x,y){
+    let n=turbulence(x/111,(y+x*.25)/106),m=turbulence(x/59+27+n,(y+x*.12)/48);
+    let u=x+72*n,v=y+47*n+22*m,b=-1;
+    for(let i=0;i<skyMass.length;i++){
+      let e=skyMass[i],p=(u-e[0])/e[2],q=(v-e[1])/e[3];
+      b=max(b,1-p*p-q*q)
+    }
+    return b+n*.63+m*.48+.16*N(x/13+n*2,y/17)
+  }
+  for(let j=0;j<3;j++){
+    let gap=[16,9.2,6.2][j],w=[27,14,6.8][j];
+    for(let x=-20;x<1620;x+=gap)for(let y=-17;y<417;y+=gap){
+      let u=x+rand(-gap,gap),v=y+rand(-gap,gap),d=density(u,v);
+      if(d<-.27||d>1.43||v>lineAt(skyLine,u)+60)continue;
+      let dh=density(u-7,v+11)-d,du=density(u+10,v)-d,dv=density(u,v+10)-d;
+      let light=ss(.04,-.61,dh);
+      let edge=gauss((d-.07)/.21);
+      let breeze=ss(1.16,.07,d);
+      let gold=gauss((u-419)/542,(v-385)/162);
+      let col=mix(0x1c2432,0x516270,light*(.69+.35*breeze));
+      col=mix(col,0xb7afa2,edge*light*.56);
+      col=mix(col,mix(0xa36145,0xffb685,light),gold*(.12+edge*.84));
+      if(d<-.11)col=mix(col,0xffce87,gold*.68);
+      if(j===2&&edge*light<.24&&random()>.19)continue;
+      let c=patina(col,7.1,4),ang=-.28+atan2(-du,abs(dv)+.14)*.59;
+      let a=[.32,.34,.46][j]*ss(-.26,.04,d)*rand(.14,1.07)*ss(1.36,.67,d);
+      if(j===2)a*=.45+light*.69;
+      dab(u,v,w*rand(1.1,2.66),w*rand(.32,1.27),ang+rand(-.16,.16),c,a,j===0?MOP:OIL,.92,j===0?1.2:.47)
+    }
+  }
+  // 在日落处用小短笔追随碎云的轮廓。
+  for(let i=0;i<12970;i++){
+    let x=lerp(-10,858,i/12969)+norm()*42,y=rand(232,550);
+    let [c,n,r]=skyField(x,y);
+    if(y<385&&abs(r)>37)continue;
+    let a=ss(875,420,x)*rand(.3,.89),warm=ss(575,470,y);
+    let burn=gauss((x-329)/406,(y-411)/97);
+    let v=-.05+rand(-.14,.11)+N(x*.02,y*.044)*.24;
+    if(y>411)v*=.34;
+    if(y<373){
+      let q=abs(r)<8&&random()<.67;
+      if(q)c=mix(c,0xffdc8b,.54*burn);
+      else if(random()<.46)continue;
+    }
+    dab(x,y,rand(6,42),rand(1,8),v,patina(c,9),a*rand(.36,1),random()<.12?KNIFE:OIL,.98,.48)
+  }
+  // 靠近水天线有透光的雨隙。
+  for(let i=0;i<230;i++){
+    let x=rand(17,549),y=rand(496,559),g=gauss((x-297)/155,(y-531)/29);
+    dab(x,y,rand(21,131),rand(1.1,12),rand(-.045,.018),patina(mix(0xf6a351,0xfff2bd,g),6,4),rand(.14,.54),MOP,.89)
+  }
+}
+function squalls(){
+ seed=7181;
+ let swath=[[12,144],[472,118],[553,75],[718,142],[844,122],[980,108],[1290,73],[1466,177]];
+ cadence=.238;
+ for(let [cx,r] of swath){
+   for(let i=0;i<56;i++){
+     let x=cx+norm()*r*.58,y=rand(310,564),l=rand(131,323),ang=1.11+rand(-.028,.027);
+     let c=mix(0x394656,0xc5bda9,random()),a=rand(.039,.136);
+     if(cx<656)c=mix(c,0xfac795,.37);
+     dab(x+(y-396)*.51,y,l,rand(10,44),ang,c,a,MOP,.81)
+   }
+ }
+ cadence=.17;
+ for(let i=0;i<1460;i++){
+   let x=lerp(-70,1650,i/1459)+rand(-97,97),y=rand(87,573);
+   let l=rand(39,260),ang=1.114+rand(-.021,.023);
+   let a=(rand(.014,.106))*(.5+.5*ss(75,354,y))*(x<538 ? .52:1);
+   let c=pick([0xa79f90,0x172b36,0x8e8881,0xcabca2]);
+   dab(x,y,l,rand(.6,3.7),ang,c,a,WASH,.97,.47)
+ }
+ cadence=.072;
+ // 雨脚落向海面，远方岬影隐入水汽。
+ for(let [a,b,h,y,c] of [[-193,202,29,554,0x74585a],[414,771,21,558,0x8c7160],[527,990,56,559,0x565765],[1050,1660,131,569,0x444956]]){
+   let P=[];
+   for(let x=a;x<b;x+=rand(9,19)){
+     let t=(x-a)/(b-a),r=pow(sin(t*PI),.77);
+     P.push([x,y-h*r*(.42+.43*N(x*.015,y)+.23*N(x*.055,y)+.1*random())])
+   }
+   face(P.concat([[b,y+13],[a,y+13]]),c,.33,2.1);
+   for(let j=0;j<156;j++){
+     let x=rand(a,b);
+     dab(x,lineAt(P,x)+rand(1,20),rand(12,56),rand(3,15),-.02,patina(c,12),rand(.08,.26),MOP)
+   }
+ }
+ for(let i=0;i<130;i++){
+   let x=rand(0,1225);
+   dab(x,rand(548,569),rand(105,310),rand(6,32),-.014,mix(0xffc17b,0x989694,ss(316,769,x)),.19,MOP,.95)
+ }
+}
+
+
+// 海面。波脊并非正弦曲线，近景的波腹随主浪的卷曲而改变流向。
+function peak(P,x){
+  for(let i=1;i<P.length;i++)if(P[i][0]>=x){
+    let a=P[max(0,i-2)],b=P[i-1],c=P[i],d=P[min(P.length-1,i+1)];
+    let f=sat((x-b[0])/(c[0]-b[0])),m=(c[1]-a[1])/(c[0]-a[0])*(c[0]-b[0]),n=(d[1]-b[1])/(d[0]-b[0])*(c[0]-b[0]);
+    return lerp(b[1],c[1],f*f*(3-2*f))+f*(1-f)*((1-f)*m-f*n)
+  }
+  return P[P.length-1][1]
+}
+function ridge(x){return peak(crest,x)+N(x/25,20)*6+N(x/10,60)*2.8+1.2*N(x/4.5,31)}
+function bank(x){return peak(roller,x)+N(x/46,12)*8+N(x/13,120)*3}
+function near(x){return peak(front,x)+N(x/54,76)*19+N(x/24,17)*8+N(x/11,111)*3}
+function distantWater(){
+  reserve=2;seed=443187;
+  const gleam=(x,d)=>gauss((x-295-29*sin(d*6))/lerp(130,253,d));
+  function far(x,d){
+    let y=horizon+166*pow(d,1.64),l=46+202*d*d;
+    let s=N(x/l,d*13.9)*.73+N(x/l*2.87+13,d*9.2)*.42+N(19+x/l*7.7,d*31)*.18+N(x/l*18,d*111)*.09;
+    let gale=gauss((x-40)/89,(d-.67)/.2)*38+gauss((x-422)/132,(d-.53)/.13)*14;
+    return y-(1.1+pow(d,1.5)*50)*s-gale
+  }
+  let n=14;
+  for(let j=0;j<=n;j++){
+    let d=j/n,z=d*d;
+    let P=[];
+    for(let x=-50;x<1270;x+=rand(3,11))P.push([x,far(x,d)]);
+    let col=mix(0x666e77,0x102b37,pow(d,.7));
+    // 沿波脊推短扁笔，不一次性填入整个海面。
+    cadence=.38;
+    for(let k=0;k<P.length-1;k+=10){
+      let cap=P.slice(k,k+11),bottom=cap.map(([x,y])=>[x,max(y+6,far(x,d+1/n)+8)]);
+      let c=mix(col,0xffbe72,gleam(cap[0][0],d)*(.39-.31*d));
+      face(cap.concat(bottom.reverse()),c,.94,.39+z*1.47,FLAT,.76)
+    }
+    for(let pass=0;pass<2;pass++){
+      cadence=pass===0 ? .8:.33;
+      for(let i=0;i<(pass?170:86);i++){
+        let x=-40+i*(pass?6.85:14.6)+rand(-21,17),h=1.9+18*pow(d,1.3),dy=pass?rand(0,h*.91):rand(h*.2,h*1.31);
+        let gold=gleam(x,d),position=x+rand(-6,9);
+        let c=mix(col,0xe8a065,gold*(.72-.54*d)*rand(.54,1.1));
+        let y=far(x,d),l=(pass?rand(7,62):rand(42,111))*(.8+d*.68);
+        let w=rand(.41,1.12)*h*(pass ? .57:1.84),ang=atan2(far(x+14,d)-far(x-14,d),28)*.71;
+        let surf=rand(-17,13)+21*(1-dy/h);
+        if(ang>0)surf-=11;
+        let a=rand(.6,1);
+        dab(position,y+dy,l,w,ang,patina(tint(c,surf),5),a,OIL,.98)
+      }
+    }
+    for(let i=0;i<196;i++){
+      let x=rand(-12,1026),y=far(x,d),r=rand(1.5,13)+z*14,t=rand(-.2,.2);
+      let gold=gleam(x,d),shine=rand();
+      let c=mix(0x8babb0,0xffcc79,gold);
+      if(shine<.29)c=mix(0xcbd8cf,0xffe4a2,gold);
+      let ang=atan2(far(x+5,d)-far(x-5,d),10);
+      if(shine>.61&&gold<.59)continue;
+      let y1=y+rand(-.6,3.1)+z*rand(-3,5);
+      dab(x,y1,r,rand(.5,1.78)+z*1.5,ang*.68+t*.4,patina(c,9),rand(.27,.91),KNIFE,.87);
+      if(gold>.63&&random()<.5)dab(x+rand(-7,7),y1+rand(1,7),r*.67,1.2,ang*.31,0xffd383,.91,KNIFE,.6)
+    }
+  }
+  for(let i=0;i<125;i++){
+    let x=rand(-25,878),y=rand(550,582);
+    dab(x,y,rand(31,211),rand(3,24),rand(-.024,.024),mix(0x9a9698,0xf4b465,gleam(x,0)),rand(.09,.31),MOP)
+  }
+  reserve=0;
+  // 底色上的留白就是帆的位置。桅杆和船舷只压一层剪影，等最后再刻画。
+  placement=[280,577,.795,2,8,.049];
+  stroke([[240,558],[255,566],[302,564],[334,546]],11,0x422b24,.85,OIL,.83,.13);
+  line(260,448,287,570,2.31,0x572c1b,.84,OIL,.29);
+  stroke([[259,469],[231,551],[276,541]],2.8,0x9b5b30,.67,OIL,.61,.19);
+  stroke([[268,469],[292,540],[329,537]],2.91,0x7d4623,.75,OIL,.59,.1);
+  placement=null;
+  cadence=1
+}
+const deepRamp=[-14,0x396b6c,5,0x6a9d8b,35,0x2d7672,77,0x12525a,125,0x0b3943,179,0x102c37,251,0x0d222e,357,0x0c212e,548,0x102633];
+const shallowRamp=[-15,0x7bb7a8,15,0x91c8ac,41,0x5ecead,68,0x279586,110,0x0b6267,166,0x063a44,215,0x0f2b35,320,0x0e232e];
+function waterField(x,y){
+  let h=ridge(x),d=y-h,u=x+.76*d+.003*d*d;
+  let t=turbulence(x/189+12,(y+x*.16)/42);
+  let f=turbulence((x+38*t)/98,(y+18*t+x*.15)/30+8);
+  let rib=turbulence(u*.043+3*t,(y+x*.24)*.01);
+  let back=gauss((x-622)/187)*ss(268,78,d);
+  let belly=gauss((x-662)/119,(d-49)/75);
+  let l=d+17*f+8*t+13*rib;
+  let c=mix(ramp(deepRamp,l),ramp(shallowRamp,l),back);
+  c=mix(c,0xc5d48b,belly*(.12+.43*rib+.18*f));
+  c=mix(c,0x061f2c,ss(672,793,x)*ss(180,67,d)*.84);
+  let b=y-bank(x),r=y-near(x);
+  let a=ss(-45,-5,b);
+  const white=gauss((x-833)/259);
+  let c2=ramp([ -42,0x0d252f,-8,0x3f7273,11,0x184e54,50,0x0b2837,104,0x122933,220,0x19323e],b-21*f);
+  c=mix(c,c2,a);
+  let ang=-.115+.09*N(x*.02,32)+f*.23;
+  c=mix(c,0x779799,white*gauss((b-5)/41)*sat(.66+.72*t+.48*f));
+  let shift=r+t*14+f*17;
+  let c3=ramp([-67,0x0d2532,-10,0x285457,5,0x2d5a59,28,0x183740,58,0x0a1f2b,105,0x142c37,147,0x25454b,231,0x0c222f],shift);
+  let under=ss(-63,-5,r);
+  c=mix(c,c3,under);
+  let violet=ss(-14,34,r)*(.45+.42*f);
+  c=mix(c,0x26202b,.38*violet);
+  let sunset=gauss((x-289)/165,(y-667)/174);
+  c=mix(c,0xd78a54,sunset*sat(.13+.24*f+.26*t+.12*rib));
+  let v=ss(324,606,x)*ss(881,687,x)*ss(199,65,d);
+  let accent=f*25+t*15+v*(rib*34+f*6)+13*N(x*.006,y*.028);
+  c=tint(c,accent*.86,accent,accent*1.05);
+  ang=lerp(ang,-.46-.38*v+.28*rib+.16*t,ss(42,-6,d-54)*ss(230,525,x)*ss(861,693,x));
+  if(d<65&&x>712&&x<945)ang=.37+.34*t;
+  return [c,ang,d]
+}
+function ocean(){
+ seed=318894;reserve=3;
+ let border=[];
+ for(let x=-60;x<=1700;x+=5)border.push([x,ridge(x)+rand(-.9,.9)]);
+ for(let i=0;i<border.length-3;i+=23){
+   let p=border.slice(i,i+25),x=p[0][0],y=p[0][1];
+   let c=waterField(x,y+7)[0];
+   face(p.concat(move(p.slice().reverse(),-3,34)),c,.97,.82,OIL,.93)
+ }
+ for(let j=0;j<4;j++){
+    let p=crest.map(([x,y])=>[x,y+53+j*83]);
+    stroke(p,127,(t,x,y)=>waterField(x,y)[0],.79,OIL,.23,.13,.95)
+ }
+ function pass(dx,dy,l,w,opacity,tool,noise){
+   let all=[];
+   for(let u=-56;u<1652;u+=dx)for(let v=487;v<1037;v+=dy){
+     let x=u+rand(-.81,.81)*dx,y=v+rand(-.8,.8)*dy;
+     if(y<ridge(x)+min(16,w*.22))continue;
+     let score=floor((y+x*.24)/90)*16+x/126+rand(-1,1);
+     all.push([score,x,y])
+   }
+   all.sort((a,b)=>a[0]-b[0]);
+   for(let [_,x,y] of all){
+     let [c,ang,h]=waterField(x,y);
+     let length=l*rand(.49,1.53),width=w*rand(.58,1.38);
+     width=min(width,h*1.8+2);
+     let maxLen=max(8,(h*.92+3)/(.07+abs(sin(ang))*.44));
+     dab(x,y,min(maxLen,length),width,ang+rand(-.091,.091),patina(c,noise,noise*.58),opacity*rand(.56,1.1),tool,rand(.68,.998))
+   }
+ }
+ cadence=.9;pass(43,32,151,54,.85,OIL,5);
+ cadence=.39;pass(20,12,78,28,.94,OIL,6);
+ cadence=.12;pass(10,6,39,15,.9,OIL,7);
+ cadence=.078;pass(8,4.8,25,9.7,.78,MOP,5);
+ cadence=1;reserve=0;
+}
+
+// 水的肌理。笔锋顺着浪壁上升，在浪尖下回旋。
+function disturb(P,w,h=w){
+ return P.map(([x,y])=>[x+rand(-w,w),y+rand(-h,h)])
+}
+function drift(P,q,w,c,a,k=OIL,count=6){
+ for(let j=0;j<count;j++){
+   let t=rand(-q,q);
+   let p=disturb(move(P,t*.4,t),q*.27,q*.22);
+   stroke(p,w*rand(.34,1.09),patina(c,7,4),a*rand(.43,1),k,rand(.59,.99),.23,.44)
+ }
+}
+function currents(){
+ seed=441038;
+ cadence=.44;
+ // 透过浪头的天光在水中分散，迎着光的浪冠偏黄绿，内壁接近普鲁士蓝。
+ stroke([[377,731],[471,669],[571,613],[651,566],[703,551],[742,567],[758,611],[746,654]],60,0x063537,.56,WASH,.87);
+ stroke([[367,750],[532,691],[621,636],[669,590],[684,563],[731,576]],60,0x078e87,.53,WASH,.86);
+ stroke([[407,672],[507,622],[615,552],[672,529],[712,542]],49,0xb2d98b,.65,WASH,.87);
+ stroke([[634,692],[698,626],[706,590],[696,557],[742,557],[787,603],[777,649]],47,0x041d2a,.79,WASH,.91);
+ for(let j=0;j<198;j++){
+   let t=rand(0,1),x=lerp(285,695,t)+rand(-5,6),y=ridge(x);
+   let s=t*t,d=rand(62,139)*(1+.46*s),u=rand(112,264);
+   let P=[[x+rand(-11,18)+s*26,y+rand(11,27)],[x-12+s*29,y+29+s*6],[x-45+36*s,y+54],[x-u*.57,y+d*.72],[x-u,y+d]];
+   let c=random()>.44?mix(0x53726c,0x6ec1a2,t):mix(0x082430,0x00636a,t);
+   if(random()<.24)c=mix(0x899178,0xd7dc91,t);
+   let a=rand(.11,.41),w=rand(.98,12.2);
+   stroke(P,w,z=>mix(c,0x0e353e,ss(.14,.85,z)),z=>a*(1-.53*z),j%4===0?MOP:OIL,.91,.18,.48)
+ }
+ for(let j=0;j<83;j++){
+   let b=rand(0,1),x=680+b*54,y=515+b*28,d=rand(-6,15);
+   let P=[[x-44,y+17],[x+17,y+42],[x+36,y+68],[x+13-d,y+100],[x-83,y+rand(133,157)]];
+   let c=mix(0x095560,0x05171f,b);
+   if(random()<.43)c=mix(0x5ca590,0x104451,b);
+   stroke(disturb(P,9,5),rand(1.2,14.1),c,rand(.13,.39),j%3===0?MOP:OIL,.92,.13,.48)
+ }
+ // 拖长的暗部与反光，绕过水底的礁。
+ for(let [P,w,c,a] of [
+  [[[10,749],[70,730],[164,751],[314,748],[481,695]],28,0x072534,.55],
+  [[[39,736],[112,737],[185,729],[304,719],[362,695]],8,0x7a8268,.46],
+  [[[222,802],[294,791],[455,747],[511,714],[559,661]],25,0x0b202a,.78],
+  [[[347,796],[457,761],[579,691],[630,646]],18,0x164e54,.74],
+  [[[369,784],[501,738],[607,695],[680,624],[706,573]],8,0x09716c,.65],
+  [[[84,840],[242,855],[393,824],[618,745],[714,697]],34,0x081924,.69],
+  [[[199,881],[387,848],[429,839],[516,831],[643,802]],23,0x133c47,.83],
+  [[[337,866],[504,837],[648,818],[721,791],[845,754]],17,0x286067,.81],
+  [[[478,937],[599,903],[742,872],[825,858],[948,905]],37,0x081d27,.86],
+  [[[459,980],[613,933],[757,901],[851,893],[952,928]],25,0x15343f,.91],
+  [[[578,1011],[751,950],[849,948],[1031,997]],18,0x315864,.74],
+  [[[738,742],[878,769],[994,786],[1207,833]],19,0x091927,.72],
+  [[[911,824],[1000,835],[1120,882],[1274,857]],17,0x1f4851,.79]
+ ]){
+   stroke(P,w*2.83,c,a,WASH,.97);
+   drift(P,w*.96,w*.36,c,a,OIL,7)
+ }
+ cadence=.15;
+ // 浪面碎小的反射切面，由宽而短的笔组构成。
+ for(let j=0;j<1020;j++){
+   let x=rand(-12,1361),y=rand(615,1020),z=ridge(x);
+   if(y<z+14)continue;
+   let [base,ang,d]=waterField(x,y);
+   let sunset=gauss((x-254)/143,(y-710)/166);
+   let glow=turbulence(x/142+7,(y+x*.13)/42),chop=N(x*.008,y*.029);
+   let dark=rand()<.55;
+   let c=dark?mix(0x020f1e,0x03282e,random()):mix(0x386061,0x90afa3,rand(.09,.73));
+   c=mix(c,base,.32);if(!dark)c=mix(c,0xffb65f,sunset*.78);
+   if(d<80&&x>426&&x<823)c=mix(c,base,.57);
+   let h=rand(3,15)*(1+.24*chop),length=rand(21,124),a=rand(.21,.63),bend=rand(-9,13);
+   ang=ang*.69+rand(-.13,.09);
+   if(d>110&&y>762)ang+=.16*N(x*.02,y*.012);
+   let v=sin(ang)*length;
+   let P=[[x-length*.48,y-v*.5],[x-7,y+bend],[x+length*.5,y+v*.53]];
+   stroke(P,h,patina(c,7),a,OIL,.88,.23,.82);
+   if(glow<-.22&&rand()<.53)continue;
+   for(let i=0;i<3;i++){
+     dab(x+rand(-22,24),y+rand(-h,h)+bend,rand(7,48),rand(1.1,h*.53),ang+rand(-.13,.13),patina(c,10),a*.78,OIL,.88)
+   }
+ }
+ // 近处碎波的反射和背光的暗沟。
+ for(let j=0;j<437;j++){
+   let x=rand(-25,1377),y=rand(682,1030);if(y<ridge(x)+52)continue;
+   let f=rand(41,178),h=rand(-11,9),t=rand(-.38,.01)+.27*N(x*.01,y*.014);
+   let u=x+f,v=y+f*t;
+   let P=[[x,y],[x+f*.4,lerp(y,v,.41)+h],[x+f*.63,lerp(y,v,.63)+h*.53],[u,v]];
+   let warm=gauss((x-236)/168,(y-740)/287);
+   let c=mix(pick([0x739696,0x97b3ad,0x48666e,0x121820,0x09202d]),0xd78f58,warm*rand(.28,.92));
+   stroke(disturb(P,6,5),rand(.92,4.7),patina(c,9),rand(.17,.51),OIL,.92,.18,.83)
+ }
+ cadence=1
+}
+
+
+// 玄武岩。用断开的刮刀面塑造岩层，深缝上再罩群青和熟褐。
+function inside(p,x,y){
+  let ok=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    let a=p[i],b=p[j];
+    if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ok=!ok
+  }
+  return ok
+}
+function broken(P,w,c,a=1,k=KNIFE,rag=1){
+  let p=jag(P,rag,false,2.7);
+  stroke(p,w,c,a,k,.63,.35,.72)
+}
+function stone(x,y,w,h,tilt,light=1,air=0,wet=.5){
+  let rough=min(w,h)*.082,angle=atan2(-h,tilt*w);
+  function q(a,b){return [x+w*(a+tilt*b),y-h*b]}
+  let l=q(0,.09),a=q(rand(-.057,.11),rand(.38,.61)),b=q(rand(.014,.21),rand(.79,.95));
+  let c=q(rand(.33,.62),rand(.89,1.06)),d=q(rand(.69,.93),rand(.71,.98)),e=q(rand(.84,1.04),rand(.41,.76)),f=q(rand(.77,1.1),rand(-.1,.23));
+  let g=q(rand(.35,.66),rand(-.08,.05)),u=q(rand(.28,.58),rand(.71,.88)),v=q(rand(.17,.53),rand(.31,.61)),r=q(rand(.07,.43),rand(.041,.2));
+  let all=[l,a,b,c,d,e,f,g],left=[l,a,b,u,v,r],top=[a,b,c,d,u],right=[u,d,e,f,g,r,v];
+  let fog=0x8c8b90;
+  let color=(c,t=0)=>mix(patina(c,t,t*.61),fog,air);
+  let coal=color(0x100f13,4),mid=color(mix(0x24212a,0x69452d,.54*light),6);
+  let ochre=color(mix(0x49382d,0xb16e37,.79*light),7),grey=color(mix(0x28252b,0x88684e,.51*light),9);
+  let gold=color(mix(0x906240,0xffc776,.74*light),7),cold=color(mix(0x1b1e22,0x3c5162,wet),4);
+  face(all,coal,1,rough);
+  face(left,mid,.93,rough*.73);
+  face(top,grey,.92,rough*.54);
+  face([b,c,d,u],ochre,.69,rough*.5);
+  face(right,mix(coal,cold,rand(.12,.48)),.95,rough*.76);
+  face([a,b,u,q(.24,rand(.44,.72)),v,l],mix(mid,ochre,.52),.67,rough*.36);
+  face([u,q(.58,.67),q(.49,.46),q(.77,.12),q(.38,.16),v],mid,rand(.39,.7),rough);
+  // 湿石的迎光面分解成有方向的断层。
+  let count=14+floor(sqrt(w*h)*.57);
+  cadence*=.56;
+  for(let i=0;i<count;i++){
+    let s=rand(.033,.977),t=rand(.04,.99),[X,Y]=q(s,t);
+    if(!inside(all,X,Y))continue;
+    let isTop=inside(top,X,Y),isLeft=inside(left,X,Y);
+    let z=rand(),m=rand(.031,.31),L=m*max(20,min(203,h));
+    let A=(isTop||z<.32)?rand(-.36,.17):angle+rand(-.31,.27);
+    if(z<.19)A+=.44;
+    let C=z<.33?coal:isTop?pick([grey,ochre,mid,light>.6?gold:ochre]):isLeft?pick([mid,ochre,grey,mid]):pick([cold,coal,mid,cold]);
+    let width=rand(.012,.087)*min(102,w);
+    let o=rand(.26,.87);
+    dab(X,Y,L,width,A,patina(C,6),o,OIL,rand(.04,.87));
+    if(z>.72){
+      let c2=patina(C,16,5);
+      let n=q(s+.013,t+.083);
+      face([[X,Y],n,[X+L*cos(A),Y+L*sin(A)],[X+width,Y+1]],c2,.51,rough*.22,KNIFE)
+    }
+  }
+  if(w>46){
+    for(let i=0;i<5;i++){
+      let s=rand(.08,.79),t=rand(.2,.91);
+      let P=[q(s,t),q(s+.08,t-.04),q(s+.13,t-.13),q(s+.102,t-.18),q(s+.13,t-.32)];
+      let dy=rand(.52,2);
+      broken(move(P,-.73,dy),dy*.96,grey,.5,KNIFE,rough*.18);
+      broken(P,rand(1.1,4.1),coal,.83,OIL,rough*.19)
+    }
+    let cliff=[c,[lerp(c[0],d[0],.5),lerp(c[1],d[1],.44)],d];
+    broken([a,b,c],rand(2.1,5.6),ochre,.86,OIL,rough*.48);
+    broken(cliff,rand(1.7,3.6),color(mix(ochre,cold,wet*.6)),.82,KNIFE,rough*.36);
+    broken([u,v,r],rand(1.4,4.8),coal,.91,OIL,rough*.83);
+    broken([b,u],rand(.89,2.6),gold,.57,KNIFE,rough*.36);
+    for(let j=0;j<12;j++){
+      let s=rand(),X=lerp(b[0],c[0],s),Y=lerp(b[1],c[1],s);
+      dab(X+norm()*rough*.36,Y+norm()*rough*.41,rand(2,17),rand(.75,3.7),rand(-.6,.18),patina(gold,8),rand(.18,.78),KNIFE,.73)
+    }
+  }
+  if(w>109){
+    let [X,Y]=q(.71,.42);dab(X,Y,h*.85,w*.68,angle,0x111223,.51,WASH,.88)
+  }
+  cadence/=.56
+}
+function headland(){
+ seed=719008;
+ cadence=.91;
+ // 远端在雨里，只见模糊的山脊。
+ let path=[[846,680],[896,610],[965,561],[1052,523],[1108,471],[1181,486],[1258,499],[1334,473],[1378,471],[1463,437],[1494,414],[1542,404],[1588,366],[1641,401],[1650,877],[1374,824],[1213,769],[1024,735]];
+ face(path,0x27262a,1,9);
+ for(let x=1264;x<1650;x+=58){
+   let y=lineAt(shore,x)+rand(25,69);
+   stone(x-72,y+100,rand(101,205),rand(103,156),rand(.07,.39),.37,.28,.14)
+ }
+ for(let i=0;i<61;i++)dab(rand(1318,1600),rand(472,565),rand(111,379),rand(21,80),-.26,0x5e6165,rand(.13,.37),MOP,.78);
+ cadence=.7;
+ for(let params of [
+   [851,696,310,148,.46,.53,.23],[934,659,186,136,.51,.91,.19],
+   [1077,644,209,164,.23,.78,.11],[1170,614,216,112,.41,.66,.122],
+   [1301,674,349,200,.22,.39,.1],[1453,723,206,242,.22,.38,.11],
+   [1247,656,199,155,.2,.59,.1],[1155,676,187,126,.25,.76,.11],
+   [992,609,133,122,.46,1,.13],[1066,563,166,79,.3,1,.18],
+   [1195,562,129,66,.26,.55,.15],[1353,609,189,95,.42,.43,.104]
+ ])stone(...params);
+ // 带着赭色草皮的崖顶和塔基。
+ let rim=[[988,549],[1008,524],[1055,516],[1093,491],[1137,475],[1190,477],[1230,484],[1284,493],[1322,485],[1385,494],[1427,490],[1516,476],[1611,448]];
+ face(rim.concat([[1660,536],[1345,554],[1178,512],[1063,550],[1000,583]]),0x383223,.74,8);
+ cadence=.17;
+ for(let i=0;i<920;i++){
+   let x=rand(999,1631),u=(x-990)/635,y=lineAt(rim,x)+abs(norm())*19;
+   let v=turbulence(x/74,y/21);
+   let c=mix(0x211d20,0x99632f,sat(.51+v*.91)*(1-u*.45));
+   if(y<lineAt(rim,x)+6)c=mix(c,0xc18847,rand(.19,.61));
+   dab(x,y,rand(2,21),rand(1.3,7.6),rand(-.98,.22),patina(c,7),rand(.44,.91),OIL,.91)
+ }
+ cadence=.68;
+ for(let params of [
+  [899,730,285,149,.35,.59,.09,.8],[994,701,302,143,.11,.74,.085,.66],
+  [1124,686,131,112,.41,.48,.079],[1240,713,213,126,.3,.6,.05,.6],
+  [1325,754,224,176,.35,.93,.04,.53],[1402,741,279,173,.34,.67,.046],
+  [1246,743,139,95,.46,.52,.07],[1442,815,236,160,.17,.62,.04],
+  [1186,782,247,123,.18,.43,.05,.97],[1060,750,210,94,.22,.31,.065,.97],
+  [825,688,189,87,.27,.53,.057,.96],[908,713,157,77,.09,.51,.046,.99]
+ ])stone(...params);
+ // 岩面纵深处透明的冷紫色。
+ for(let i=0;i<34;i++){
+   let x=rand(893,1624),y=lineAt(shore,x)+rand(119,252);
+   dab(x,y,rand(145,297),rand(42,151),rand(-1.32,-.36),pick([0x090f1c,0x0d1421,0x1e1722,0x0a1925]),rand(.17,.51),WASH,.87)
+ }
+ cadence=1
+}
+function closeRocks(){
+ seed=143197;
+ cadence=.84;
+ face(nearRight,0x101218,1,14);
+ face(nearLeft,0x101219,1,12);
+ for(let p of [
+  [957,794,213,100,.27,.84,.014,.96],[901,777,161,65,.27,.73,.018,.94],
+  [1098,838,159,75,.05,.53,.02,.98],[1286,887,267,121,.26,.56,.027,.83],
+  [1383,859,334,154,.23,.47,.015,.89],[1471,950,207,132,.19,.81,.009,.7],
+  [1154,1001,263,132,.41,.79,.004,.7],[1320,1010,361,191,.11,.49,.005,.74],
+  [1037,1053,235,99,.39,.52,.008,.9],[1220,1081,278,148,.33,.42,.002,.98],
+  [1399,1069,243,119,.13,.28,0,.89],[-66,968,206,121,-.24,.53,.003,.91],
+  [-38,1046,266,125,.27,.84,0,.91],[105,1046,183,86,.16,.61,.004,.96],
+  [244,1034,174,51,.22,.49,.002,.97],[654,1038,178,64,.27,.44,.012,.95],
+  [754,1038,168,44,-.44,.6,.02,.94]
+ ])stone(...p);
+ // 被海水打湿的面上，倒映着铁青的天空。
+ for(let i=0;i<47;i++){
+   let x=rand()<.73?rand(1190,1660):rand(-42,179),y=(x>990?lineAt(nearRight,x):lineAt(nearLeft,x))+rand(43,202);
+   dab(x,y,rand(59,266),rand(45,134),rand(-1.21,.4),pick([0x0d1014,0x070f18,0x0c0a11,0x091622]),rand(.25,.67),WASH,.96)
+ }
+}
+
+
+// 灯塔。圆锥形石墙的水平砌缝、檐口和栏杆共享近似的仰视投影。
+const X0=1176;
+function radius(y){return 37+(y-244)*.107+.000122*(y-277)*(y-277)}
+function bow(x,r,y){return y-(.044+(502-y)*.00032)*sqrt(max(0,r*r-(x-X0)*(x-X0)))}
+function rimPath(r,y,x0=-1,x1=1){
+  let p=[];
+  for(let i=0;i<=16;i++){
+    let x=X0+lerp(x0,x1,i/16)*r;p.push([x,bow(x,r,y)])
+  }
+  return p
+}
+function ring(y,r,h,c,g=0,r2=r){
+ let upper=rimPath(r,y),lower=rimPath(r2,y+h);
+ face(upper.concat(lower.slice().reverse()),c,1,.29);
+ if(g){
+   stroke(upper,1.8,g,.91,KNIFE,.22,.08);
+   stroke(rimPath(r,y+h*.37,-1,-.24),max(1,h*.71),g,.51,OIL,.48,.08)
+ }
+ stroke(lower,1.14,0x181419,.83,FINE,.08,.05)
+}
+const limestone=[-1,0xad7448,-.965,0xedbb78,-.84,0xffe0a0,-.63,0xfbd598,-.41,0xe2b575,-.24,0xc09261,-.16,0x8a6c50,-.08,0x605048,.14,0x474046,.42,0x363640,.69,0x393b45,.91,0x4c5257,.99,0x5c6063,1,0x3d383b];
+function masonry(){
+ seed=88102;
+ let x0=X0;
+ function wall(t,y){
+   let n=turbulence(t*2.4+9,y*.023);
+   let c=ramp(limestone,t+n*.061);
+   c=mix(c,0x594635,.44*ss(372,470,y));
+   c=mix(c,0x161925,.49*ss(298,244,y+18*n+14*t));
+   return tint(c,n*12)
+ }
+ let y1=248,y2=480;
+ let P=[[x0-36,238],[x0+36,238],[x0+65,471],[x0+63,486],[x0-67,483]];
+ face(P,0x393438,1,.64);
+ cadence=1.64;
+ for(let i=0;i<34;i++){
+   let t=lerp(-.976,.991,i/33);
+   let p=[246,296,337,395,449,477].map(y=>[x0+radius(y)*t+rand(-1.1,1.1),y]);
+   stroke(p,rand(5.4,11.4),(f,x,y)=>wall(t,y),.97,OIL,.06,.088)
+ }
+ cadence=.38;
+ let course=0;
+ for(let y=y1;y<y2;course++){
+   let h=rand(7.6,11.4)*(1+(y-360)*.00093);
+   let front=y+h;
+   let phi=-PI/2,q=0;
+   while(phi<PI/2-.001){
+     let next=min(PI/2,phi+rand(.29,.61)*(q===0&&course%2 ? .44:1));
+     let p=sin(phi),z=sin(next),t=sin((phi+next)/2);
+     let lx=X0+p*radius(y),rx=X0+z*radius(y);
+     let bottom=radius(front);
+     let A=[lx,bow(lx,radius(y),y)],B=[rx,bow(rx,radius(y),y)];
+     let l=X0+p*bottom,r=X0+z*bottom;
+     let D=[l,bow(l,bottom,front)],C=[r,bow(r,bottom,front)];
+     let c=patina(wall(t,y),t<-.18?13:8,5);
+     let v=rand();
+     if(v<.08&&y>373)c=mix(c,0x715039,rand(.14,.57));
+     face([A,B,C,D],c,rand(.29,.65),.72);
+     if(rx-lx>2.7){
+       let shade=mix(0x251b1d,c,.12);
+       broken([A,B],rand(.61,1.6),shade,rand(.18,.52),FINE,.71);
+       broken([B,C],rand(.54,1.24),shade,rand(.18,.57),FINE,.57);
+       if(v>.28)broken(move([A,B],.2,1.14),.89,tint(c,38,34,29),rand(.29,.83),KNIFE,.61);
+       for(let j=0;j<4;j++){
+         let x=rand(lx,rx);
+         dab(x,rand(1,h)+bow(x,radius(y),y),rand(1.4,(rx-lx)*.72),rand(.86,3.7),rand(-.24,.24),patina(c,17,9),rand(.28,.78),OIL,rand(.4,1))
+       }
+     }
+     phi=next;q++
+   }
+   y=front
+ }
+ cadence=.271;
+ for(let i=0;i<860;i++){
+   let t=rand(-.98,.98),y=rand(250,477),x=X0+radius(y)*t;
+   let c=wall(t,y),h=rand(1.3,8);
+   let a=rand();
+   if(i<128){
+     h=rand(12,61);
+     dab(x,y,h,rand(1.1,6),PI*.5-t*.12,patina(c,16,4),rand(.1,.42),MOP,.84)
+   }else{
+     if(a<.66)c=mix(c,y>382?0x39261d:0x202229,.44);
+     else c=tint(c,36,28,26);
+     dab(x,y,h,rand(.37,2),a>.48?rand(-.17,.17):PI*.52-t*.12,patina(c,13),rand(.23,.68),FINE,.76)
+   }
+ }
+ cadence=1.1;
+ for(let i=0;i<19;i++){
+   let t=rand(-.93,.83),x0=X0+t*38,x1=X0+t*63;
+   stroke([[x0,248],[lerp(x0,x1,.45),347],[x1,470]],rand(6,31),t<-.21?0xffc777:pick([0x302437,0x536173,0x1d263a]),rand(.08,.34),WASH,.86,.07)
+ }
+ for(let i=0;i<18;i++){
+   let y=rand(250,456),l=rand(4,32);
+   line(X0-radius(y),y,X0-radius(y+l),y+l,rand(.71,2.47),patina(0xffce86,9),rand(.64,1),KNIFE,.33)
+ }
+ // 受雨侵蚀的石灰石腰线和石台。
+ ring(274,41.3,5.8,0x40383a,0xc39363,41.5);
+ ring(281,41.7,2.6,0x2b2426,0xf4c888,40.9);
+ ring(454,64.6,5.4,0x373033,0xa98055,66.1);
+ ring(460,66,17,0x29262a,0x7a5e43,70);
+ ring(478,72,7.4,0x242021,0x755336,73);
+ for(let i=0;i<68;i++){
+   let x=rand(1108,1241),y=rand(461,479);
+   dab(x,y,rand(2,13),rand(1.2,5.1),rand(-.07,.12),x<1160?patina(0x9c7242,17):patina(0x403530,9),.56,OIL,.82)
+ }
+ // 细窄的引下线随墙面锥度偏转。
+ let wire=[[1207,264],[1214,328],[1220,380],[1228,455]];
+ stroke(wire,2.2,0x221c1c,.86,FINE,.07,.07);
+ stroke(move(wire,-1.2,0),.75,0x988164,.74,FINE,.18,.04);
+ for(let j=0;j<8;j++)dab(1208+2.52*j,285+j*22.6,4.1,2.2,-.05,0x201b19,.87)
+}
+function opening(cx,y,w,h,hot,door=false){
+ let stonework=cx<X0-13,lit=stonework?0xe2b37a:0x786147;
+ function arch(b=0){
+   let pts=[[cx-w/2-b,y+h],[cx-w/2-b,y+h*.21]];
+   for(let i=0;i<=10;i++){
+     let u=i*PI/10;pts.push([cx-(w*.5+b)*cos(u),y+h*.19-(h*.19+b)*sin(u)])
+   }
+   pts.push([cx+w/2+b,y+h]);return pts
+ }
+ face(arch(2.89),0x362a22,.78,.72);
+ stroke(arch(2.31),1.98,lit,.74,OIL,.27,.18);
+ face(arch(),0x120f11,1,.39);
+ line(cx+w*.47,y+h*.16,cx+w*.59,y+h,w*.22,0x674935,.91,FLAT,.23);
+ if(door){
+   for(let i=0;i<5;i++)line(cx-w*.39+i*w*.151,y+h*.28,cx-w*.42+i*w*.151,y+h,2.6,patina(0x43231a,7),.9);
+   for(let t of [.41,.83])line(cx-7,y+h*t,cx+4,y+h*t,1.5,0x0c0c0c,.96);
+   speck(cx+4,y+h*.6,1.9,0xf1b557)
+ }
+ let yy=y+h*.31,hh=door?5:h*.53;
+ if(hot){
+   spot(cx,yy+hh*.5,w*1.97,1.23*h,0xff7b16,.18,WASH);
+   line(cx-w*.13,yy,cx-w*.13,yy+hh,w*.46,0xf09229,.93,FLAT);
+   line(cx-w*.22,yy,cx-w*.22,yy+hh*.51,w*.18,0xffdc7d,.95,KNIFE)
+ }else line(cx-w*.03,yy,cx-w*.03,yy+hh,w*.39,0x33424b,.63);
+ line(cx-w*.43,yy+.53*hh,cx+w*.24,yy+.53*hh,1.3,0x1a1716,.89);
+ line(cx-w*.06,yy,cx-w*.06,yy+hh,.97,0x241b14,.92);
+ dab(cx,y+h+1.5,w*1.68,3.3,-.03,0x231b17,.94,FLAT,.09);
+ dab(cx-.66,y+h,w*1.64,1.57,-.04,lit,1,KNIFE,.27)
+}
+function tower(){
+ masonry();cadence=1.37;
+ opening(1152,301,8.7,19,false);opening(1147,364,10,22,false);
+ opening(1181,335,9.8,19.4,true);opening(1183,401,10.3,20.1,false);
+ opening(1191,438.5,19.6,36.4,true,true);
+ // 半圆形铁质挑台、承托和栏杆。
+ let iron=0x16151a,edge=0xc19462;
+ for(let t=-.91;t<=1;t+=.235){
+   let x=X0+t*37,y=bow(x,37,263);
+   let u=X0+t*52,v=bow(u,52,247);
+   face([[x-3,y],[u-3,v-1],[u+4,v-1],[x+4,y+3]],0x292326,1,.55);
+   line(u-1.2,v,x-2,y,1.7,t<-.1?0xbb8651:0x56474a,.88)
+ }
+ ring(239,53,8,0x191920,0x826042,51);
+ ring(236.4,56,5,0x17151b,0xf2b760,54);
+ let baseBack=[[1141,236],[1141,183],[1211,182],[1211,236]];
+ face(baseBack,0x20181b,1,.38);
+ ring(217,36,17,0x241b1b,0x8a4025);
+ ring(218,39,3.6,0x1f1919,0xf4a849);
+ // 玻璃后先留出赭黄的底色，最后加灯火。
+ for(let i=0;i<8;i++){
+   let x=1143+8.3*i,c=mix(0x704024,0xffbc40,gauss((i-3.1)/2.38));
+   face([[x,184],[x+8.9,184],[x+8.5,217],[x,217]],c,.96,.23);
+   for(let j=0;j<7;j++)dab(x+rand(1,8),rand(185,217),rand(1,13),rand(.51,3.1),PI*.5,patina(c,41),rand(.16,.84),OIL,.47)
+ }
+ for(let [x,w] of [[1143,4.4],[1151,3],[1165,2.9],[1186,3.2],[1201,3.8],[1209,5.3]]){
+   line(x,181,x,219,w,iron,1);line(x-1.71,185,x-1.8,217,.85,0xffbd5e,.94,KNIFE)
+ }
+ for(let y of [190,212])stroke(rimPath(34,y),1.53,0x462516,.95,FINE,.09,.04);
+ for(let t=0;t<17;t++){
+   let a=t*PI/16,x=X0-53*cos(a),y=bow(x,53,238);
+   line(x,y+1,x,y-18,t%4===0?2.35:1.39,iron,.99,FINE,.09);
+   if(t%2===0)line(x-1,y-2,x-1,y-17,.74,t<10?edge:0x938169,.82);
+   if(t%4===0)speck(x,y-18,3.23,0x201b18)
+ }
+ for(let dy of [0,9]){
+   stroke(rimPath(54,219+dy),dy?1.36:2.4,iron,1,FINE,.09,.036);
+   stroke(rimPath(54,217.81+dy,-1,.52),.73,edge,.94,KNIFE,.34,.21)
+ }
+ // 湿润的红铜穹顶。
+ const cap=[[1136,182],[1144,175],[1147,169],[1155,162],[1169,156],[1176,150],[1185,157],[1197,161],[1205,169],[1208,176],[1216,182]];
+ face(cap,0x381c1c,1,.62);
+ for(let i=0;i<38;i++){
+   let t=i/37*2-1,x=X0+t*35,y=181;
+   let c=ramp([-1,0x743322,-.78,0xdf7239,-.53,0xaf3f1f,-.27,0x7a2717,-.13,0x572121,.26,0x391917,.69,0x291e23,.92,0x47363a,1,0x321b1b],t);
+   stroke([[1176+t*4,156],[1176+25*t,165],[x,y]],rand(2.4,4.8),patina(c,9),.89,OIL,.42,.08,.49)
+ }
+ for(let t of [-.87,-.49,.04,.58,.92]){
+   let p=[[1176+t,156],[1176+t*25,165],[1176+t*35,179]];
+   stroke(p,2.1,iron,.81,FINE,.28);
+   stroke(move(p,-1.1,0),1.14,t<0?0xffb456:0x8c5739,.94,KNIFE,.28)
+ }
+ ring(181,41,4.6,iron,0xd6843b,40);
+ ring(185,38,3.4,0x27161a,0x854229,37);
+ ring(150,6.74,8.6,0x221919,0xa75a2e);
+ ring(149,9.4,2.92,iron,0xea9e43);
+ line(1176,148,1176,114,1.56,iron,1);
+ line(1175.1,143,1175,118,.79,0xd79853,.94);
+ spot(1176,144,5.2,5.7,0x201819,1,FLAT);spot(1174,141.7,2,2,0xf1a454,.91,KNIFE);
+ line(1176,130,1189,130,1.63,iron,1);
+ face([[1186,125],[1197,129],[1187,133]],iron,1,.29);
+ for(let i=0;i<5;i++)dab(1142+rand(0,17),rand(171,182),rand(2,8),1.5,-.67,0xffb264,.86,KNIFE);
+ cadence=.77;
+ landing();
+}
+function landing(){
+  let treads=[[1184,477],[1197,482],[1207,487],[1212,491],[1214,495],[1202,499],[1188,503],[1179,508],[1171,513],[1161,519],[1155,525],[1149,529]];
+  face([[1169,476],[1204,474],[1232,496],[1224,506],[1198,513],[1166,536],[1120,544],[1134,527],[1184,495]],0x443326,.94,3);
+  for(let i=0;i<treads.length;i++){
+    let [x,y]=treads[i],c=mix(0xa97e4e,0x584635,i/13);
+    dab(x,y+3,rand(30,36),7,-.04,patina(0x241f20,11),.98,FLAT,.14);
+    dab(x-1,y,32,2.79,-.04,patina(c,6),.95,KNIFE,.21)
+  }
+  for(let i=0;i<130;i++){
+     let [x,y]=pick(treads);
+     dab(x+pick([-1,1])*rand(11,26),y+rand(-1,5),rand(3,13),rand(1,6),rand(-.46,.17),patina(0x493931,17),.74,OIL,.77)
+  }
+  let rail=[[1234,493],[1259,500],[1285,502],[1311,498],[1334,493],[1364,502],[1398,501]];
+  let last;
+  for(let [x,y] of rail){
+    let h=rand(12,18);
+    line(x,y+3,x-1.6,y-h,rand(1.36,3.5),0x2b2221,.96);
+    line(x-1,y,x-2.6,y-h,1,0xce8851,.79);
+    if(last)arc(last[0],last[1],x-1.6,y-h+2,3,1.16,0x201c20,.94,FINE,.18);
+    last=[x-1.6,y-h+2]
+  }
+  for(let i=0;i<110;i++){
+    let x=rand(1070,1290),y=rand(484,510)+max(0,1105-x)*.41;
+    if(abs(x-1197)<23)continue;
+    dab(x,y,rand(2,12),rand(1,3.6),rand(-1,.37),patina(x<1153?0x9a6938:0x443222,19),rand(.42,.91),KNIFE,.88)
+  }
+}
+
+
+// 飞沫。在每条指定的水流上以弧长布置小的碎笔组，水流外侧再用笔尖挑出水滴。
+const ice=0xe6f0df,pearl=0xfff5d9,laceBlue=0x557782;
+function travel(P){
+ let m=P.length-1,H=0,Q=[],n=max(7,m*6),u=P[0][0],v=P[0][1];
+ let hasWidth=P[0].length>2;
+ for(let i=0;i<=n;i++){
+   let x=spline(P,i/n),y=spline(P,i/n,1),w=hasWidth?max(.025,spline(P,i/n,2)):1;
+   if(i)H+=hypot(x-u,y-v);
+   Q.push([x,y,w,H]);u=x;v=y
+ }
+ function at(t){
+   let a=0,b=n,d=sat(t)*H;
+   while(b-a>1){let mid=(a+b)>>>1;if(Q[mid][3]<d)a=mid;else b=mid}
+   let A=Q[a],B=Q[b],r=(d-A[3])/(B[3]-A[3]||1);
+   return [lerp(A[0],B[0],r),lerp(A[1],B[1],r),lerp(A[2],B[2],r),atan2(B[1]-A[1],B[0]-A[0])]
+ }
+ return {at,length:H}
+}
+function froth(P,width,hi=ice,shade=laceBlue,alpha=1,air=0,body=1){
+ let {at,length}=travel(P),z=rand(247),steps=max(5,ceil(length*1.44/max(2.4,width*.21)));
+ let mid=mix(shade,hi,.47);
+ function crumb(t){
+   let [x,y,s,theta]=at(t),f=pow(4*t*(1-t),.34);
+   let q=width*(.16+.84*f)*s;
+   let v=t*length/max(8,width);
+   let g=N(v*.91,z)*.45+N(v*3.7,z)*.39+N(v*11,z)*.19;
+   let w=q*max(.14,.91+g);
+   return [x,y,w,theta,f,g]
+ }
+ if(body>0){
+   stroke(move(P.map(p=>[p[0],p[1]]),width*.021,width*.24),width*1.54,shade,alpha*.79*body,MOP,.91,.31);
+   stroke(P,width*.87,mid,alpha*.73*body,OIL,.87,.41)
+ }
+ for(let layer=0;layer<3;layer++){
+   let n=steps*(layer===0 ? .69:layer===1?1.54:1.96);
+   for(let i=0;i<n;i++){
+     let t=sat((i+random())/n),[x,y,w,d,f,g]=crumb(t);
+     let u=rand(-.71,.64),v=rand(-.5,.52),C,l,h;
+     if(layer===0){
+        h=max(1,w*rand(.27,.87));l=h*rand(.91,2.39);
+        C=mix(shade,mid,.5-u+g);u*=.9;
+     }else if(layer===1){
+        h=max(.67,w*rand(.06,.31));l=h*rand(1.22,2.89);
+        C=mix(shade,hi,.56-u*.98+rand(-.19,.18)+g*.26)
+     }else{
+        h=max(.43,min(6.4,w*rand(.038,.27)));l=h*rand(.79,3.04);
+        C=mix(mid,hi,rand(.27,1.18)+.24*g);u-=.12
+     }
+     let X=x+cos(d)*w*v*.39-sin(d)*w*u;
+     let Y=y+sin(d)*w*v*.39+cos(d)*w*u;
+     let o=alpha*rand(.34,1.05)*(layer===0?body:1);
+     let turn=d+rand(-.62,.57);
+     dab(X,Y,l,h,turn,patina(C,6),o,layer===0?MOP:layer===1?OIL:KNIFE,rand(.63,1),.4);
+     if(layer===2&&w>9&&rand()<.57){
+       for(let j=0;j<3;j++){
+         let b=h*rand(.17,.75)+.36;
+         dab(X+norm()*h,Y+norm()*h,b*rand(1,2.4),b,turn+rand(-.6,.53),patina(C,7),o,KNIFE,.97,.26)
+       }
+     }
+   }
+ }
+ if(air>0){
+   let n=length*(.46+air*.91);
+   for(let i=0;i<n;i++){
+     let t=rand(),[x,y,w,ang,f,g]=crumb(t);
+     let s=rand()**2.1*air;
+     let h=w*(.36+1.39*s),d=rand(.49,2.8)/(1+.67*s);
+     let X=x+h*.39+norm()*w*.14,Y=y-h*.82+norm()*w*.24;
+     dab(X,Y,d*rand(.71,3.11),d,rand(-.95,.47),patina(hi,9),rand(.25,.99)*alpha,KNIFE,.97,.33)
+   }
+ }
+}
+function combers(){
+ seed=38101;
+ // 卷起的浪唇投下弧状的阴影。先用冷色塑造外翻的水体。
+ let lip=[[315,699,.12],[421,648,.26],[531,594,.48],[609,543,.84],[659,516,.88],[699,513,1.1],[748,542,1.42],[786,586,1.45],[819,640,1.65],[867,665,1.23],[922,675,.55]];
+ let fall=[[566,568,.06],[640,532,.41],[692,525,.67],[731,545,.71],[752,571,1.21],[759,608,1.45],[746,645,1.6],[717,678,1.3],[687,692,.33]];
+ cadence=.87;
+ stroke([[516,607],[610,562],[678,549],[720,572],[722,610],[679,653],[549,722]],27,0x103844,.89,WASH,.75);
+ stroke(lip,59,0x44787b,.83,MOP,.87,.16);
+ stroke([[539,594],[624,540],[666,523],[694,526],[748,564],[785,611],[836,672]],29,0xb5d1ba,.81,OIL,.79,.24);
+ stroke([[638,557],[692,547],[728,566],[741,598],[704,641],[661,664]],13,0x073c45,.71,OIL,.93,.18);
+ // 浪峰上被风卷走的雾滴。
+ for(let i=0;i<205;i++){
+   let x=rand(379,801),y=ridge(x)-norm()*7-8;
+   let g=gauss((x-668)/135),c=mix(0xa6b8ad,0xfcefc2,g);
+   dab(x+rand(4,44),y-rand(0,22)*g,rand(29,131),rand(9,32),rand(-.38,-.08),patina(c,6),rand(.06,.29)*(.38+.62*g),MOP,.98,.56)
+ }
+ cadence=.29;
+ for(let i=0;i<102;i++){
+   let t=rand(),x=lerp(597,820,t),y=ridge(x),f=rand(-17,29);
+   let P=[[x,y+rand(8,21)],[x+24+f,y+27+f*.74],[x+49+f,y+rand(67,113)],[x+32+f,y+rand(106,152)]];
+   let c=mix(0x326471,0xa1beb7,random());
+   if(t<.39)c=mix(c,0x56ad95,.51);
+   if(t<.34)continue;
+   stroke(disturb(P,5),rand(4,21),patina(c,7),rand(.17,.48),random()<.48?MOP:OIL,.86,.24,.76)
+ }
+ let seed0=seed;
+ refraction();
+ seed=seed0;cadence=.29;
+ froth(lip,37,0xf5ecd2,0x568a8f,1,1.72,.84);
+ froth(fall,26,0xc4ddd2,0x32626b,.85,.27,.82);
+ froth([[644,540,.2],[698,538,.4],[737,556,.91],[770,604,1.3],[783,643,.74],[756,675,.17]],12,0xe1e9d6,0x8ba5a0,.93,.18);
+ cadence=.155;
+ for(let i=0;i<61;i++){
+   let t=rand(.59,.934),[x,y,s,d]=travel(lip).at(t);
+   let q=rand(-20,16),l=rand(19,78);
+   let u=rand(19,37);
+   let P=[[x+q,y-3],[x+u+q,y+l*.31],[x+u+q+rand(-18,16),y+l*.74],[x+q+rand(-17,34),y+l]];
+   stroke(disturb(P,5),rand(1.4,8.3),pick([0xe2eee4,0x6b8f95,0x4f777d,0xb2c2bd]),z=>.51*ss(.92,.37,z),OIL,.93,.49,.61)
+ }
+ for(let j=0;j<59;j++){
+   let x=rand(296,727),y=ridge(x)+rand(-12,21),q=rand(9,60);
+   let g=gauss((x-669)/193),C=mix(0xccc8ab,0xfff5d9,g);
+   let P=[[x,y],[x+q*.21,y-rand(9,18)],[x+q*.59,y-rand(10,28)],[x+q,y-rand(16,34)]];
+   stroke(disturb(P,3),rand(.6,4.8)*(.38+g),C,rand(.32,.81),OIL,.94,.27,.57)
+ }
+ for(let j=0;j<14;j++){
+   let x=rand(274,721),y=ridge(x)+rand(-11,7),q=rand(36,119);
+   let g=gauss((x-669)/193),C=mix(0xd8d1a9,0xfff5df,g);
+   let P=[[x,y],[x+q*.24,y-rand(8,19)],[x+q*.54,y-rand(24,32)],[x+q,y-rand(19,41)]];
+   froth(P,(.45+g)*rand(2,8),C,0x8daca6,.82,.73,.44)
+ }
+ // 下滑的泡沫被拉成沿水壁向下的网。
+ for(let [P,w,c] of [
+   [[[539,596],[521,620],[467,662],[421,681],[344,700]],7,0xb7cab5],
+   [[[613,542],[581,578],[565,604],[524,631],[487,665]],4,0xc9d9b2],
+   [[[513,638],[517,651],[504,672],[453,706],[332,738]],5,0x96c2b6],
+   [[[380,682],[327,710],[218,739]],9,0xb8bbb1],
+   [[[759,602],[749,638],[697,668],[622,692]],11,0xbbd2ca],
+   [[[713,632],[676,662],[642,688],[599,703],[540,735]],4,0x79bac0],
+   [[[616,653],[592,679],[541,705],[480,724]],3,0x6fa8a6],
+   [[[781,603],[807,640],[853,682],[911,683]],20,0xd6ddd2]
+ ]){
+    drift(P,w*1.6,w*.59,mix(c,0x23444b,.52),.78,OIL,5);
+    froth(P,w,c,0x345d65,.75,0,.64)
+ }
+ cadence=.61;
+ // 左侧第二个起伏的浪尖，银灰与夕照交错。
+ froth([[-26,675],[51,676],[106,691],[152,705],[237,715],[324,693],[421,651]],16,0xdecbaa,0x648482,.84,.68,.9);
+ froth([[16,686],[84,696],[124,720],[207,739],[286,735]],11,0xf5d5a4,0x657c7d,.77,.22);
+ cadence=1
+}
+
+// 撞礁后的水柱：沿几个相互穿插的抛射方向，先扫出水汽和背光的厚部，
+// 再层层挑出有体积的水舌。风吹走最轻的末梢。
+const rockets=[
+  [[944,681,1.33],[911,593,1.18],[876,523,.82],[821,470,.34],[787,468,.05]],
+  [[948,662,1],[902,593,1.08],[838,548,.42],[803,501,.22],[783,495,.065]],
+  [[965,663,1.26],[921,580,1.38],[874,469,.79],[839,422,.41],[831,393,.061]],
+  [[973,638,1.1],[918,563,1.2],[883,464,.77],[876,392,.38],[896,355,.048]],
+  [[955,662,1.24],[924,582,1.11],[892,497,.92],[916,399,.41],[949,381,.047]],
+  [[939,655,.98],[951,537,1.71],[932,458,.83],[963,412,.49],[996,408,.073]],
+  [[948,652,.96],[959,586,1.33],[981,508,.73],[1031,474,.43],[1067,484,.063]],
+  [[917,662,.88],[992,587,1.17],[1048,559,.74],[1097,526,.37],[1131,535,.05]],
+  [[971,661,.98],[1047,620,1.16],[1106,593,.73],[1148,578,.42],[1202,578,.08]],
+  [[973,686,.92],[1028,654,.83],[1094,651,.53],[1144,620,.07]],
+  [[925,692,.73],[887,631,1.02],[826,604,.74],[795,572,.043]]
+];
+function spindrift(){
+ seed=116688;
+ const jets=rockets.map(P=>travel(P));
+ // 用半透明的冷色和日光灰建立飞沫的宽度。
+ cadence=.31;
+ for(let j=0;j<230;j++){
+   let t=rand(.11,1),[x,y,s,d]=pick(jets).at(t);
+   x+=norm()*23+22*t;y+=norm()*19;
+   let l=rand(28,171),c=mix(0x6a808e,0xf5efcf,ss(671,387,y));
+   dab(x,y,l,rand(l*.23,l*.86),d*.73+rand(-.76,.61),patina(c,8),rand(.06,.29),MOP,.99)
+ }
+ for(let j=0;j<jets.length;j++){
+   let P=rockets[j],cool=mix(0x4f7680,0x849fa2,random());
+   stroke(P,rand(59,105),t=>mix(cool,0xe0d5bb,t),.83,MOP,.62,.22);
+   stroke(P,rand(27,55),t=>mix(cool,0xf1dfb8,t),t=>.59*ss(1,.52,t),OIL,.56,.34)
+ }
+ // 让相邻的细流折向不同方向，保留分叉和透气的孔洞。
+ cadence=.114;
+ for(let layer=0;layer<4;layer++){
+   let count=[171,296,426,421][layer];
+   for(let i=0;i<count;i++){
+     let id=floor(rand(jets.length)),J=jets[id],t=rand(.04,.99);
+     let [cx,cy,s,d]=J.at(t);
+     let shear=norm(),l=rand(10,57)*(.58+.42*ss(.97,.66,t)),w=max(1.4,[46,25,13,6][layer]*rand(.16,1.22)*(.26+s*.83));
+     let r=(17.8+4*layer)*(.34+s*.76);
+     let x=cx+norm()*r,y=cy+shear*r;
+     let h=turbulence(x/65,y/62),k=N(x/19,y/27);
+     let lit=ss(728,379,y)*.69+.41*ss(1110,808,x)+h*.49+k*.15+rand(-.14,.13);
+     let C=ramp([-.23,0x244450,.01,0x527382,.21,0x71949d,.44,0x9cb8b8,.63,0xc1d1cb,.84,0xdce0cc,1.16,0xffefd1],lit);
+     let dx=x+cos(d)*l+norm()*l*.22+t*t*11,dy=y+sin(d)*l+norm()*l*.18;
+     let p=[[x,y],[lerp(x,dx,.52)+norm()*l*.11,lerp(y,dy,.48)+norm()*l*.14],[dx,dy]];
+     let a=rand(.23,.72);
+     if(layer===0)dab(x,y,l*1.5,w*1.37,d,patina(C,9),a,MOP,.87,.57);
+     else if(layer<3)stroke(p,w,patina(C,6),a*(.87-.34*ss(.76,.94,t)),random()<.48+.34*ss(.69,.95,t)?MOP:OIL,.95,.38,.66);
+     else{
+       let c=patina(mix(C,0xfff5de,.16),6);
+       dab(x,y,l*.54,w,d+rand(-.5,.5),c,a,KNIFE,.98);
+       for(let k=0;k<5;k++){
+         let f=rand(),u=lerp(x,dx,f)+norm()*5,v=lerp(y,dy,f)+norm()*6;
+         let b=w*rand(.106,.53)+.42;
+         dab(u,v,b*rand(1,3.4),b,d+rand(-.6,.6),c,rand(.48,.85),KNIFE,.88,.42)
+       }
+     }
+   }
+ }
+ // 暗岩前翻折和反卷的浪瓣。
+ for(let [P,w,hi] of [
+   [[[831,574,.11],[835,552,.47],[867,560,.69],[902,598,.86],[924,624,.4]],21,0xbfd7d5],
+   [[[972,613,.17],[941,571,1],[913,520,.77],[885,478,.91],[897,430,.32]],34,0xf4eed4],
+   [[[891,516,.12],[919,472,.67],[929,429,.95],[956,406,.19]],19,0xfff2d7],
+   [[[989,567,.14],[1013,534,1.1],[1041,524,.65],[1071,545,.1]],23,0xe3e4d0],
+   [[[922,680,.42],[984,647,1.2],[1027,613,.77],[1076,577,.91],[1113,579,.25]],25,0xe0e5d3],
+   [[[831,651,.14],[856,623,.57],[899,609,1.2],[949,611,.75],[1005,651,.1]],26,0xe1eddb],
+   [[[836,656,.23],[893,667,.8],[984,687,1.2],[1063,662,.96],[1097,632,.12]],23,0xe0ecdf]
+ ]){
+    froth(P,w,hi,0x6d949e,.87,1.12,.82)
+ }
+ cadence=.10;
+ // 小水珠沿水柱的边缘结簇，速度越大，笔触越短促。
+ for(let i=0;i<392;i++){
+   let J=pick(jets),t=.16+.84*sqrt(rand()),[x,y,s,d]=J.at(t);
+   let u=x+norm()*(14+22*s)+t*t*rand(-16,26),v=y+norm()*16;
+   let len=rand(14,73);
+   let angle=d+rand(-.73,.76),a=rand(.42,.97),f=rand(.81,3.3);
+   let C=mix(0x94afb8,0xfff4d9,ss(678,411,v)+rand(-.18,.37));
+   let spread=rand(2.1,9.8);
+   let cx=cos(angle),cy=sin(angle);
+   for(let j=0;j<rand(9,26);j++){
+     let z=rand(),k=z*len,m=z*z;
+     let X=u+k*cx+m*11+norm()*spread,Y=v+k*cy+m*9+norm()*spread;
+     let w=f*(1-.64*z)*rand(.23,1.17)+.24;
+     dab(X,Y,w*rand(.87,2.8),w,angle+rand(-.48,.48),patina(C,9),a*rand(.52,1.17),KNIFE,.92,.44)
+   }
+ }
+ // 少数高抛的长串水沫。
+ for(let i=0;i<73;i++){
+    let x=rand(834,1014),y=rand(419,542);
+    let len=rand(51,129),d=rand(-2.23,-.88);
+    let h=rand(4,23),C=patina(0xf4e9d2,8);
+    for(let j=0;j<23;j++){
+      let t=rand(),k=t*len,X=x+k*cos(d)+32*t*t+norm()*h*t,Y=y+k*sin(d)+11*t*t+norm()*h*t;
+      let w=rand(.56,2.5)*(1-t*.57);
+      dab(X,Y,w*rand(1,3),w,d+.22,C,rand(.23,.92),KNIFE,.97,.37)
+    }
+ }
+ cadence=1
+}
+
+// 白水爬上岩石，再从岩唇垂下，落回迎面冲来的水里。
+function spill(x,y,w,h,dx=0,c=0xbecbc3){
+ let off=rand();
+ let P=[[x-w*.7,y+4],[x-w*.35,y-5],[x+w*.17,y+1],[x+w*.5,y-3]];
+ froth(P,11,c,0x537781,.88,.13);
+ let n=max(12,w*.61);
+ for(let i=0;i<n;i++){
+   let t=rand(-.47,.46),u=x+t*w,v=y+6*N(t*4.8,off*9);
+   let l=h*rand(.59,1.48)*(.78+.48*N(t*8,56))*(1-t*t);
+   let k=rand(-5,6);
+   let trail=[[u,v],[u-2+dx*.12,v+6],[u+dx*.88+k-4,v+l*.42],[u+dx+k*.78,v+l]];
+   let col=mix(0x426271,c,N(t*6,31)*.61+.57);
+   stroke(trail,rand(1.1,8.1),col,z=>.72*ss(1.03,.29,z),i%3?MOP:OIL,.72,.36,.68);
+   if(i%3===0){
+     stroke(move(trail,rand(-5,6),-2),rand(.74,2.1),c,z=>.68*ss(.99,.49,z),KNIFE,.91,.44,.4);
+     for(let j=0;j<5;j++)speck(u+dx+k+norm()*4,v+l+rand(-13,9),rand(.8,2.4),c,.78)
+   }
+ }
+}
+function backwash(){
+ seed=726363;cadence=.26;
+ for(let [P,w,c] of [
+   [[[96,785],[287,794],[495,754],[672,710],[746,666],[850,683]],44,0x3f6d71],
+   [[[369,821],[512,770],[716,731],[863,713],[940,680]],58,0x52777b],
+   [[[643,714],[701,685],[758,652],[865,646],[980,696]],43,0x829b9c],
+   [[[504,855],[653,831],[787,790],[848,751],[898,742]],32,0x163b46],
+   [[[816,728],[883,764],[968,794],[1071,819],[1189,841]],41,0x66888b],
+   [[[1105,761],[1192,757],[1242,795],[1302,798]],22,0x53747d],
+   [[[838,877],[965,893],[1083,891],[1146,872],[1226,845]],35,0x315966],
+   [[[899,896],[1004,919],[1097,940],[1155,918]],39,0x285258]
+ ]){
+   stroke(P,w,c,.75,MOP,.87,.27);
+   drift(P,w*.47,w*.27,c,.56,OIL,7)
+ }
+ // 一块深色的岩尖从爆开的浪花里露出。
+ stone(813,725,153,68,.26,.58,.075,.87);
+ stone(878,733,95,52,.28,.37,.077,.94);
+ stone(1067,733,154,92,.18,.24,.091,.97);
+ stone(950,783,158,78,.13,.41,.049,.94);
+ stone(1114,813,99,47,.07,.44,.073,.91);
+ for(let [P,w,top,base,air] of [
+   [[[588,721,.12],[695,677,.66],[756,662,.87],[774,626,.33]],23,0xdfebe2,0x50808a,.27],
+   [[[678,705,.31],[746,685,.87],[777,648,.99],[813,618,.68],[836,616,.11]],33,0xe5ead7,0x729296,.5],
+   [[[527,779,.1],[688,736,.81],[772,706,1.2],[832,672,.78],[877,660,.27]],29,0xe6e5cc,0x618893,.71],
+   [[[356,824,.12],[442,793,.64],[536,769,.6],[660,714,.86],[790,698,.16]],17,0xbed1c5,0x39616f,.39],
+   [[[730,746,.13],[785,719,.44],[862,724,.88],[897,739,.64],[933,728,.34]],21,0xf0efdb,0x62848b,.57],
+   [[[850,656,.14],[898,660,.86],[932,674,.52],[1004,669,.24]],25,0xc6d6d1,0x657f8b,.47],
+   [[[892,740,.6],[993,692,1.26],[1051,697,.7],[1086,676,1],[1151,659,.31]],26,0xe1e9de,0x527680,.81],
+   [[[1094,626,.22],[1159,640,.84],[1141,668,1.2],[1201,704,.31]],14,0xb4c4b9,0x557882,.63],
+   [[[802,757,.14],[874,751,.45],[928,766,.93],[970,800,.82],[1042,797,.38],[1103,785,.21]],27,0xe2ebe1,0x568089,.71],
+   [[[970,802,.47],[1043,776,1.12],[1121,743,.86],[1186,753,.96],[1247,783,.71],[1339,758,.24]],18,0xc6dad5,0x4d727a,.77],
+   [[[996,820,.12],[1128,805,.81],[1166,829,.61],[1234,824,.83],[1280,789,.22]],20,0xabc3c1,0x486e78,.69],
+   [[[1081,893,.16],[1147,872,.76],[1229,847,1.16],[1271,802,.66],[1339,793,.39]],26,0xcad6cd,0x577780,.91],
+   [[[956,902,.14],[1061,935,.51],[1154,934,.82],[1206,899,.61],[1228,855,.41]],19,0xc8d4ca,0x436b74,.66],
+   [[[1036,993,.31],[1097,983,.97],[1162,934,.71],[1180,888,.23]],26,0xc1ccc1,0x496569,.47]
+ ])froth(P,w,top,base,.89,air,.86);
+ // 从几道岩槛上往下挂的水。
+ spill(1005,702,84,66,-21,0xc0d5d1);
+ spill(1094,691,42,65,-20,0xa7bfc3);
+ spill(1133,760,51,51,-17,0x97b1b4);
+ spill(864,660,58,48,-14,0xccd5c5);
+ spill(971,677,52,29,-11,0xd7e4da);
+ cadence=1
+}
+// 泡沫的裂隙沿回流方向拉长，而浪谷里露出深色的水。
+function fillet(P,w,c,a,scatter=1){
+ let len=travel(P),l=len.length;
+ let q=jag(P,w*.96+1,false,max(2,w*.56));
+ stroke(q,w*1.41,0x35636c,a*.54,OIL,.91,.27,.72);
+ stroke(jag(P,w*.87+1,false,5),w,c,a,OIL,.96,.48,.83);
+ let count=max(3,floor(l/3.6*scatter));
+ for(let i=0;i<count;i++){
+   let t=rand(),[x,y,k,d]=len.at(t),b=w*rand(.21,.99)*(.29+.71*sin(PI*t));
+   let u=norm()*(1+w*.62)*scatter;
+   let X=x-sin(d)*u,Y=y+cos(d)*u;
+   dab(X,Y,b*rand(1.4,5.9)+1,b*1.23+.41,d+rand(-.47,.47),patina(c,9),a*rand(.5,1.28),KNIFE,.93,.44)
+ }
+}
+function lacing(){
+ seed=572981;
+ cadence=.214;
+ // 白水流线并非等距平行，在靠近画框的下缘被切开。
+ let lines=[
+ [[[20,705],[117,733],[183,749],[276,741],[323,730]],5],
+ [[[13,761],[136,766],[224,791],[356,787],[472,765]],4],
+ [[[118,797],[207,825],[358,808],[424,803],[502,790]],5],
+ [[[307,784],[381,767],[404,748],[456,734],[512,710]],3],
+ [[[396,792],[419,776],[452,768],[532,762],[594,744]],4],
+ [[[448,799],[529,772],[603,741],[700,733],[798,696]],5],
+ [[[434,817],[519,782],[625,767],[708,737],[827,726]],4],
+ [[[568,799],[628,770],[726,756],[756,735],[845,715]],3],
+ [[[322,887],[405,859],[542,826],[602,808],[668,803]],3],
+ [[[371,934],[488,910],[555,869],[654,838],[695,801],[784,773],[836,745]],5],
+ [[[531,872],[687,813],[751,809],[791,789],[872,759],[941,782]],6],
+ [[[626,850],[714,824],[791,816],[852,793],[897,784],[962,798]],8],
+ [[[757,850],[781,835],[851,832],[920,797],[984,814],[1123,826]],7],
+ [[[878,854],[962,811],[1051,849],[1128,855],[1278,805]],4],
+ [[[715,980],[761,945],[849,931],[905,936],[978,919],[1088,927]],5],
+ [[[785,1009],[900,962],[962,977],[1061,952],[1145,934]],3],
+ [[[911,872],[939,888],[1006,882],[1078,905],[1181,886]],4],
+ [[[980,946],[1015,959],[1114,943],[1153,915]],6],
+ [[[580,1012],[616,984],[724,962],[763,934],[819,915],[930,946]],5],
+ [[[184,969],[279,973],[348,949],[406,955],[484,916]],5],
+ [[[237,1022],[344,983],[435,987],[546,945],[644,932]],6],
+ [[[-14,796],[94,834],[162,833],[233,859],[309,865],[361,855]],8],
+ [[[36,854],[121,871],[187,889],[270,901],[330,892],[403,866]],7],
+ [[[127,880],[223,921],[307,911],[419,899],[471,865],[569,846]],10],
+ [[[322,918],[401,890],[485,887],[584,851],[647,826],[712,820]],5],
+ [[[432,920],[496,895],[522,870],[620,851],[719,834],[787,794]],4],
+ [[[1145,746],[1232,764],[1268,756],[1308,764],[1397,710]],4],
+ [[[1171,777],[1223,775],[1309,805],[1373,790],[1439,769]],5]
+ ];
+ for(let [P,w] of lines){
+   let [x,y]=P[1],warm=gauss((x-190)/304,(y-806)/227);
+   let c=mix(pick([0xa6c1c1,0x94b0b3,0x718f96,0xc5d2c5]),0xfed58c,warm*.64);
+   let a=rand(.58,.98);
+   drift(P,w*1.59,w*.92,0x40666d,a*.91,OIL,3);
+   fillet(P,w,c,a);
+   let track=travel(P);
+   for(let i=0;i<rand(5,12);i++){
+     let t=rand(.06,.82);
+     let [x,y,s,d]=track.at(t),[u,v]=track.at(t+rand(.07,.31));
+     let bend=rand(6,23)*pick([-1,1]);
+     let q=[[x,y],[x+rand(-7,21),y+bend*.6],[(x+u)*.47+.03*(x+u),lerp(y,v,.49)+bend],[u,v]];
+     fillet(q,rand(.61,2.65),patina(c,18),a*rand(.51,.94),.88);
+   }
+ }
+ cadence=.291;
+ for(let [P,w,c] of [
+   [[[-40,781],[64,782],[154,814],[229,822]],17,0xd8c8af],
+   [[[25,831],[78,848],[157,855],[193,898],[260,915],[325,889]],15,0xeed6aa],
+   [[[142,883],[185,911],[248,942],[336,930],[381,911]],13,0xd7d0ae],
+   [[[212,968],[268,990],[346,986],[415,953]],14,0x95b0b1],
+   [[[325,923],[404,890],[505,877],[584,838],[635,829]],13,0x9fbcba],
+   [[[489,873],[567,855],[637,820],[742,808],[852,782]],15,0x9eb9b2],
+   [[[811,832],[933,798],[982,814],[1064,839]],12,0xa7c3bf],
+   [[[1096,860],[1191,850],[1248,831],[1321,767]],13,0xc3d2ce],
+   [[[887,952],[983,937],[1062,966],[1136,947]],19,0xadc1bf],
+   [[[845,1021],[927,987],[1041,979],[1102,934]],19,0xc6d5c9],
+   [[[434,1009],[519,975],[662,947],[688,921]],9,0x718f95]
+ ])froth(P,w,c,0x335867,.88,.54,.85);
+ cadence=1
+}
+
+
+// 逆光里的单桅帆船。黑褐色船底时隐时现，索具在背风面放松。
+function sailing(){
+ seed=21018;placement=[280,577,.795,2,8,.049];
+ const umber=0x341e1a,pitch=0x211b1e,amber=0xcb8240,gold=0xffde91;
+ cadence=1.38;
+ // 帆下的倒影被几道涌浪截断。
+ for(let i=0;i<44;i++){
+   let t=rand(),x=273+norm()*17+14*sin(t*28),y=579+t*77;
+   dab(x,y,rand(5,57),rand(1.2,6.2),rand(-.16,.03),i%8===0?amber:pitch,.6*(1-.69*t),OIL,.83)
+ }
+ let bowsprit=[[231,560],[257,564],[302,555],[335,544],[361,529]];
+ stroke(bowsprit,2.35,pitch,.93,FINE,.67,.06);
+ stroke(move(bowsprit,0,-1.38),.94,gold,.84,KNIFE,.82);
+ let keel=[[234,556],[244,558],[258,560],[278,559],[299,555],[318,549],[337,540],[330,555],[312,572],[290,579],[268,581],[250,575]];
+ face(keel,pitch,.97,.97);
+ face([[250,568],[281,566],[321,553],[305,571],[270,578]],0x60301b,.85,.87);
+ stroke([[243,558],[264,561],[288,558],[314,552],[333,543]],4,0x381f17,1,OIL,.14);
+ stroke([[245,562],[263,564],[284,562],[313,554],[332,546]],1.9,amber,.9,KNIFE,.43);
+ stroke([[249,570],[269,573],[306,566],[324,554]],2,0x0f151a,.97,FINE,.37);
+ for(let i=0;i<9;i++)dab(255+i*7.3,566-i*.84+1.8*sin(i*.48),2.6,1.7,-.21,i===3?gold:0x171416,1);
+ face([[249,560],[251,553],[265,551],[269,556],[275,557],[278,560]],0x392620,1,.4);
+ line(247,553,264,550,1.7,amber,.94);
+ for(let i=0;i<4;i++)dab(254+3.6*i,555-i*.57,1.17,1.7,-.25,i===1?gold:0xaf713a,.92);
+ // 主桅、前支索与斜桁。
+ line(260,443,289,565,2.56,umber,1,FINE,.12);
+ line(259.2,445,286.9,563,.86,gold,.92,KNIFE);
+ for(let [x,y,u,v,w] of [[261,446,354,535,1.13],[262,450,239,558,1],[266,467,230,557,.98],[261,447,222,547,1],[269,474,300,555,.9],[279,508,333,549,.91],[258,501,292,493,1.67],[272,477,343,545,.94],[281,533,246,561,.9],[230,552,279,555,1],[291,563,284,546,.81]]){
+   arc(x,y,u,v,rand(-.9,2.2),w,0x32221d,.87,FINE,.19)
+ }
+ // 吃风的主帆。背光的棉布在帆骨间微微鼓起。
+ let main=[[263,460],[265,476],[278,541],[266,542],[244,545],[225,552],[230,532],[239,512],[251,486]];
+ face(main,0x814526,1,.94);
+ face([[262,465],[265,491],[272,531],[263,537],[242,541],[229,548],[239,521]],0xd1843c,.92,.47);
+ let a=[[263,462],[253,488],[240,514],[231,538],[226,551]],b=[[263,462],[267,487],[272,512],[276,532],[278,541]];
+ for(let i=0;i<21;i++){
+   let t=i/20,p=a.map(([x,y],j)=>[lerp(x,b[j][0],t)+sin(t*PI)*(j===4?-1:2),lerp(y,b[j][1],t)]);
+   let col=ramp([0,0x6d3b22,.12,0xd48439,.29,0xedaa52,.48,0xffce70,.7,0xc3803e,.88,0x9f5625,1,0x522916],t);
+   stroke(p,rand(1.3,4.7),patina(col,7),.81,OIL,.37,.07,.64)
+ }
+ for(let i=1;i<6;i++){
+   let t=i/6;
+   arc(spline(a,t),spline(a,t,1),spline(b,t),spline(b,t,1),-1.81,.82,0x904319,.63,FINE,.28)
+ }
+ stroke([[226,551],[247,543],[277,541]],1.68,pitch,1,FINE,.23);
+ stroke([[232,543],[243,514],[254,490]],1.2,0xffca69,.94,KNIFE,.84);
+ line(219,553,286,541,2.19,umber,1,FINE,.12);
+ // 三角前帆和背风侧较暗的折面。
+ let jib=[[270,470],[286,491],[309,515],[333,536],[320,534],[305,535],[291,541],[276,498]];
+ face(jib,0x945128,.97,.43);
+ face([[273,477],[300,510],[326,534],[313,530],[296,533],[286,516]],0xe4ad5f,.94,.67);
+ for(let i=0;i<12;i++){
+   let t=i/12,x=lerp(290,332,t),y=lerp(541,536,t)-5*sin(t*PI);
+   let P=[[272,474],[lerp(273,x,.59),lerp(476,y,.53)],[x,y]];
+   let c=mix(0x8d4e25,0xffcf76,gauss((t-.63)/.34));
+   stroke(P,rand(1.4,4.1),patina(c,9),.76,OIL,.66,.09)
+ }
+ stroke([[270,472],[289,491],[311,516],[335,537]],1.13,0x522615,.96,FINE,.39);
+ stroke([[273,481],[284,518],[291,541]],1.63,0x4d2d1d,.98,FINE,.54);
+ arc(291,541,332,536,-5,1.27,0x73431f,.89,FINE,.21);
+ line(260,444,239,448,1,0xa95828,.71);
+ stroke([[260,443,1],[271,441,.96],[280,444,.44],[291,443,.035]],5.6,0x9c341b,1,OIL,.16,.19);
+ speck(260,443,2.13,0x32211a);
+ for(let i=0;i<6;i++){
+   let u=294+i*4.2;
+   line(u,556-i*1.02,u-.91,550-i*.99,.92,pitch,.98)
+ }
+ line(292,551,320,544,1.1,pitch,1);
+ dab(290,558,3.7,6,-.2,0x19191a,.87,FLAT);
+ cadence=.26;
+ // 船首劈开的白浪及前景遮住船尾的一道浪脊。
+ stroke([[161,595],[217,584],[256,581],[284,576],[330,572],[368,565]],12,0x394a4d,.96,OIL,.83,.22);
+ stroke([[243,588],[272,580],[330,575],[372,565],[398,571]],11,0x625344,.84,OIL,.78,.17);
+ froth([[187,587],[232,580],[256,576],[276,580]],6,0xffdfa1,0x947b54,.88,.83);
+ froth([[277,579],[315,569],[330,555],[354,558]],6,0xffebae,0xbda26e,.98,1.4);
+ for(let i=0;i<113;i++){
+   let x=rand(213,389),y=rand(578,604)-.1*(x-260);
+   dab(x,y,rand(3,28),rand(.48,2.21),rand(-.26,.067),patina(pick([0xffc970,0xffdf8b,0x555154,0x303542]),10),rand(.33,.96),KNIFE,.92)
+ }
+ placement=null; boatMist();cadence=1
+}
+function boatMist(){
+  // 帆脚和船舷被前浪遮去。小面积的薄罩染把桅杆压回到雨中。
+  seed=6451;
+  for(let i=0;i<41;i++){
+    let x=rand(213,355),y=rand(468,591);
+    dab(x,y,rand(13,97),rand(4,26),1.126,patina(0xb4784c,12),rand(.023,.108),MOP,.97)
+  }
+  for(let i=0;i<168;i++){
+    let x=rand(230,336),y=rand(478,583);
+    rub(x,y,rand(2.4,13),rand(.8,3.9),rand(-.67,.66),rand(.16,.48))
+  }
+  stroke([[221,602],[275,593],[301,579],[330,575],[381,584]],14,0x5a5450,.73,OIL,.95,.24);
+  stroke([[181,604],[237,599],[281,589],[316,578],[354,581]],11,0x35373a,.88,OIL,.66,.26);
+  drift([[214,603],[269,595],[321,576],[368,581]],5,3.7,0x383c42,.83,OIL,5);
+  froth([[185,597,.09],[239,591,.38],[262,591,.77],[288,582,1.14],[319,575,1.13],[355,579,.41]],6,0xffdb92,0x806341,.95,1.48,.72);
+  for(let i=0;i<124;i++){
+    let x=rand(185,387),y=rand(590,610)-15*gauss((x-321)/49);
+    dab(x,y,rand(3,26),rand(.67,2.1),rand(-.34,.12),patina(pick([0xf9be6e,0x4d403a,0xac764a,0xffda85]),9),rand(.42,.92),KNIFE,.73)
+  }
+  spot(265,502,141,113,0xf19346,.14,MOP);
+  spot(335,557,86,48,0xffb24c,.13,WASH)
+}
+// 海鸥的肩、腕、翼尖和尾羽分别落笔。远近各有不同的俯仰和受光。
+function gull(x,y,s,ang,bank,flip,shade){
+ let C=cos(ang),S=sin(ang);
+ let point=(a,b)=>[x+s*(a*C*flip-b*S),y+s*(a*S*flip+b*C)];
+ let p=a=>a.map(([u,v])=>point(u,v));
+ let dark=mix(0x161821,0x48505a,shade),mid=mix(0x574e4a,0xaba9a2,shade),light=mix(0xb89a6b,0xffebbe,shade);
+ let far=[[-3,0],[-8,-6],[-18,-12-bank*5],[-31,-16-bank*5],[-42,-16-bank*3],[-32,-13-bank*6],[-23,-9-bank*5],[-11,-1],[-4,3]];
+ let wing=[[0,2],[7,-4],[14,-15+bank*9],[22,-17+bank*11],[30,-15+bank*14],[42,-9+bank*17],[33,-12+bank*15],[25,-12+bank*11],[18,-8+bank*10],[11,1],[4,4]];
+ face(p(far),dark,1,.4*s);
+ stroke(p([[-39,-16-bank*3],[-25,-13-bank*5],[-15,-9-bank*4],[-4,-1]]),s*2.35,mid,.82,OIL,.81);
+ stroke(p([[-32,-16-bank*4],[-21,-13-bank*5],[-15,-10-bank*5],[-6,-5]]),1.57*s,light,.97,KNIFE,.91);
+ face(p([[-10,1],[-11,7],[-6,5],[1,5],[7,4],[10,2],[8,-.5],[3,-1],[-2,0]]),dark,.98,.46*s);
+ stroke(p([[-9,2],[1,2],[5,.4],[9,1.1]]),s*3.7,light,.96,OIL,.73);
+ face(p(wing),mid,1,.62*s);
+ stroke(p([[4,2],[10,-4],[16,-12+bank*9],[24,-15+bank*11],[32,-14+bank*15]]),s*3.8,light,.91,OIL,.76);
+ stroke(p([[20,-16+bank*11],[30,-15+bank*14],[42,-9+bank*17]]),s*3.1,dark,1,FINE,.79);
+ stroke(p([[5,-2],[13,-14+bank*8],[21,-17+bank*11],[29,-16+bank*13]]),s*1.7,0xffedc7,.92,KNIFE,.92);
+ stroke(p([[9,1],[14,2]]),s*1.65,0xeeab4e,.97,KNIFE,.79)
+}
+function nearGull(x,y){
+  function P(points){return move(points,x,y)}
+  const pearl=0xffedcc,blue=0x545868,tip=0x181e28;
+  // 远侧翼的肩、腕和细长的指羽。
+  face(P([[0,1],[11,-7],[26,-18],[39,-22],[57,-24],[46,-20],[28,-14],[10,2],[4,4]]),tip,.97,.63);
+  stroke(P([[0,2],[12,-5],[25,-15],[41,-21],[51,-22]]),4.61,0x878586,.91,OIL,.82,.19);
+  stroke(P([[3,0],[14,-9],[25,-16],[39,-21],[47,-22]]),2.26,pearl,1,KNIFE,.71,.18);
+  for(let i=0;i<4;i++){
+    line(x+33+i*3,y-18-i*.54,x+46+i*3,y-20-i*1.42,1.31,tip,.83,FINE,.63)
+  }
+  // 收起的足和稍稍张开的尾羽。
+  face(P([[4,3],[15,1],[24,1],[19,6],[22,7],[9,6]]),blue,.91,.32);
+  stroke(P([[7,3.2],[15,3],[22,1.8]]),2.4,pearl,.89,KNIFE,.74);
+  face(P([[-14,3],[-11,-1],[-7,-2],[3,.6],[13,1.4],[10,6],[1,7],[-5,6],[-11,3.5]]),0x625951,1,.38);
+  stroke(P([[-12,1],[-7,.4],[1,3],[11,4]]),4.96,pearl,.97,OIL,.58,.08);
+  line(x-18.4,y+4.2,x-10.8,y+2,1.91,0xebad4b,.98,KNIFE,.51);
+  speck(x-10.1,y+.65,1.33,tip,1,FINE);
+  // 近侧翼呈弧形后掠，下缘受暖光，翼尖背光。
+  face(P([[4,3],[-1,-8],[-11,-21],[-20,-24],[-28,-22],[-36,-17],[-49,-9],[-31,-14],[-22,-13],[-13,-8],[-4,2]]),tip,1,.63);
+  stroke(P([[1,2],[-5,-9],[-15,-19],[-25,-19],[-39,-13]]),8.72,0xb1ada2,.98,OIL,.69,.14);
+  stroke(P([[-3,3],[-9,-6],[-15,-13],[-23,-16],[-33,-15]]),3.98,0x807772,.96,OIL,.82,.14);
+  stroke(P([[1,0],[-3,-9],[-13,-20],[-22,-22],[-35,-17]]),4.23,0xffebc3,.97,KNIFE,.8,.15);
+  stroke(P([[2,2],[-5,-6],[-14,-15],[-20,-18]]),2.13,0xfffcdf,.94,KNIFE,.77,.13);
+  for(let i=0;i<5;i++){
+    let u=32+i*3.4;
+    stroke(P([[-22,-20+i*1.3],[-28-i*2,-18+i*.75],[-u,-16+i*1.37]]),1.13,tip,.86,KNIFE,.73,.18)
+  }
+}
+function gulls(){
+ seed=81380;
+ nearGull(434,227);
+ gull(525,195,.63,-.42,.84,1,.61);
+ gull(346,259,.44,.18,-.23,1,.74);
+ gull(594,400,.41,.13,.54,-1,.42);
+ gull(630,387,.26,-.53,.84,1,.21);
+ gull(1353,326,.58,-.06,-.54,-1,.79);
+ gull(1411,296,.32,.31,.59,-1,.82)
+}
+
+// 船旁两排迎风短浪。金色并非平铺的倒影，只落在朝向天光的窄面。
+function chop(){
+ seed=77431;cadence=.139;
+ function swell(P,h,col,clr,amount){
+   let J=travel(P),contour=jag(P,h*.23,false,5);
+   stroke(move(P,0,h*.56),h*1.8,col,amount*.93,MOP,.83,.24);
+   stroke(move(contour,0,h*.3),h*.91,col,amount*.88,OIL,.97,.24);
+   for(let i=0;i<J.length*.87;i++){
+     let t=rand(),[x,y,s,d]=J.at(t);
+     let f=sin(t*PI)**.62;
+     if(f<.1)continue;
+     let v=rand(.07,1.59),size=h*f;
+     let Y=y+v*size+h*N(x/21,37.1)*.17;
+     let g=gauss((x-280)/146),l=rand(.26,2.17)*size;
+     let C=mix(col,clr,ss(1.36,.18,v)*(.29+.15*N(x*.04,1)));
+     if(v>.87&&rand()<.16)C=mix(C,0xe4a250,g*.46);
+     dab(x,Y,l,rand(.07,.47)*size,d*.8+rand(-.19,.15),patina(C,9),amount*f*rand(.48,1),OIL,.86)
+   }
+   for(let i=0;i<J.length*.63;i++){
+     let t=rand(),[x,y,s,d]=J.at(t),v=N(x*.089,y*.043),f=sin(t*PI)**.51;
+     let Y=y+h*N(x/21,37.1)*.21;
+     let g=gauss((x-280)/118);
+     let C=mix(clr,0xffde87,.72*g);
+     if(v<-.23)continue;
+     let w=rand(.78,2.7)*(.3+f*.86);
+     dab(x,Y+norm()*1.8,w*rand(1.14,5.18),w,d+rand(-.31,.14),patina(C,13),rand(.24,.87)*amount,KNIFE,.94);
+     if(i%4===0){
+       for(let j=0;j<5;j++)speck(x+norm()*4,Y+norm()*3.1-3,rand(.5,1.52),C,.79)
+     }
+   }
+ }
+ swell([[-35,576],[38,568],[87,577],[168,571],[222,578]],9,0x323f4d,0xc4c2ad,.65);
+ swell([[291,581],[346,571],[388,561],[409,558],[442,561],[519,574]],13,0x404650,0xd7c2a2,.83);
+ swell([[317,611],[388,592],[438,593],[483,602]],14,0x2b414a,0x98acaf,.74);
+ swell([[-21,619],[70,631],[140,625],[201,594],[238,589],[267,596],[298,599]],23,0x102733,0xb1b7ad,.93);
+ swell([[-35,595],[27,596],[69,621],[94,641]],20,0x183243,0xabb8b6,.83);
+ swell([[124,676],[205,638],[260,624],[306,619],[369,621],[414,642]],13,0x102b36,0xb5bbac,.69);
+ for(let i=0;i<717;i++){
+   let x=rand(-15,479),y=rand(557,674);
+   if(y>ridge(x)-10)continue;
+   rub(x,y,rand(9,31),rand(.99,5.1),rand(-.28,.12),rand(.21,.59))
+ }
+ cadence=1
+}
+
+
+// 浓雾中的体积光。光路由几层透底的软笔叠起，亮度被斜雨间断地截住。
+function beam(){
+ seed=929023;
+ let gold=0xffbe53,cream=0xffe8a2,fire=0xff8b27;
+ let x0=1176,y0=203;
+ function shaft(dst,angle,spread,offset,c,a,tool=MOP){
+   let P=[];
+   for(let i=0;i<=9;i++){
+     let f=i/9,l=dst*f,x=x0-l;
+     P.push([x,y0+l*angle,.1+abs(l)*spread/100])
+   }
+   stroke(P,100,c,(t,x,y)=>{
+      let wind=.77+.17*N((x-y*.51)/97,9)+.13*N((x-y*.51)/39,36);
+      return a*ss(1.015,.19,t)*wind*(1.05-.34*t)
+   },tool,0,offset,.92)
+ }
+ // 光晕的外围、灯光主束和其中偏亮的几缕散射。
+ shaft(1390,.198,.36,.037,0xe88a38,.24,WASH);
+ shaft(1340,.201,.253,.014,0xffb047,.26,MOP);
+ shaft(1311,.203,.147,.006,0xffd370,.49,MOP);
+ shaft(1183,.204,.153,.009,0xffe698,.22,WASH);
+ shaft(1188,.212,.106,.009,0xffedb0,.24,MOP);
+ shaft(1013,.161,.046,.018,cream,.16,MOP);
+ shaft(1096,.254,.022,.021,cream,.12,MOP);
+ shaft(-440,.19,.239,.016,0xff9d37,.26,MOP);
+ cadence=.25;
+ for(let i=0;i<73;i++){
+    let x=rand(186,1168),f=1176-x,angle=rand(.134,.274);
+    let y=y0+f*angle+norm()*4;
+    dab(x,y,rand(53,371),rand(1,11),-angle,patina(rand()<.34?gold:cream,6),rand(.03,.132)*ss(147,935,x),WASH,.95)
+ }
+ // 光柱内重新挑几道雨丝。
+ for(let i=0;i<243;i++){
+   let x=rand(414,1156),y=203+(1176-x)*rand(.129,.279);
+   let a=rand(.04,.19);
+   dab(x,y,rand(13,92),rand(.81,5.72),1.112+rand(-.024,.024),pick([0xffe6a0,0x9b754b,0x967551,0xffd987]),a,MOP,.98)
+ }
+ cadence=1.6;
+ for(let [w,h,c,a] of [[215,171,0xf76614,.09],[161,148,0xf67717,.13],[113,97,0xff8728,.23],[95,69,0xff9d23,.31],[65,54,0xff961c,.33],[46,44,0xffcf40,.54],[30,30,0xffd65a,.77]]){
+   spot(1174,202,w,h,c,a,MOP,-.14)
+ }
+ for(let j=0;j<7;j++){
+   let y=rand(194,211);
+   dab(1174,y,rand(28,53),rand(3,9),-.17,patina(0xffcd56,7),.68,OIL,.89)
+ }
+ for(let j of [-1,1]){
+   dab(1176+j*17,201,1.67,1,0,0xf8a22d,.87);
+   line(1176+j*25,186,1176+j*25,212,2,0x66351c,.68,FINE,.03)
+ }
+ cadence=1;
+ // 让几点火色在窗棂之间透出来。
+ for(let i=0;i<24;i++){
+   let x=rand(1143,1205);
+   dab(x,rand(214,217),rand(.7,8),rand(.7,2.7),.02,0xffbc49,rand(.39,.96),KNIFE,.89)
+ }
+ spot(1175,202,21,20,0xffed92,.93,MOP);
+ spot(1175,202,13,13,0xffffc5,1,OIL);
+ spot(1175,201,8,8,0xfffbea,1,KNIFE);
+ dab(1170,202,143,3.6,-.16,0xffedaf,.58,MOP,.94);
+}
+function lastLights(){
+ seed=184354;
+ // 在涌浪之间，太阳的倒影截成一串跳动的金色碎片。
+ cadence=.6;
+ for(let i=0;i<520;i++){
+   let y=rand(558,832),t=(y-558)/274,x=282-93*t+norm()*(36+t*137)+18*sin(y*.16);
+   if(y>ridge(x)&&y<ridge(x)+19)continue;
+   let c=mix(0xffdf91,0xf5ae5e,t);
+   if(random()<.11)c=0xfff2c0;
+   let a=rand(.31,1)*(1-t*.54);
+   let d=N(x/46,y/21)*.32+rand(-.09,.09);
+   dab(x,y,rand(1,18)*(1+t*.43),rand(.54,1.98)*(1+t*.62),d,patina(c,7),a,KNIFE,.82)
+ }
+ // 最厚的铅白只落在浪唇、受风的飞沫和将碎的水面。
+ let edges=[
+  [[[328,689],[440,641],[532,590],[619,529],[672,513],[725,526]],0xfff6d6,1],
+  [[[558,570],[643,519],[676,492],[720,490],[748,479]],0xfff3cc,.69],
+  [[[698,516],[741,538],[773,577],[789,632]],0xfaf8e2,.87],
+  [[[862,489],[884,421],[884,390],[929,364]],0xfff5d8,.81],
+  [[[917,438],[948,408],[973,400],[990,382]],0xfff6de,.78],
+  [[[696,696],[774,651],[827,637],[871,673]],0xfbf5dc,.94],
+  [[[790,704],[842,677],[899,682],[939,690]],0xf2eeda,.97],
+  [[[862,737],[899,733],[968,791],[1037,787]],0xe8edda,.73],
+  [[[562,772],[641,745],[695,701],[782,694]],0xe6eee3,.68],
+  [[[77,831],[173,883],[207,910],[280,911]],0xffe4af,.73],
+  [[[1091,936],[1156,925],[1187,889],[1254,831]],0xe1eddf,.67]
+ ];
+ for(let [p,c,a] of edges){
+   let J=travel(p);
+   for(let i=0;i<J.length/7;i++){
+     let t=rand(),[x,y,e,d]=J.at(t);
+     x+=norm()*7;y+=norm()*6.7;
+     let q=rand(1.34,4.8);
+     dab(x,y,q*rand(1.47,3.8),q,d+rand(-.57,.61),patina(c,5),rand(.57,1.09)*a,KNIFE,.75);
+     for(let j=0;j<5;j++)speck(x+norm()*q*1.36,y+norm()*q,rand(.57,2.52),c,rand(.53,1)*a)
+   }
+ }
+ impasto();cadence=2.2;
+ // 铁件上的一点日光，和灯芯的最后一笔。
+ for(let [x,y,l,w] of [[1114,450,13,1.76],[1123,389,26,1.76],[1132,315,11,2],[1135,278,9,1.95]]){
+    line(x,y,x+l*.112,y-l,w,0xffe9b2,.98,KNIFE,.92)
+ }
+ stroke(rimPath(55,235,-1,-.41),1.81,0xffcf72,.97,KNIFE,.41);
+ stroke([[1136,181],[1146,174],[1154,165],[1167,159]],1.55,0xffc464,.98,KNIFE,.89);
+ for(let j=0;j<7;j++){
+   let x=rand(1164,1184),y=rand(196,210);
+   dab(x,y,rand(4,13),rand(2,6),rand(-.41,.2),0xffffcf,1,KNIFE,.93)
+ }
+ stroke([[1150,206],[1168,202],[1183,201],[1199,199]],3.9,0xfffddb,.93,KNIFE,.94,.11,3);
+ dab(1174,202,17.2,12.7,-.1,0xfffef2,1,FLAT,.98,1)
+}
+
+// 薄的透明罩染，校准受光与背光处的色温。
+function varnish(){
+ seed=115546;cadence=.4;
+ for(let [p,w,c,a] of [
+  [[[5,268],[149,146],[381,67],[632,-64]],217,0x19152b,.25],
+  [[[-98,53],[294,70],[470,46],[838,-9]],155,0x101828,.29],
+  [[[753,-10],[1049,41],[1353,94],[1662,177]],173,0x1a202c,.29],
+  [[[1298,-67],[1468,114],[1574,268],[1683,452]],186,0x0b1530,.31],
+  [[[549,485],[725,386],[852,333],[1039,325]],146,0x493646,.26],
+  [[[-65,773],[108,836],[233,883],[381,831]],95,0xc6874c,.12],
+  [[[-61,836],[73,910],[230,972],[451,1058]],122,0x1c1a25,.47],
+  [[[491,1004],[732,925],[1008,958],[1237,1016]],149,0x13162a,.38],
+  [[[1173,1002],[1433,879],[1568,793],[1650,713]],161,0x070e22,.39],
+  [[[1454,686],[1607,553],[1592,389]],194,0x20172b,.27],
+  [[[707,557],[726,580],[732,600],[694,651]],28,0x092334,.51],
+  [[[387,701],[489,632],[560,584],[657,545]],47,0xf0c057,.23],
+  [[[831,564],[903,529],[1034,562],[1087,610]],92,0x315f73,.16]
+ ])stroke(p,w,c,t=>a*pow(4*t*(1-t),.55),WASH,.82,.089,.71);
+ // 在浪腹靠光的一面留几笔温黄折光。
+ for(let i=0;i<74;i++){
+    let x=rand(472,692),y=ridge(x)+rand(23,83);
+    let f=gauss((x-590)/78,(y-587)/62);
+    dab(x,y,rand(6,32),rand(1,5),rand(-.94,-.51),patina(0xbac974,12),rand(.09,.37)*f,OIL,.84)
+ }
+ cadence=1
+}
+function loaded(P,w,cream,amount=1){
+ const J=travel(P);
+ let space=0;
+ while(space<J.length){
+   let t=space/J.length,[x,y,s,d]=J.at(t);
+   let l=rand(7,31),a=rand(.51,.99)*amount,brush=w*rand(.39,1.19)*s*pow(4*t*(1-t),.27);
+   let r=rand(-.27,.23),dx=cos(d+r),dy=sin(d+r),c=patina(cream,6,4);
+   y+=norm()*w*.68;
+   let p=[[x,y,.16],[x+l*dx*.31,y+l*dy*.31+norm()*brush*.24,1.09],[x+l*.76*dx,y+l*.76*dy+norm()*brush*.28,.73],[x+l*dx,y+l*dy,.13]];
+   stroke(p,brush,c,a,HEAVY,.38,.29,.87);
+   for(let j=0;j<9;j++){
+     let u=rand(),r=rand(.44,1.92);
+     dab(x+dx*l*u+norm()*brush*.6,y+dy*l*u+norm()*brush*.64,r*rand(1,4),r,d+rand(-.69,.36),c,a,HEAVY,.7,.29)
+   }
+   space+=l*rand(.42,1.06)
+ }
+}
+function impasto(){
+ seed=706121;cadence=.43;
+ for(let [P,w,c,a] of [
+   [[[74,833],[116,859],[149,867],[192,888]],4,0xffdf9c,.72],
+   [[[209,918],[244,922],[273,927],[317,913]],4.6,0xffe3a7,.59],
+   [[[193,741],[231,742],[278,722]],3.9,0xffe0a1,.64],
+   [[[435,804],[519,774],[557,769]],3.7,0xd5e1ca,.65],
+   [[[435,869],[526,866],[599,842]],3.1,0xd6e3d9,.46],
+   [[[585,823],[662,808],[728,786],[763,795]],4.3,0xd5e7e0,.68],
+   [[[778,809],[834,811],[888,787]],3.8,0xe0ead9,.56],
+   [[[864,928],[956,945],[1038,935]],3.6,0xc7d4c8,.49],
+   [[[1138,933],[1182,898],[1208,850]],4.2,0xd1e3d9,.69],
+   [[[915,740],[953,767],[982,792],[1023,792]],5,0xf4f3dd,.91],
+   [[[863,659],[917,676],[986,663],[1068,633]],5.6,0xeff2e2,.89],
+   [[[802,663],[846,645],[877,649],[955,649]],4.3,0xfbf6e6,.83],
+   [[[934,512],[962,472],[977,456]],3.9,0xf2f2de,.83],
+   [[[886,461],[907,410],[946,395]],5.9,0xfff4d8,.96],
+   [[[825,516],[850,534],[870,581]],4.7,0xfff6d8,.88],
+   [[[685,694],[727,681],[782,644]],5.7,0xfff8e2,.97],
+   [[[458,641],[524,589],[609,547],[667,514]],4.9,0xfff6d5,.91],
+   [[[621,526],[684,499],[735,517]],5.3,0xfff3ce,.96],
+   [[[710,517],[742,541],[771,595],[785,628]],5.7,0xfef7df,.86]
+ ]) loaded(P,w,c,a);
+ cadence=1
+}
+
+
+// 浪花下的逆光。几组不同曲率的筋络在透明海水中聚散。
+function refraction(){
+ seed=130416;cadence=.36;
+ let guide=[
+   [[235,740],[341,707],[376,683],[391,681],[406,680]],
+   [[260,759],[401,711],[450,653],[446,630],[428,643]],
+   [[324,761],[469,702],[538,625],[538,595],[505,608]],
+   [[380,769],[522,690],[600,613],[607,567],[571,565]],
+   [[439,769],[583,693],[674,601],[668,550],[632,531]],
+   [[478,762],[631,687],[711,619],[709,560],[659,526]],
+   [[498,761],[661,695],[739,627],[748,567],[699,531]],
+   [[557,738],[714,692],[760,635],[769,581],[743,548]]
+ ];
+ function rib(t){
+   let i=min(guide.length-2,floor(t*(guide.length-1))),u=t*(guide.length-1)-i;
+   let a=guide[i],b=guide[i+1];
+   return a.map((p,j)=>[lerp(p[0],b[j][0],u),lerp(p[1],b[j][1],u)])
+ }
+ const deep=0x072532;
+ for(let [P,w,c,a] of [
+   [[[405,732],[512,638],[594,578],[671,557],[717,576]],64,0x38aa89,.64],
+   [[[354,731],[458,654],[586,573],[671,550]],46,0xcad17f,.54],
+   [[[482,721],[586,656],[645,613],[689,577]],57,0x59c884,.48],
+   [[[628,536],[695,553],[741,578],[750,619],[715,651]],45,0x052c31,.62],
+   [[[527,723],[654,668],[706,607],[704,564]],47,0x043648,.76],
+   [[[294,768],[416,732],[560,687],[654,646]],36,deep,.75]
+ ])stroke(P,w,c,a,WASH,.88,.11);
+ for(let j=0;j<394;j++){
+   let t=rand(.116,.98),P=rib(t),s=rand(-.12,.74),l=rand(.13,.81);
+   let a=rand(.12,.48),w=rand(.87,9.3);
+   if(j>236)w*=.39;
+   let noise=N(t*41,23)*.42+N(t*108,66)*.19;
+   let v=gauss((t-.57)/.189)+noise;
+   let c=j%5===0?0x0a3635:ramp([-.25,0x103446,.14,0x216066,.47,0x248b79,.82,0x47aa8c,1.02,0xa7c873,1.37,0xefe094],v);
+   let start=max(0,s),end=min(s+l,.756+.12*t);
+   if(end-start<.02)continue;
+   let p=[];
+   for(let i=0;i<=5;i++){
+     let u=lerp(start,end,i/5),x=spline(P,u),y=spline(P,u,1);
+     y=max(y,ridge(x)+rand(5,13));p.push([x+norm()*2.6,y+norm()*2.3])
+   }
+   stroke(p,w,(f,x,y)=>mix(c,deep,ss(571,736,y)*.92),a,j%3===0?MOP:OIL,.93,.31,.53)
+ }
+ // 小块半透明色打断笔列，透光处留出一层薄雾。
+ for(let i=0;i<137;i++){
+   let x=rand(447,698),f=(x-448)/250,y=ridge(x)+rand(18,102);
+   let s=gauss((x-608)/83,(y-575)/47),c=mix(0x096164,0xb1d989,s*.78);
+   let w=rand(8,36),l=rand(29,84);
+   dab(x,y,l,w,-.32-.63*f,patina(c,12),rand(.081,.285),MOP,.97)
+ }
+ // 浪内的细泡沿着上翻的水体挂出半透明的细线，越接近浪唇越亮。
+ cadence=.117;
+ for(let i=0;i<46;i++){
+   let t=rand(.21,.921),P=rib(t),s=rand(.14,.62),l=rand(.08,.34),p=[];
+   for(let j=0;j<=6;j++){
+     let u=min(.84,s+l*j/6),x=spline(P,u),y=spline(P,u,1);
+     p.push([x+norm()*2.2,y+norm()*2.9])
+   }
+   let c=mix(0x529496,0xd6de9c,gauss((t-.55)/.18)*rand(.59,1.05));
+   if(i%3===0)fillet(p,rand(.72,1.89),c,rand(.22,.52),.66);
+   else stroke(p,rand(.81,2.54),c,rand(.21,.51),OIL,.87,.43,.74);
+   for(let j=0;j<rand(6,19);j++){
+     let u=rand(),x=spline(p,u),y=spline(p,u,1);
+     let d=rand(.3,2.2);
+     dab(x+norm()*3,y+norm()*3,d*rand(1,3.4),d,-.73,patina(c,9),rand(.29,.78),KNIFE,.92,.36)
+   }
+ }
+ cadence=.22;
+ // 浪冠下方的一圈暗反光使转折更陡；水面上有轻薄的碎白。
+ for(let i=0;i<46;i++){
+   let t=rand(),p=disturb([[565,580],[629,550],[688,548],[721,565],[737,603],[712,645],[653,681]],7,8);
+   let start=rand(.0,.71),end=min(start+rand(.1,.53),1);
+   let P=[];
+   for(let k=0;k<6;k++){
+     let u=lerp(start,end,k/5);
+     P.push([spline(p,u),spline(p,u,1)+norm()*1.9]);
+   }
+   stroke(P,rand(1.7,8.3),patina(t<.44?0x10383c:t<.78?0x06212c:0x559b8e,8),rand(.19,.53),t<.7?MOP:OIL,.91,.17,.8)
+ }
+ for(let [p,w,c] of [
+  [[[453,686],[515,660],[564,620],[599,568]],3,0xafd1ae],
+  [[[560,694],[603,664],[628,656],[654,625]],2,0xa5cfac],
+  [[[615,575],[652,551],[691,549],[713,557]],3,0xb4d2b0],
+  [[[699,545],[716,566],[733,591],[729,608]],4,0x7db6aa],
+  [[[513,702],[590,684],[649,653],[683,608]],3,0x589598],
+  [[[407,722],[467,703],[497,681],[520,630]],2,0xbcd4b6],
+  [[[531,604],[550,620],[541,641],[518,660]],2,0x95caad]
+ ]){
+   fillet(p,w,c,.52,.72)
+ }
+ cadence=1
+}
+
+// 让少量鬃毛从一边的湿色里带出另一边的颜色，削弱光滑的矢量边。
+function rub(x,y,len,w,theta,a=.55){
+ dab(x,y,len,w,theta,0,a,WET,rand(.68,.98),.71)
+}
+function wakeFoam(P,w,shadow,light,strength=1,clumps=1){
+ let {at,length}=travel(P),s=rand(180);
+ let grad=rand(3,71);
+ let count=ceil(length*w/12);
+ for(let j=0;j<count;j++){
+   let t=rand(),v=rand(-1.04,1.04),u=t*length;
+   let [mx,my,size,angle]=at(t);
+   let scale=size*pow(4*t*(1-t),.49),d=w*(v+.19*N(u/43,s))*scale;
+   let x=mx-sin(angle)*d,y=my+cos(angle)*d;
+   if(scale<.09)continue;
+   let k=turbulence(u/89,(d+28*N(u*.017,s))/32+grad);
+   let b=turbulence((u+19*k)/29,(d+k*48)/17);
+   let g=turbulence(u/12+grad,d/7.3);
+   let phase=.69-abs(v)+k*.71+b*.54+g*.31+(clumps-1);
+   if(phase<-.13)continue;
+   let level=.42-.47*v+.37*k+.25*b+.46*g;
+   let c=mix(shadow,light,level);
+   let len=rand(2.8,14.4)*(.41+min(scale,1.3)),width=rand(1.12,6.2);
+   let a=strength*rand(.39,.92)*ss(-.12,.43,phase);
+   let turn=angle+rand(-.46,.39)+k*.27;
+   if(phase>.21&&rand()<.27)dab(x,y,len*1.65,width*2,turn,patina(c,6),a*.63,MOP,.91,.51);
+   dab(x,y,len,width,turn,patina(c,8),a,OIL,.84,.55);
+   if(rand()<.46&&phase<.85)continue;
+   let e=mix(c,light,rand(.13,.73));
+   let R=min(6,width)*.6;
+   for(let n=0;n<rand(1,5);n++){
+     let h=rand(.41,2.91),o=a*rand(.74,1.41);
+     dab(x+norm()*R*1.41,y+norm()*R,h*rand(.84,2.8),h,turn+rand(-.68,.46),e,o,KNIFE,.86,.29)
+   }
+ }
+}
+function surfFinish(){
+ seed=489721;cadence=.089;
+ let patches=[
+   [[[-41,759,.21],[71,780,1.06],[159,803,.93],[287,817,.32]],17,0x304953,0xf9dfae,.69],
+   [[[4,805,.31],[49,818,.87],[127,839,1.06],[172,873,.72],[254,883,.27]],24,0x395662,0xffdeac,.84],
+   [[[56,866,.66],[147,889,.92],[219,919,1.21],[306,929,1.03],[388,891,.52],[469,862,.13]],30,0x516971,0xefe5c6,.85],
+   [[[174,943,.48],[223,942,1],[273,961,.69],[332,934,.31]],19,0x4a696f,0xf0d29d,.77],
+   [[[271,1008,.13],[389,968,1.03],[474,935,.72],[621,884,.11]],24,0x395e6b,0xa2babc,.71],
+   [[[542,1008,.26],[646,966,1],[715,948,.87],[826,919,.19]],14,0x284354,0x90acb4,.61],
+   [[[325,790,.29],[443,778,.74],[531,747,1],[636,708,.66],[705,662,.25]],20,0x2c4f5c,0xc4d2c2,.78],
+   [[[127,766,.23],[194,774,1.11],[270,804,.37],[399,788,.22]],16,0x405a5e,0xf3cd93,.78],
+   [[[494,854,.28],[608,812,.77],[704,795,1.04],[779,791,.35]],19,0x315766,0xc2d0c6,.81],
+   [[[511,750,.37],[621,715,.94],[713,685,1.1],[788,688,1.15],[825,668,.27]],28,0x65898d,0xf2efdc,.87],
+   [[[388,897,.24],[485,878,.68],[604,854,.95],[709,826,.87],[808,773,.32]],21,0x2b4d5b,0xb4cacc,.77],
+   [[[554,870,.36],[659,826,.91],[731,792,1.24],[777,804,1.1],[847,810,.51]],24,0x395e68,0xcddad2,.73],
+   [[[775,710,.37],[829,710,.81],[921,754,1.28],[1025,802,.44]],27,0x65868a,0xf7f7e6,.86],
+   [[[776,871,.16],[860,840,.91],[951,854,1],[1037,888,.74],[1134,886,.33]],17,0x284754,0xa5bab7,.74],
+   [[[1010,832,.34],[1078,810,1],[1193,823,1.14],[1278,794,.68],[1348,788,.14]],27,0x304e59,0xc5d6ce,.92],
+   [[[779,973,.38],[870,937,.92],[958,953,.82],[1047,941,.99],[1161,868,.32]],22,0x3b5a66,0xaabebf,.76],
+   [[[1043,985,.32],[1137,942,1.14],[1208,893,.9],[1222,836,.52],[1319,797,.39]],20,0x365660,0xd2dad1,.86],
+   [[[1044,754,.12],[1091,748,1.21],[1152,739,.64],[1231,781,.61],[1300,765,.15]],19,0x49666c,0xcdd6c3,.85],
+   [[[1092,853,.51],[1177,846,1.1],[1265,779,.53]],21,0x46666f,0xdeebde,.86]
+ ];
+ for(let [P,w,s,c,a] of patches){
+   wakeFoam(P,w,s,c,a)
+ }
+ // 浪在深处成片聚起，浪谷保留大块安静的深蓝。
+ for(let j=0;j<3845;j++){
+   let x=rand(0,1252),y=rand(705,1013);if(y<ridge(x)+38)continue;
+   if(x>858&&y<806)continue;
+   if(x>1090&&y>lineAt(nearRight,x))continue;
+   let t=N(x*.004,y*.021)*.22+N(x/26,y/18)*.19+(x<270 ? .17:-.17);
+   rub(x,y,rand(6.4,38),rand(1.9,8.4),t+rand(-.24,.19),rand(.21,.58))
+ }
+ cadence=.163;
+ for(let [P,w,c,a] of [
+    [[[91,826],[204,869],[353,844],[453,797]],34,0x0a2937,.32],
+    [[[220,852],[349,821],[438,811],[560,766]],17,0x065260,.42],
+    [[[221,947],[318,951],[408,910],[516,889]],37,0x0d3843,.55],
+    [[[517,900],[633,872],[752,845],[846,853],[1014,916]],44,0x062532,.74],
+    [[[222,965],[383,968],[556,931],[714,913]],37,0x061e2a,.48],
+    [[[824,840],[910,853],[1049,902],[1139,901]],23,0x0d3640,.57]
+ ]){
+   stroke(P,w,c,a,WASH,.86,.18);
+   drift(P,w*.38,w*.12,c,a*.54,OIL,4)
+ }
+ cadence=1
+}
+
+// 潮间带的湿石只在几处窄面反光，水线以下罩一道冷色。
+function wetShore(){
+ seed=97214;cadence=.19;
+ let slate=0x162533,dry=0x4c3a31,black=0x090f18;
+ // 嵌入水中的暗色岩脊，贴近画框时以大暗面收束。
+ let ledges=[
+  [[1067,1023],[1116,989],[1145,970],[1184,929],[1230,899],[1244,874],[1275,852],[1314,819],[1353,797],[1404,785]],
+  [[1207,976],[1250,937],[1317,892],[1330,866],[1387,839],[1447,817],[1498,812],[1529,776]],
+  [[1403,806],[1444,785],[1456,767],[1483,756],[1509,731],[1543,728],[1582,693],[1619,682]],
+  [[-13,863],[22,872],[71,896],[87,908],[134,924],[157,946],[201,959],[212,979],[252,991],[283,1024]],
+  [[-12,963],[61,927],[101,932],[152,943],[167,968],[189,977],[198,990]],
+  [[654,1005],[693,997],[726,978],[768,974],[795,979],[838,1006]]
+ ];
+ for(let q of [0,3]){
+    let top=ledges[q],bottom=move(top.slice().reverse(),q===0?67:-49,82);
+    face(top.concat(bottom),black,.96,9.6)
+ }
+ for(let j=0;j<ledges.length;j++){
+   let P=ledges[j],J=travel(P);
+   for(let i=0;i<J.length*.38;i++){
+      let t=rand(),[x,y,z,angle]=J.at(t);
+      y+=rand(3,43);
+      let v=rand(),a=rand(.35,.85),c=v<.32?dry:v<.69?slate:black;
+      let s=N(x/85,y/37);
+      c=tint(c,17*s);
+      let p=disturb([[x-12,y+16],[x-4,y+8],[x+9,y-2],[x+29,y-8]],5,4);
+      stroke(p,rand(1.3,13),patina(c,6),a,OIL,.72,.34,.54)
+   }
+   for(let i=0;i<J.length*.27;i++){
+     let [x,y,z,d]=J.at(rand());
+     let warm=ss(372,115,x);
+     let q=rand()>.46?-1.1:-.23;
+     let c=mix(pick([0x282837,0x6a5b4b,0x324354,0x876247]),0xbc8b53,warm*.54);
+     dab(x+norm()*7,y+norm()*4,rand(3,22),rand(.69,4.1),q+rand(-.13,.39),patina(c,9),rand(.41,.96),KNIFE,.76)
+   }
+   if(j===0||j===3||j===2)broken(move(P,0,21),5.5,0x080e14,.93,OIL,6.8)
+ }
+ for(let [p,w] of [
+   [[[1167,930],[1196,914],[1239,891],[1286,867],[1313,829]],13],
+   [[[1212,903],[1255,862],[1298,833],[1337,821],[1366,804]],11],
+   [[[1390,839],[1416,815],[1465,803],[1503,773]],7],
+   [[[1011,1006],[1086,977],[1151,928],[1203,918]],18],
+   [[[31,857],[76,889],[123,895],[164,931],[197,937]],12],
+   [[[133,941],[188,968],[218,993],[289,997]],11],
+   [[[1191,793],[1232,806],[1260,773],[1301,756],[1321,748]],5]
+ ]){
+   let warm=p[0][0]<340;
+   drift(p,w*.86,w*.74,warm?0x6e7265:0x41616e,.66,OIL,5);
+   froth(p,w,warm?0xf3d7a8:0x9bb2b9,0x203746,.74,.96,.62)
+ }
+ // 水刚退下去时，石缝里还在滴水。
+ for(let [x,y,len,dx] of [[1433,788,51,-35],[1475,760,49,-21],[1275,876,54,-31],[1347,823,45,-31],[1168,962,47,-15],[90,898,44,-21],[149,921,39,-5],[1071,723,49,-8],[986,726,35,-18],[1121,774,34,-7]]){
+   for(let i=0;i<12;i++){
+     let u=x+norm()*12,v=y+norm()*5,c=patina(0x778794,17),l=len*rand(.33,1.21);
+     let p=disturb([[u,v],[u+dx*.38,v+l*.14],[u+dx*.81,v+l*.54],[u+dx,v+l]],1.91);
+     stroke(p,rand(.61,2.16),c,t=>ss(1.1,.29,t)*.52,OIL,.91,.37,.47)
+   }
+ }
+ cadence=.099;
+ // 温暖的夕照与冷天光，只在迎光的棱角相遇。
+ let edges=[
+  [[1316,831],[1347,813],[1396,804],[1410,779]],
+  [[1261,884],[1271,870],[1325,839]],
+  [[1391,819],[1462,786],[1481,757]],
+  [[1413,712],[1451,691],[1487,657],[1502,624]],
+  [[1522,712],[1563,687],[1602,678]],
+  [[1363,666],[1390,618],[1445,581]],
+  [[1462,554],[1539,516],[1608,530]],
+  [[707,990],[734,976],[764,971],[811,982]],
+  [[15,948],[47,932],[71,925],[131,927]],
+  [[52,891],[107,904],[142,930]],
+  [[1137,755],[1153,749],[1173,760]],
+  [[975,717],[1006,707],[1041,705]],
+  [[862,685],[886,683],[918,688]],
+  [[1052,686],[1096,665],[1127,651]]
+ ];
+ for(let path of edges){
+   let J=travel(path);
+   for(let i=0;i<20;i++){
+     let t=rand(),[x,y,s,d]=J.at(t),c=patina(pick([0x384755,0x5b6b75,0x826849,0xa5784d]),8);
+     let L=rand(3,18),h=rand(1,5);
+     dab(x+norm()*4,y+norm()*3,L,h,d+rand(-.37,.28),c,rand(.31,.86),KNIFE,.74);
+     if(i%3)continue;
+     let light=rand()<.46?0xb2b19d:0xf1bf78;
+     for(let j=0;j<5;j++){
+       let u=rand(-9,7);
+       dab(x+u,y+u*sin(d)+norm()*1.8,rand(.69,6.4),rand(.54,1.91),rand(-.74,.21),patina(light,13),rand(.28,.82),KNIFE,.87)
+     }
+   }
+ }
+ // 潮湿的石面有更冷的倒影，背光处只有深色的透明罩染。
+ for(let i=0;i<1789;i++){
+   let x=rand(1127,1630),y=rand(517,1024);
+   if(x<1289&&y>628&&y<987)continue;
+   if(x<1350&&y>667&&y<930)continue;
+   if(x>1312&&y>733&&y<822&&x<1420)continue;
+   let angle=rand()>.4?rand(-1.24,-.81):rand(-.45,-.15);
+   rub(x,y,rand(5,37),rand(1.8,8.1),angle,rand(.21,.59))
+ }
+ for(let p of [
+    [[1144,500],[1217,564],[1339,558],[1567,475]],
+    [[1598,611],[1492,678],[1435,719],[1363,747]],
+    [[1606,797],[1505,884],[1361,919],[1132,1026]],
+    [[1611,866],[1428,964],[1328,1010]],
+    [[-44,912],[50,966],[169,1003]]
+ ])stroke(p,111,0x081320,.56,WASH,.63);
+ cadence=1
+}
+
+// 礁前水舌的厚部背光，气泡散射海水的蓝绿色，顶端的细滴被风带向右岸。
+function blownSpray(){
+ seed=5814;
+ cadence=.113;
+ // 湿润空气压住远侧的水花。近处水舌仍然保持暖、硬的唇边。
+ for(let i=0;i<162;i++){
+   let x=rand(896,1148),y=rand(356,593)+.42*(x-928);
+   let a=gauss((x-979)/114,(y-453)/157)*rand(.044,.164);
+   if(x>1090&&y<497)continue;
+   dab(x,y,rand(35,129),rand(16,55),rand(-.34,.29),patina(0xb7bec0,7),a,MOP,.84)
+ }
+ for(let i=0;i<1756;i++){
+   let x=rand(744,1138),y=rand(367,677);
+   if(x>1075&&y<543||x<809&&y<464)continue;
+   let f=ss(698,452,y);
+   let d=atan2(y-651,x-919)+rand(-.51,.51);
+   rub(x,y,rand(7,42),rand(1.7,9.1),d+f*.31,rand(.22,.76))
+ }
+ // 爆开的白沫中仍可见几块折回来的冷色水体。
+ for(let [P,w,c,a] of [
+   [[[802,623],[872,605],[916,575],[941,531],[930,473]],64,0x335c6e,.51],
+   [[[928,676],[965,604],[993,560],[1058,540],[1092,549]],54,0x264b5e,.48],
+   [[[842,573],[889,588],[935,620],[1012,651]],39,0x407d85,.57],
+   [[[838,668],[907,654],[997,616],[1061,560]],49,0x689295,.36],
+   [[[803,488],[846,523],[867,582],[831,624]],43,0xf4f2d7,.55],
+   [[[812,668],[846,639],[910,628],[1001,647]],43,0xe5efdd,.68]
+ ])stroke(P,w,c,a,WASH,.91,.35);
+ // 画出细密的泡沫实心和边缘，外圈的颗粒更疏。
+ for(let [p,w,c,b,str] of [
+   [[[804,629,.61],[865,620,.96],[893,587,1.13],[905,528,.74],[869,457,.35]],37,0xe8ecdb,0x7c9ca0,.81],
+   [[[871,659,.51],[940,632,.94],[1003,611,1.19],[1077,570,.73],[1148,556,.17]],33,0xe0e8d8,0x689198,.87],
+   [[[740,566,.24],[773,578,1.11],[789,615,1.16],[770,664,.7],[728,683,.17]],18,0xe5eada,0x5b7e84,.83],
+   [[[808,568,.46],[839,545,.61],[865,531,.95],[873,472,.74],[847,425,.16]],25,0xf8eed2,0x84a3a5,.88],
+   [[[883,542,.14],[885,452,.95],[906,419,.98],[979,410,.14]],19,0xfff3d3,0x99b2b3,.83],
+   [[[913,532,.07],[944,486,.81],[974,442,.57],[1021,431,.19]],23,0xf8f2dd,0x71959c,.68],
+   [[[948,700,.2],[990,659,.92],[1064,637,.89],[1122,597,.41],[1160,604,.13]],26,0xe2e9d7,0x4d757c,.81],
+   [[[766,643,.26],[824,627,.92],[887,652,.71],[968,666,.84],[1047,640,.35]],31,0xfaf3de,0x7e9fa1,.93]
+ ])wakeFoam(p,w,b,c,str,1.1);
+ // 风把最细的水沫卷成长串、吹散在深色的云底前。
+ for(let i=0;i<176;i++){
+   let t=rand(-1.19,1.26);
+   let x=913+t*85+norm()*15,y=402+abs(t)*42+norm()*23;
+   let d=-1.43+t*.61+norm()*.46,L=rand(18,89);
+   let dx=L*cos(d),dy=L*sin(d);
+   let c=mix(0xc3d7cc,0xfff5d5,rand(.28,.92));
+   let b=rand(.6,2.76),a=rand(.32,.91);
+   for(let j=0;j<15;j++){
+     let u=rand(),w=b*(1-u*.61)*rand(.39,1.02);
+     let v=x+dx*u+u*u*rand(18,30)+norm()*(2+u*6);
+     let z=y+dy*u+u*u*23+norm()*(3+u*6);
+     dab(v,z,w*rand(.74,2.47)+.31,w+.18,d+u*.74,c,a*(1-u*.46),KNIFE,.97,.34)
+   }
+ }
+ cadence=1
+}
+function littoral(){
+ seed=921817;cadence=.214;
+ // 次浪打在偏右的岩壁下。斑驳的飞沫切断水线。
+ for(let j=0;j<132;j++){
+   let x=rand(1162,1384),y=780+rand(-32,17)-.33*(x-1249),u=rand(-.18,.29);
+   let g=gauss((x-1297)/92,(y-728)/81);
+   dab(x,y,rand(21,112),rand(7,41),-.97+u,0x687f87,rand(.14,.51)*g,MOP,.98)
+ }
+ wakeFoam([[1167,785,.42],[1232,765,.92],[1289,744,1.36],[1308,705,.66],[1336,680,.17]],19,0x355467,0xb9cbc9,.84,1.06);
+ froth([[1203,803,.3],[1268,774,.98],[1299,739,.84],[1326,713,.7],[1371,687,.12]],13,0xc7d5cd,0x415d6a,.87,1.84,.73);
+ for(let i=0;i<520;i++){
+   let t=rand(),x=1294+norm()*19+36*t,y=742-75*t+norm()*21,d=rand(.58,2.41)*(1-t*.31);
+   dab(x,y,d*rand(1.1,2.91),d,rand(-1.51,-.47),patina(0xbecfca,13),rand(.31,.91),KNIFE,.94,.31)
+ }
+ for(let i=0;i<54;i++){
+   let x=rand(1104,1204),y=rand(619,708);
+   let c=patina(0x38454e,12);
+   dab(x,y,rand(22,88),rand(7,18),rand(-.62,.52),c,rand(.12,.51),MOP,.94)
+ }
+ wakeFoam([[1023,691,.13],[1115,634,.86],[1162,650,1.2],[1214,709,.16]],16,0x315465,0x9cb5b8,.66,.91);
+ for(let i=0;i<520;i++){
+   let x=rand(29,451),y=rand(559,716);
+   if(y>ridge(x)-9)continue;
+   let d=rand(-.19,.12);
+   rub(x,y,rand(6,36),rand(1.1,5.2),d,rand(.28,.61))
+ }
+ cadence=1
+}
+
+
+// 风暴眼外的一排积雨云。将不规则的云团叠成压低的锋面，
+// 以朝向落日的一侧和雨水遮光的一侧决定笔触的色温。
+function cloudRelief(x,y){
+ let X=x/178,Y=(y+.214*x)/136;
+ let n=turbulence(X+7.16,Y+8.1),f=turbulence(2.07*X-11+.72*n,1.87*Y-3+n*.44);
+ let u=x+64*n+20*f,v=y+53*f+16*n-12*N(x*.032,y*.051);
+ let d=1.51;
+ for(let e of billows){
+   let a=(u-e[0])/e[2],b=(v-e[1]+(u-e[0])*.224)/e[3],t=a*a+b*b;
+   let blend=max(0,.27-abs(t-d));d=min(d,t)-.93*blend*blend
+ }
+ return 1-d+.57*n+.29*f+.15*turbulence(u/37,v/31)
+}
+const billows=[
+ [-42,216,236,209],[128,189,194,135],[156,106,159,128],[295,193,213,135],
+ [382,227,119,85],[495,176,178,78],[523,92,147,87],[693,86,181,72],[758,152,116,79],
+ [839,216,129,78],[926,102,196,126],[1073,206,94,64],[1109,24,148,143],
+ [1244,142,235,120],[1396,230,131,83],[1563,232,183,121],[1582,60,118,71]
+];
+function tempest(){
+ seed=79785;reserve=1;cadence=.13;
+ // 较浅的底云后面，还有一层从左面压来的铅色云盖。
+ for(let j=0;j<3;j++){
+   let gap=[15,9,6.1][j],size=[33,19,11][j];
+   for(let x=-10;x<1630;x+=gap)for(let y=-20;y<400;y+=gap){
+      let X=x+norm()*gap*.62,Y=y+norm()*gap*.63;
+      let d=cloudRelief(X,Y);
+      if(d<-.27)continue;
+      let h=cloudRelief(X-16,Y+11),s=cloudRelief(X+10,Y+9),r=cloudRelief(X-4,Y-14);
+      let slope=.81*(d-h)+.24*(d-s);
+      let light=ss(-.036,.55,slope);
+      let gold=gauss((X-294)/533,(Y-381)/202),grey=gauss((X-824)/648,(Y-64)/207);
+      let uv=turbulence(X*.013+13,(Y+.23*X)*.018);
+      let cover=ss(-.221,.13,d)*ss(1.56,.73,d);
+      let shell=gauss((d-.039)/.377);
+      let subject=ss(412,268,Y);
+      let value=.197+uv*.234+light*.47+.19*grey-.117*d+.19*shell;
+      let C=ramp([0,0x121823,.32,0x233040,.59,0x4a5b68,.84,0x7f8c90,1.19,0xa8a59d],value);
+      if(gold>.075){
+        let fire=ramp([.18,0x523b39,.45,0x894c3a,.7,0xcf7c4e,.93,0xf4b877,1.18,0xffdc97],value);
+        C=mix(C,fire,gold*(.43+shell*.61)*(.67+light*.44))
+      }
+      let angle=-.29+.34*atan2(s-h,.114+abs(d-r))+.17*uv;
+      let b=patina(C,j===0?5:9,6);
+      let opacity=rand(.31,.79)*cover*subject*[.91,.81,.87][j];
+      if(j===2&&d>.53&&rand()>.23)continue;
+      let l=size*rand(1.32,2.77),w=size*rand(.33,1.08);
+      dab(X,Y,l,w,angle+rand(-.19,.16),b,opacity,j===0?MOP:OIL,.92,.73);
+      if(j===2&&shell*light>.46){
+        dab(X+rand(-7,4),Y+rand(-6,4),l*.88,w*.37,angle,tint(b,17),opacity*.81,KNIFE,.84,.54)
+      }
+   }
+ }
+ cadence=.124;
+ for(let i=0;i<3270;i++){
+   let x=lerp(-14,1623,i/3269)+norm()*52,y=rand(-9,376);
+   let d=rand(-.36,.06)+N(x*.008,y*.013)*.29;
+   if(x>1111&&x<1249&&y>132)continue;
+   rub(x,y,rand(16,63),rand(4,17),d,rand(.34,.78))
+ }
+ // 被大风扯开的低云，暖光勾勒铅灰色的云底。
+ for(let [P,w,c] of [
+   [[[4,393],[56,373],[114,359],[224,341],[277,335]],24,0xeda266],
+   [[[57,337],[139,315],[211,304],[282,275]],23,0x3c3540],
+   [[[176,372],[235,348],[313,337],[388,305],[463,298]],15,0xffbf71],
+   [[[0,443],[81,440],[159,424],[232,412],[334,394]],31,0x804137],
+   [[[277,493],[325,481],[410,479],[531,449]],14,0x79463b],
+   [[[308,428],[367,411],[440,402],[538,395]],18,0xffb35d],
+   [[[628,185],[710,148],[811,143],[871,112]],43,0x263444],
+   [[[1003,369],[1098,348],[1215,310],[1317,284]],33,0x25303d],
+   [[[891,398],[1023,352],[1084,303]],29,0x30404e]
+ ]){
+   let {at,length}=travel(P);
+   for(let j=0;j<150;j++){
+     let t=rand(),[x,y,s,d]=at(t),h=.3+.67*sin(t*PI);
+     let a=rand(.13,.42)*h;
+     dab(x+norm()*7,y+norm()*w*.51,rand(12,59),w*rand(.16,.61),d+rand(-.17,.15),patina(c,11),a,random()<.6?MOP:OIL,.96,.66)
+   }
+ }
+}
+
+// 雨隙最远处的暖光和云层内壁上的余晖。
+function afterglow(){
+  seed=168701;cadence=.114;reserve=1;
+  for(let [P,w,c,a] of [
+    [[[-61,504],[148,493],[252,530],[382,507],[603,437]],77,0xff9f39,.37],
+    [[[-31,447],[136,435],[300,422],[444,391],[561,393]],39,0xac452a,.37],
+    [[[83,476],[175,472],[276,477],[468,490]],32,0x623034,.39],
+    [[[144,551],[211,540],[315,529],[428,536]],38,0xffd064,.49],
+    [[[217,318],[316,316],[428,283],[541,253]],44,0xeca752,.26]
+  ])stroke(P,w,c,t=>a*.87*ss(0,.13,t)*ss(.99,.64,t),WASH,.86,.18);
+  // 云隙的斜光与地平线前的薄雾。
+  for(let i=0;i<98;i++){
+    let x=rand(50,444),y=rand(374,532);
+    let d=1.133+(x-260)*.00053;
+    dab(x,y,rand(80,293),rand(2,21),d,0xffb455,rand(.024,.071),MOP,.93)
+  }
+  for(let [rx,ry,c,a] of [[249,73,0xfc9028,.23],[182,47,0xffbe3e,.26],[123,33,0xffdf74,.39],[83,19,0xfffdb0,.41]]){
+    spot(295,533,rx,ry,c,a,MOP,-.022)
+  }
+  for(let i=0;i<302;i++){
+    let x=rand(4,554),y=rand(483,559),a=rand(.14,.52);
+    let g=gauss((x-289)/91,(y-533)/16);
+    let C=mix(0xffac5c,0xfff6a5,g);
+    if(y<505)C=0xc46c35;
+    if(y>510&&y<547&&x>121&&x<404)C=mix(C,0xffe890,.46);
+    dab(x,y,rand(5,65),rand(1,6),rand(-.09,.021),patina(C,11),a,rand()<.62?MOP:OIL,.9)
+  }
+  // 云隙中没有完整日轮，只留下几笔向海平线内收的亮色。
+  for(let i=0;i<123;i++){
+    let x=rand(204,383),y=rand(521,549),f=gauss((x-294)/67,(y-534)/12);
+    dab(x,y,rand(2,33),rand(.7,3.9),rand(-.08,.04),patina(0xfff7b4,7),f*rand(.18,.85),KNIFE,.92)
+  }
+  // 压住两三道水汽中太硬的干笔。
+  for(let i=0;i<249;i++){
+    let x=rand(282,519),y=rand(255,333);
+    let c=mix(0x39303a,0xdd9a61,ss(261,329,y+(x-385)*.36));
+    let g=gauss((x-386)/74,(y-292)/29);
+    dab(x,y,rand(18,63),rand(6,26),rand(-.59,-.19),patina(c,9),g*rand(.23,.63),MOP,.91)
+  }
+  cadence=1;reserve=0
+}
+function headlandHaze(){
+ seed=248584;cadence=.129;
+ // 背后两层远山由海雾分开，近处草皮保持暖色。
+ const P=[[1232,496],[1334,473],[1378,471],[1451,441],[1499,411],[1554,402],[1593,371],[1642,400]];
+ for(let i=0;i<611;i++){
+   let x=rand(1283,1620),y=lineAt(P,x)+rand(-1,58);
+   let s=ss(1594,1427,x)*ss(1286,1409,x);
+   let c=mix(0x43404a,0xa29c92,.18+.31*N(x*.017,y*.08)+rand(-.11,.27));
+   dab(x,y,rand(3,30),rand(1,9),rand(-1.04,.16),patina(c,8),s*rand(.25,.81),OIL,.9)
+ }
+ for(let i=0;i<88;i++){
+   let x=rand(1319,1589),y=lineAt(P,x)+rand(8,62);
+   let s=ss(494,461,y)*ss(1603,1430,x);
+   dab(x,y,rand(24,99),rand(11,43),rand(-.48,.16),patina(0x74757a,9),s*rand(.044,.29),MOP,.97)
+ }
+ // 暴露的草和弯折的茎。
+ for(let i=0;i<336;i++){
+   let x=rand(1237,1607),y=lineAt([[1237,497],[1300,499],[1341,493],[1393,501],[1440,489],[1528,479],[1614,452]],x)+rand(1,22);
+   let h=rand(1,9),c=patina(pick([0x332721,0x78532e,0x725432,0x30292b]),11);
+   if(random()<.13)c=0xbd8e55;
+   line(x,y,x+h*.86,y-h,rand(.57,2.13),c,rand(.34,.86),OIL,.34,.62)
+ }
+ cadence=1
+}
+function weatherTower(){
+ seed=421174;cadence=.14;
+ // 风雨侵蚀铁锈和石缝，水痕由砌缝往下淌。
+ for(let i=0;i<566;i++){
+   let t=rand(-.91,.91),y=rand(263,455),r=radius(y),x=X0+t*r;
+   let k=turbulence(t*5.1,y*.033),d=rand(1.2,8.1);
+   if(k<-.15&&rand()>.32)continue;
+   let warm=ss(.02,-.57,t);
+   let c=mix(0x181b24,0x7d4e28,warm);
+   if(rand()<.24)c=mix(0x716151,0xf1ca91,warm);
+   let a=rand(.14,.57)*(.74+.54*k);
+   if(y<299&&random()<.7)d*=2.7;
+   dab(x,y,d,rand(.69,2.27),rand()>.28?PI*.5-t*.14+rand(-.03,.03):-.18,patina(c,12),a,OIL,.81)
+ }
+ for(let i=0;i<36;i++){
+   let t=rand(-.98,-.29),y=rand(311,433),x=X0+t*radius(y),d=rand(3,29);
+   dab(x,y,d,rand(.9,4.1),PI*.53,patina(0xb88344,13),rand(.13,.51),MOP,.82)
+ }
+ for(let i=0;i<153;i++){
+   let t=rand(-.91,.84),y=rand(294,458),x=X0+t*radius(y);
+   rub(x,y,rand(3,11),rand(1,5.3),rand(-.17,.16),rand(.18,.49))
+ }
+ // 贴着石墙转折的两道透明色。
+ stroke([[1180,266],[1183,332],[1185,407],[1187,458]],43,0x211c28,.28,WASH,.57,.08);
+ stroke([[1216,304],[1224,369],[1232,440]],18,0x625d60,.31,WASH,.65,.11);
+ for(let i=0;i<127;i++){
+   let x=rand(1095,1262),y=rand(466,510);
+   let f=gauss((x-1157)/61,(y-482)/21);
+   dab(x,y,rand(5,33),rand(2.2,9.3),rand(-.22,.09),patina(0x986739,8),.26*f,MOP,.95)
+ }
+ cadence=1
+}
+// 灯火照见的近雨比天际的雨幕细得多，斜度略有不同。
+function rainLight(){
+ seed=113733;cadence=.11;
+ for(let i=0;i<930;i++){
+   let x=lerp(-40,1620,i/929)+norm()*66,y=rand(45,787);
+   let wind=1.086+.038*N(x*.0019,y*.003)+rand(-.024,.024),l=rand(13,127);
+   let core=gauss((y-205-(1176-x)*.197)/55)*ss(323,936,x)*ss(1231,1138,x);
+   let level=ss(779,329,y)*(.29+.67*ss(249,835,x));
+   let c=core>.33?0xffde8d:pick([0xa8a394,0x98afc0,0xbfc1ba,0x1c2e38]);
+   let q=rand(.027,.174)*(level+core*.58);
+   dab(x,y,l,rand(.63,2.3),wind,c,q,WASH,.93,.51)
+ }
+ cadence=1
+}
+
+function build(){
+ part("炭笔起稿",2.55,()=>{drawing();shadowStudy()});
+ part("熟褐打底",4.15,imprimatura);
+ part("铺大色块",6.18,()=>{broadColor();blockAccent()});
+ part("风暴云",9.62,clouds);
+ part("海天线",10.59,distantWater);
+ part("涌浪",12.42,ocean);
+ part("浪腹与回流",13.42,currents);
+ part("岩岬",14.62,()=>{headland();headlandHaze()});
+ part("礁石",15.26,closeRocks);
+ part("砌石与灯室",17.22,()=>{tower();weatherTower()});
+ part("翻卷的浪冠",18.39,combers);
+ part("撞礁",19.45,()=>{spindrift();blownSpray()});
+ part("白水",20.19,backwash);
+ part("回沫",21.25,()=>{lacing();surfFinish();wetShore();littoral();varnish()});
+ part("迎风",22.59,()=>{chop();sailing();gulls()});
+ part("光束",23.67,()=>{beam();rainLight()});
+ part("厚涂提亮",25,lastLights);
+}
+
+
+// 播放器。以可见时间为钟，掉帧时逐笔补画，背景标签页停表。
+const $=id=>document.getElementById(id);
+const app=$('gallery'),canvas=$('painting'),frame=$('frame'),scrub=$('scrub'),button=$('toggle');
+// 先只生成笔迹坐标。按实际准备时间和屏幕选择一次分辨率，播放和回放时不再切换。
+const started=performance.now();
+build();
+const prepMs=performance.now()-started;
+const compact=matchMedia('(pointer:coarse)').matches&&min(screen.width,screen.height)<900;
+const screenScale=window.ToyEmbed?max(.45,min(1.25,window.ToyEmbed.pixelRatio*1.25)):(compact?1.1:((devicePixelRatio||1)*max(screen.width,innerWidth)<1540?1.25:1.6));
+const density=min(screenScale,prepMs>2500?1:prepMs>1500?1.25:1.6);
+canvas.width=W*density;canvas.height=H*density;
+const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+const art=surface(density,ctx);
+art.finish(true);
+const DURATION=25;
+let t=0,anchor=0,origin=0,frameTime=0,playing=false,target=null,resume=false,raf=0,drag=false,wasPlaying=false,ready=false,rate=1;
+const modes=[1,.5,.25,.1],reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const signs=['M8 5L19 12L8 19Z','M7 5H10V19H7ZM14 5H17V19H14Z','M4 11A8 8 0 1 1 7 18 M4 5V11H10'];
+function label(el,s,shortcut=''){
+  el.setAttribute('aria-label',s);el.title=s+shortcut
+}
+function state(){
+ let over=t>=DURATION&&target===null&&!drag;
+ app.classList.toggle('finished',over);
+ let k=over?2:playing||resume?1:0;
+ $('symbol').setAttribute('d',signs[k]);
+ $('symbol').setAttribute('fill',k===2?'none':'currentColor');
+ $('symbol').setAttribute('stroke-width',k===2?'2':'1.2');
+ label(button,['播放','暂停','重播'][k],'（空格）');
+ $('step').title=over?'回到第一笔（.）':'暂停并前进一笔（.）';
+ $('skip').textContent=over?(zoom>1?'还原':'放大'):'看成画';
+ $('skip').title=over?'放大或还原，也可以直接点画面':'跳到完成的画面（End）';
+}
+function update(){
+ let v=target===null?t:target;
+ let stage='画布底色';
+ if(t>=DURATION)stage='完成';
+ else for(let c of chapters)if(t>=c.start&&t<c.end){stage=c.name;break}
+ if($('stage').textContent!==stage)$('stage').textContent=stage;
+ const time='00:'+String(floor(v)).padStart(2,'0');
+ if($('now').textContent!==time)$('now').textContent=time;
+ if(!drag)scrub.value=v.toFixed(2);
+ scrub.setAttribute('aria-valuetext',stage+'，'+v.toFixed(1)+' 秒');
+ $('progress').style.setProperty('--pct',v*4+'%');
+}
+function schedule(){
+ if(!raf&&ready&&!document.hidden)raf=requestAnimationFrame(tick)
+}
+function run(){
+ $('strokeCue').hidden=true;
+ if(t>=DURATION){seek(0,true);return}
+ resume=false;playing=true;anchor=t;frameTime=origin=performance.now();schedule();state()
+}
+function pause(){
+ playing=false;resume=false;state()
+}
+function seek(value,after=false){
+ $('strokeCue').hidden=true;
+ resetView();target=clamp(value,0,DURATION);playing=false;resume=after&&target<DURATION;
+ schedule();update();state()
+}
+function toggle(){
+ if(!ready)return;
+ if(target!==null){resume=!resume&&target<DURATION;state();return}
+ if(playing)pause();else run()
+}
+function tick(now){
+ raf=0;
+ if(document.hidden||!ready)return;
+ if(target!==null){
+    let done=art.to(target,27,true);
+    t=done?target:art.cursor?tape.time(art.cursor-1):0;
+    art.finish();
+    if(done){
+      target=null;
+      if(resume)run();else state()
+    }
+    update()
+ }else if(playing){
+    const goal=clamp(anchor+max(0,now-origin)*.001*rate,0,DURATION);
+    const dt=max(0,now-frameTime)*.001*rate;
+    frameTime=now;
+    // 慢设备遇到稠密湿笔时先呈现已经画过的部分，用后面较轻的笔段平稳地赶上时钟。
+    const late=max(0,goal-t-dt),remaining=max(.001,DURATION-goal);
+    const next=goal===DURATION?goal:min(goal,t+dt*(1.21+2.5*late/remaining));
+    let complete=art.to(next,goal===DURATION?0:min(34,12+late*12));
+    t=complete?next:art.cursor?max(t,tape.time(art.cursor-1)):t;
+    art.finish();update();
+    if(t>=DURATION){playing=false;state()}
+ }
+ if(playing||target!==null)schedule()
+}
+let cueTimer=0;
+function step(){
+ if(!ready||drag)return;
+ playing=resume=false;target=null;resetView();
+ t=art.oneBrush();art.finish();update();state();
+ let cue=$('strokeCue');
+ cue.hidden=true;clearTimeout(cueTimer);
+ if(t>=DURATION||!art.cue)return;
+ let [x,y,u,v]=art.cue,s=frame.clientWidth/canvas.width;
+ let l=max(1,x*s-7),top=max(1,y*s-7);
+ cue.style.left=l+'px';cue.style.top=top+'px';
+ cue.style.width=(min(frame.clientWidth-1,u*s+7)-l)+'px';
+ cue.style.height=(min(frame.clientHeight-1,v*s+7)-top)+'px';
+ void cue.offsetWidth;cue.hidden=false;
+ cueTimer=setTimeout(()=>{cue.hidden=true},960)
+}
+button.onclick=toggle;
+$('step').onclick=step;
+$('skip').onclick=()=>{
+ if(t>=DURATION&&target===null){
+   let r=frame.getBoundingClientRect();inspect(r.left+r.width*.5,r.top+r.height*.5)
+ }else seek(DURATION)
+};
+$('speed').onclick=()=>{
+ rate=modes[(modes.indexOf(rate)+1)%modes.length];
+ $('speed').textContent=rate+'×';label($('speed'),'播放速度 '+rate+' 倍','（点击切换）');
+ if(playing){anchor=t;origin=frameTime=performance.now()}
+};
+scrub.onpointerdown=()=>{wasPlaying=playing||resume;drag=true;pause()};
+scrub.oninput=()=>{seek(Number(scrub.value),!drag&&(playing||resume))};
+function drop(){
+ if(!drag)return;
+ drag=false;
+ let v=Number(scrub.value);
+ if(wasPlaying&&v<DURATION){
+    if(target!==null){resume=true;state()}else run()
+ }else state()
+}
+window.addEventListener('pointerup',drop);
+window.addEventListener('pointercancel',drop);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancelAnimationFrame(raf);raf=0}
+ else{origin=frameTime=performance.now();anchor=t;schedule()}
+});
+// 成画可以原地放大；拖动只改变观看位置，画布数据始终保留。
+let zoom=1,dx=0,dy=0,pan=null;
+function paintView(){
+ if(zoom===1){frame.style.height='';canvas.style.height=''}
+ dx=clamp(dx,frame.clientWidth*(1-zoom),0);dy=clamp(dy,frame.clientHeight-frame.clientWidth*zoom*H/W,0);
+ canvas.style.transform=zoom===1?'':'translate('+dx+'px,'+dy+'px) scale('+zoom+')';
+ app.classList.toggle('zoom',zoom>1);
+ if(t>=DURATION)$('skip').textContent=zoom>1?'还原':'放大'
+}
+function resetView(){if(zoom!==1){zoom=1;dx=dy=0;paintView()}}
+function inspect(x,y){
+ if(zoom>1){resetView();return}
+ let r=frame.getBoundingClientRect();
+ zoom=clamp(canvas.width/r.width,2,4.4);
+ // 竖屏下借用原来的上下留白，让放大后的画面有更多可见面积。
+ if(innerHeight>innerWidth){
+    canvas.style.height=r.height+'px';
+    frame.style.height='min(calc(100dvh - var(--panel) - var(--margin) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), '+floor(r.height*zoom)+'px)'
+ }
+ dx=r.width/2-zoom*(x-r.left);dy=frame.clientHeight/2-zoom*(y-r.top);paintView()
+}
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ pan={x:e.clientX,y:e.clientY,dx,dy,moved:false,id:e.pointerId};
+ canvas.setPointerCapture(e.pointerId)
+};
+canvas.onpointermove=e=>{
+ if(!pan||e.pointerId!==pan.id)return;
+ let x=e.clientX-pan.x,y=e.clientY-pan.y;
+ if(hypot(x,y)>5)pan.moved=true;
+ if(zoom>1&&pan.moved){dx=pan.dx+x;dy=pan.dy+y;paintView()}
+};
+canvas.onpointerup=e=>{
+ if(!pan||pan.id!==e.pointerId)return;
+ if(!pan.moved){
+   if(t>=DURATION)inspect(e.clientX,e.clientY);else toggle()
+ }
+ pan=null
+};
+canvas.onpointercancel=()=>pan=null;
+window.addEventListener('resize',()=>{resetView();$('strokeCue').hidden=true});
+let hide=0;
+function wake(){
+ app.classList.remove('resting');clearTimeout(hide);
+ if(app.classList.contains('cinema'))hide=setTimeout(()=>{
+    if(!drag)app.classList.add('resting')
+ },2100)
+}
+function theater(active){
+ resetView();app.classList.toggle('cinema',active);
+ $('expand').setAttribute('d',active?'M9 4V9H4M15 4V9H20M20 15H15V20M9 20V15H4':'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15');
+ label($('full'),active?'退出全屏':'全屏欣赏','（F）');
+ $('full').blur();wake()
+}
+async function fullscreen(){
+ if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}return}
+ if(app.classList.contains('cinema')){theater(false);return}
+ try{await app.requestFullscreen()}catch{theater(true)}
+}
+document.addEventListener('fullscreenchange',()=>theater(!!document.fullscreenElement));
+$('full').onclick=fullscreen;
+app.addEventListener('pointermove',wake);app.addEventListener('pointerdown',wake);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ wake();
+ if(e.code==='Space'||(e.key==='Enter'&&e.target===canvas)){
+   if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target!==button)return;
+   e.preventDefault();toggle()
+ }else if(e.code==='Period'){e.preventDefault();step()}
+ else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}
+ else if(e.key==='Escape'){
+   if(zoom>1)resetView();else if(!document.fullscreenElement)theater(false)
+ }else if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+   e.preventDefault();
+   let v=target??t;
+   if(e.key==='Home')v=0;else if(e.key==='End')v=DURATION;
+   else v+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey ? .1:1);
+   seek(v,playing||resume)
+ }
+});
+requestAnimationFrame(()=>{
+ art.checkpoints(compact?[6.18,9.62,12.42]:[6.18,9.62,12.42,17.22]);
+ ready=true;
+ if(target!==null)schedule();else if(!reduced)run();else{update();state()}
+ window.ToyEmbed?.ready?.();
+});
+
+})();
+</script>
+</body>
+</html>
