@@ -1,9 +1,9 @@
 # HTML Toys
 
 [![Live Gallery](https://img.shields.io/badge/gallery-html--toys.shuryne.com-275c4a)](https://html-toys.shuryne.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
-An open-source gallery of single-file interactive HTML toys created by **Claude**, **GPT**, and **Gemini** from the exact same prompts. Play with each work directly in the browser, compare models side by side, and read the original bilingual prompts.
+A gallery of single-file interactive HTML toys created by **Claude**, **GPT**, and **Gemini** from the exact same prompts. Play with each work directly in the browser, compare models side by side, and read the original bilingual prompts.
 
 [**Explore the live gallery →**](https://html-toys.shuryne.com)
 
@@ -84,4 +84,4 @@ Configured for **Cloudflare Pages**:
 
 ## License
 
-[MIT License](LICENSE)
+HTML Toys is distributed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Copies previously distributed under MIT retain their original license. Bundled third-party code is governed by its own license notices.
